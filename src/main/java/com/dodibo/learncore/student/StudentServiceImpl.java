@@ -56,7 +56,14 @@ public class StudentServiceImpl implements StudentService {
             throw new TenantAccessDeniedException("Cannot access student outside your tenant");
         }
 
-        student.setAccountLocked(!student.isAccountLocked());
+        boolean active = student.isActivated() && !student.isAccountLocked();
+        if (active) {
+            student.setAccountLocked(true);
+        } else {
+            // Suspended, or registered without confirming the email: the admin vouches for the account
+            student.setAccountLocked(false);
+            student.setActivated(true);
+        }
         studentRepository.save(student);
     }
     private Long resolveTenantId(String requestedTenantUuid) {

@@ -11,12 +11,14 @@ import { AuthenticationRequest } from '../../models/authentication-request';
 import { AuthenticationResponse } from '../../models/authentication-response';
 
 export interface StaffLogin$Params {
+  tenant?: string;
       body: AuthenticationRequest
 }
 
 export function staffLogin(http: HttpClient, rootUrl: string, params: StaffLogin$Params, context?: HttpContext): Observable<StrictHttpResponse<AuthenticationResponse>> {
   const rb = new RequestBuilder(rootUrl, staffLogin.PATH, 'post');
   if (params) {
+    rb.query('tenant', params.tenant, {});
     rb.body(params.body, 'application/json');
   }
 

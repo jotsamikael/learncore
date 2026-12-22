@@ -23,7 +23,8 @@ import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 
 import { SharedModule } from '../../../shared/shared.module';
 import { PlatformStaffApiService } from 'src/app/core/services/platform-staff-api.service';
-import { PlatformStaffDetailsResponse, StaffResponse, FindStaffQuery } from 'src/app/learncoreservices/models';
+import { PlatformStaffDetailsResponse, StaffResponse } from 'src/app/learncoreservices/models';
+import { FindStaffQuery } from 'src/app/learncoreservices/models/find-staff-query';
 
 @Component({
   selector: 'app-platform-staff',

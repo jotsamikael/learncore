@@ -24,7 +24,8 @@ import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 
 import { SharedModule } from '../../../shared/shared.module';
 import { TenantStaffApiService } from 'src/app/core/services/tenant-staff-api.service';
-import { TenantStaffDetailsResponse, StaffResponse, FindStaffQuery } from 'src/app/learncoreservices/models';
+import { TenantStaffDetailsResponse, StaffResponse } from 'src/app/learncoreservices/models';
+import { FindStaffQuery } from 'src/app/learncoreservices/models/find-staff-query';
 
 @Component({
   selector: 'app-tenant-staff',

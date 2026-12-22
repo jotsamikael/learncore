@@ -16,6 +16,8 @@ import { TenantResponse } from '../../learncoreservices/models/tenant-response';
 export interface StaffLoginParams {
   email: string;
   password: string;
+  /** Needed only when the same credentials open accounts in several tenants. */
+  tenant?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -28,6 +30,7 @@ export class LearncoreApiService {
 
   staffLogin(params: StaffLoginParams): Observable<AuthenticationResponse> {
     return staffLogin(this.http, this.apiConfig.rootUrl, {
+      tenant: params.tenant,
       body: {
         email: params.email,
         password: params.password,

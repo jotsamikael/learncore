@@ -47,7 +47,7 @@ public class CategoryServiceImpl implements CategoryService {
         Language language = resolveLanguage(createCategoryRequest.languageUuid(), tenant.getId());
         String imageUrl = uploadImageIfPresent(image);
         Category category = categoryMapper.toEntity(
-                createCategoryRequest, tenant.getId(), parent, language, imageUrl);
+                createCategoryRequest, tenant, parent, language, imageUrl);
         return toResponseWithChildren(categoryRepository.save(category));
     }
 
@@ -103,7 +103,7 @@ public class CategoryServiceImpl implements CategoryService {
             return categoryMapper.toResponse(category);
         }
         List<CategoryResponse> children = categoryRepository
-                .findByTenantIdAndParent_IdAndIsDeletedFalseOrderByNameAsc(category.getTenantId(), category.getId())
+                .findByTenantIdAndParent_IdAndIsDeletedFalseOrderByNameAsc(category.getTenant().getId(), category.getId())
                 .stream()
                 .map(child -> toResponseWithChildren(child, visited))
                 .toList();

@@ -16,6 +16,7 @@ import com.dodibo.learncore.email.EmailService;
 import com.dodibo.learncore.email.EmailTemplateName;
 import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
+import com.dodibo.learncore.exception.TenantSelectionRequiredException;
 import com.dodibo.learncore.role.RoleNames;
 import com.dodibo.learncore.role.RoleRepository;
 import com.dodibo.learncore.security.JwtService;
@@ -39,6 +40,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -48,8 +50,9 @@ import org.springframework.transaction.annotation.Transactional;
 import io.jsonwebtoken.JwtException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 /**
  * AuthenticationService is a service class that handles the authentication of users.
  * It is responsible for registering students, activating accounts, logging in students, staff, and super admins,
@@ -58,6 +61,9 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
+
+    /** Stands for "no tenant" when choosing an account. Cannot clash with a slug: slugs have no '@'. */
+    private static final String PLATFORM_CHOICE = "@platform";
 
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
@@ -82,7 +88,7 @@ public class AuthenticationService {
         Tenant tenant = tenantService.getBySlug(tenantSlug);
         String email = EmailUtils.normalize(request.getEmail());
 
-        if (userRepository.existsByEmailIgnoreCase(email)) {
+        if (userRepository.existsByEmailIgnoreCaseAndTenant_Id(email, tenant.getId())) {
             throw new OperationNotPermittedException("An account with this email already exists");
         }
 
@@ -102,7 +108,8 @@ public class AuthenticationService {
                 .dateOfBirth(request.getDateOfBirth() != null ? request.getDateOfBirth().toString() : null)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .tenant(tenant)
-                .accountLocked(true)
+                .accountLocked(false)
+                .activated(false)
                 .roles(List.of(studentRole))
                 .createdDate(LocalDateTime.now())
                 .build();
@@ -111,7 +118,8 @@ public class AuthenticationService {
         sendValidationEmail(student, tenant);
     }
 
-    @Transactional
+    // An expired code is refused, but the replacement code that was emailed must be kept
+    @Transactional(noRollbackFor = OperationNotPermittedException.class)
     public void activateAccount(String token) throws MessagingException {
         Token savedToken = tokenRepository.findByTokenAndPurpose(token, TokenPurpose.ACCOUNT_ACTIVATION)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid activation token"));
@@ -128,7 +136,7 @@ public class AuthenticationService {
         User user = userRepository.findById(savedToken.getUser().getId())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        user.setAccountLocked(false);
+        user.setActivated(true);
         userRepository.save(user);
         savedToken.setValidatedAt(LocalDateTime.now());
         tokenRepository.save(savedToken);
@@ -154,11 +162,13 @@ public class AuthenticationService {
         }
     }
 
+    /**
+     * @param tenantSlug optional; needed only when the same email and password open several accounts
+     */
     @Transactional
-    public AuthenticationResponse loginStaff(AuthenticationRequest request) {
+    public AuthenticationResponse loginStaff(String tenantSlug, AuthenticationRequest request) {
         String email = EmailUtils.normalize(request.getEmail());
-        Staff staff = staffRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+        Staff staff = findStaffToLogin(email, request.getPassword(), tenantSlug);
 
         if (staff.isPlatformStaff()) {
             TenantContext.setAuthScope(AuthScope.PLATFORM_STAFF);
@@ -179,6 +189,44 @@ public class AuthenticationService {
         } finally {
             TenantContext.clear();
         }
+    }
+
+    private Staff findStaffToLogin(String email, String password, String tenantSlug) {
+        List<Staff> accounts = staffRepository.findAllByEmailIgnoreCase(email).stream()
+                .filter(staff -> matchesTenant(staff, tenantSlug))
+                .toList();
+        if (accounts.size() > 1) {
+            // Checked before asking to choose, so that tenants are only revealed to the account owner
+            accounts = accounts.stream()
+                    .filter(staff -> passwordEncoder.matches(password, staff.getPassword()))
+                    .toList();
+        }
+        if (accounts.isEmpty()) {
+            throw new BadCredentialsException("Invalid credentials");
+        }
+        if (accounts.size() > 1) {
+            Map<String, String> choices = new LinkedHashMap<>();
+            for (Staff staff : accounts) {
+                choices.put(tenantChoice(staff),
+                        staff.isPlatformStaff() ? "LearnCore platform" : staff.getTenant().getName());
+            }
+            throw new TenantSelectionRequiredException(choices);
+        }
+        return accounts.get(0);
+    }
+
+    private static boolean matchesTenant(User user, String tenantSlug) {
+        return tenantSlug == null || tenantSlug.isBlank() || tenantSlug.trim().equalsIgnoreCase(tenantChoice(user));
+    }
+
+    private static String tenantChoice(User user) {
+        return user.isPlatformUser() ? PLATFORM_CHOICE : user.getTenant().getSlug();
+    }
+
+    private List<User> findAccounts(String email, String tenantSlug) {
+        return userRepository.findAllByEmailIgnoreCase(EmailUtils.normalize(email)).stream()
+                .filter(user -> matchesTenant(user, tenantSlug))
+                .toList();
     }
 
     @Transactional
@@ -228,6 +276,9 @@ public class AuthenticationService {
         if (!user.isEnabled()) {
             throw new BadCredentialsException("Account is disabled");
         }
+        if (!user.isAccountNonLocked()) {
+            throw new LockedException("Account is suspended");
+        }
 
         Long jwtUserId = jwtService.extractUserId(refreshTokenValue);
         if (jwtUserId == null || !jwtUserId.equals(user.getId())) {
@@ -273,11 +324,11 @@ public class AuthenticationService {
         refreshTokenRepository.deleteByUser_Id(user.getId());
     }
 
+    /** Without a tenant, sends one email per account that uses this address; each names its tenant. */
     @Transactional
-    public void forgotPassword(ForgotPasswordRequest request) throws MessagingException {
-        Optional<User> user = userRepository.findByEmailIgnoreCase(EmailUtils.normalize(request.getEmail()));
-        if (user.isPresent()) {
-            sendPasswordResetEmail(user.get());
+    public void forgotPassword(String tenantSlug, ForgotPasswordRequest request) throws MessagingException {
+        for (User user : findAccounts(request.getEmail(), tenantSlug)) {
+            sendPasswordResetEmail(user);
         }
     }
 
@@ -304,21 +355,27 @@ public class AuthenticationService {
         refreshTokenRepository.deleteByUser_Id(user.getId());
     }
 
+    /** Without a tenant, sends one email per account of this address that is still to be activated. */
     @Transactional
-    public void resendActivation(ResendActivationRequest request) throws MessagingException {
-        User user = userRepository.findByEmailIgnoreCase(EmailUtils.normalize(request.getEmail()))
-                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+    public void resendActivation(String tenantSlug, ResendActivationRequest request) throws MessagingException {
+        List<User> accounts = findAccounts(request.getEmail(), tenantSlug);
+        if (accounts.isEmpty()) {
+            throw new ResourceNotFoundException("Account not found");
+        }
 
-        if (user.isEnabled()) {
+        List<User> toActivate = accounts.stream().filter(user -> !user.isEnabled()).toList();
+        if (toActivate.isEmpty()) {
             throw new OperationNotPermittedException("Account is already activated");
         }
 
-        Tenant tenant = user.getTenant();
-        if (tenant == null) {
+        List<User> tenantAccounts = toActivate.stream().filter(user -> !user.isPlatformUser()).toList();
+        if (tenantAccounts.isEmpty()) {
             throw new OperationNotPermittedException("Activation resend is only supported for tenant accounts");
         }
 
-        sendValidationEmail(user, tenant);
+        for (User user : tenantAccounts) {
+            sendValidationEmail(user, user.getTenant());
+        }
     }
 
     private AuthenticationResponse buildResponse(User user) {
@@ -373,7 +430,7 @@ public class AuthenticationService {
                 EmailTemplateName.RESET_PASSWORD,
                 confirmationUrl,
                 token,
-                "Reset your LearnCore password"
+                "Reset your " + (user.getTenant() != null ? user.getTenant().getName() : "LearnCore") + " password"
         );
     }
 

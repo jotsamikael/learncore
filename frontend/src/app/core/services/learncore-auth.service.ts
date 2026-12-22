@@ -43,6 +43,7 @@ export class LearncoreAuthService {
     const credentials = {
       email: request.email.trim().toLowerCase(),
       password: request.password,
+      tenant: request.tenant,
     };
 
     return this.api.staffLogin(credentials).pipe(

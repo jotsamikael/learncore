@@ -1,6 +1,7 @@
 package com.dodibo.learncore.elearningcore.question;
 
 import com.dodibo.learncore.common.BaseEntity;
+import com.dodibo.learncore.elearningcore.question.enums.AnswerFormat;
 import com.dodibo.learncore.elearningcore.question.enums.GradingStrategy;
 import jakarta.persistence.*;
 import lombok.*;
@@ -47,15 +48,51 @@ public class WrittenAnswerConfig extends BaseEntity {
     private GradingStrategy gradingStrategy;
 
     /**
-     * Useful mainly for structural answers.
-     * Example: 0.70 means 70% similarity is required.
+     * SEMANTIC_SIMILARITY only (required there, null otherwise): minimum similarity, between 0 and 1,
+     * for the answer to be accepted. Example: 0.70 means 70% similarity is required.
      */
     private Double minimumScoreThreshold;
+
+    /**
+     * EXACT_MATCH only: compare as text (ignoring case, accents and extra whitespace) or as a number.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private AnswerFormat answerFormat = AnswerFormat.TEXT;
+
+    /**
+     * EXACT_MATCH with NUMBER format only: largest accepted difference from the reference value.
+     * Null means the number must be exactly equal.
+     */
+    @Column(precision = 12, scale = 4)
+    private BigDecimal numericTolerance;
+
+    /**
+     * EXACT_MATCH and SEMANTIC_SIMILARITY: other answers accepted besides referenceAnswer
+     * (e.g. "1/2" and "50%" next to "0.5").
+     */
+    @ElementCollection
+    @CollectionTable(
+            name = "written_answer_accepted_answers",
+            joinColumns = @JoinColumn(name = "written_answer_config_id")
+    )
+    @OrderColumn(name = "position")
+    @Column(name = "answer", nullable = false, length = 500)
+    @Builder.Default
+    private List<String> acceptedAnswers = new ArrayList<>();
+
+    /**
+     * RUBRIC and AI only: guidance for whoever (or whatever) grades, e.g. "ignore spelling mistakes".
+     */
+    @Column(columnDefinition = "TEXT")
+    private String gradingInstructions;
 
     @OneToMany(
             mappedBy = "writtenAnswerConfig",
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @Builder.Default
     private List<GradingCriterion> gradingCriteria = new ArrayList<>();
 }

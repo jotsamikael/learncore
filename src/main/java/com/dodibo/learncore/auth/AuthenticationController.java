@@ -61,9 +61,10 @@ public class AuthenticationController {
 
     @PostMapping("/staff/login")
     public ResponseEntity<AuthenticationResponse> staffLogin(
+            @RequestParam(name = "tenant", required = false) String tenantSlug,
             @RequestBody @Valid AuthenticationRequest request
     ) {
-        return ResponseEntity.ok(service.loginStaff(request));
+        return ResponseEntity.ok(service.loginStaff(tenantSlug, request));
     }
 
     @PostMapping("/refresh")
@@ -95,9 +96,10 @@ public class AuthenticationController {
 
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(
+            @RequestParam(name = "tenant", required = false) String tenantSlug,
             @RequestBody @Valid ForgotPasswordRequest request
     ) throws MessagingException {
-        service.forgotPassword(request);
+        service.forgotPassword(tenantSlug, request);
         return ResponseEntity.ok().build();
     }
 
@@ -109,9 +111,10 @@ public class AuthenticationController {
 
     @PostMapping("/resend-activation")
     public ResponseEntity<Void> resendActivation(
+            @RequestParam(name = "tenant", required = false) String tenantSlug,
             @RequestBody @Valid ResendActivationRequest request
     ) throws MessagingException {
-        service.resendActivation(request);
+        service.resendActivation(tenantSlug, request);
         return ResponseEntity.ok().build();
     }
 }

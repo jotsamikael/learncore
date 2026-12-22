@@ -33,7 +33,9 @@ import java.util.Set;
 @SuperBuilder
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-@Table(name = "users")
+// The migrated MySQL index also covers platform users (tenant_id IS NULL), see V4
+@Table(name = "users", uniqueConstraints =
+        @UniqueConstraint(name = "uk_users_tenant_email", columnNames = {"tenant_id", "email"}))
 @EntityListeners(AuditingEntityListener.class)
 public class User implements UserDetails, Principal {
 
@@ -61,7 +63,7 @@ public class User implements UserDetails, Principal {
 
 
 
-    @Column(nullable = false, length = 150, unique = true)
+    @Column(nullable = false, length = 150)
     private String email;
 
     @Column(nullable = false)
@@ -75,12 +77,21 @@ public class User implements UserDetails, Principal {
     )
     private List<Role> roles;
 
+    /** Blocked by an admin. Independent of {@link #activated}. */
     private boolean accountLocked;
+
+    /** The email address was confirmed with an activation code, or an admin vouched for the account. */
+    @Column(nullable = false)
+    private boolean activated;
+
+    @Version
+    private Long version;
 
 
     private String avatarUrl;
 
 
+    @Builder.Default
     private boolean isDeleted = false;
 
     @CreatedDate
@@ -148,6 +159,11 @@ public class User implements UserDetails, Principal {
     @Override
     public boolean isCredentialsNonExpired() {
         return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return activated;
     }
 
 

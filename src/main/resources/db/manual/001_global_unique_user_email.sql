@@ -1,3 +1,5 @@
+-- OBSOLETE: do not run. Emails are unique per tenant since V4__user_email_unique_per_tenant.sql.
+
 -- Manual migration for existing databases upgrading to globally unique user emails.
 -- Run once against your MySQL database before restarting the application.
 --

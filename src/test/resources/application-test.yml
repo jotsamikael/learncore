@@ -1,0 +1,47 @@
+# Test profile: in-memory H2, no Flyway, dummy secrets. Never touches the MySQL dev database.
+spring:
+  datasource:
+    url: jdbc:h2:mem:learncore;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+  mail:
+    host: localhost
+    port: 1025
+application:
+  security:
+    jwt:
+      # Random test-only key, not used anywhere else
+      secret-key: 188lHYCNPhDVWRgii2IVqRgZG1VtrSY8dXGVvPP6ae8oRSuTEvgGXMHQcWWiEeG7NOYWooTBT1wdVmrYjtf8qA==
+      access-token-expiration: 1800000
+      refresh-token-expiration: 604800000
+  staff:
+    default-password: test-staff-password
+  seed:
+    super-admin:
+      email: superadmin@test.local
+      firstname: Super
+      lastname: Admin
+      password: test-admin-password
+  mailing:
+    frontend:
+      activation-url: http://localhost:4200/activate-account
+      reset-password-url: http://localhost:4200/reset-password
+  cors:
+    origins: http://localhost:4200
+  file:
+    upload:
+      root-folder: LEARNCORE_TEST
+      image:
+        max-size-bytes: 5242880
+        allowed-content-types: image/jpeg,image/jpg,image/png,image/webp
+        allowed-extensions: jpeg,jpg,png,webp
+cloudinary:
+  cloud_name: test
+  api_key: test
+  api_secret: test

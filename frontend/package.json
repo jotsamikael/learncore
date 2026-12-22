@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "api-gen": "ng-openapi-gen --input ./src/openapi/openapi.json --output ./src/app/learncoreservices",
+    "api-gen": "ng-openapi-gen --input ./src/openapi/openapi.json --output ./src/app/learncoreservices --removeStaleFiles false",
     "api-sync": "curl.exe -s http://localhost:8088/v3/api-docs -o ./src/openapi/openapi.json && npm run api-gen",
     "test": "ng test",
     "postinstall": "node scripts/patch-ckeditor5-math.mjs"

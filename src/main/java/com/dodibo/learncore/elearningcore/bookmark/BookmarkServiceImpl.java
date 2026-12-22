@@ -30,7 +30,7 @@ public class BookmarkServiceImpl implements BookmarkService {
     public BookmarkResponse createBookmark(CreateBookmarkRequest request) {
         Tenant tenant = tenantMemberResolver.requireCallerTenant();
         User user = tenantMemberResolver.requireCurrentUser();
-        Question question = questionRepository.findByUuidAndTenantId(request.questionUuid(), tenant.getId())
+        Question question = questionRepository.findByUuidAndTenantIdAndIsDeletedFalse(request.questionUuid(), tenant.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + request.questionUuid()));
         if (bookmarkRepository.findByTenant_IdAndUser_IdAndQuestion_Id(tenant.getId(), user.getId(), question.getId()).isPresent()) {
             throw new ResourceAlreadyExistsException("Question is already bookmarked");

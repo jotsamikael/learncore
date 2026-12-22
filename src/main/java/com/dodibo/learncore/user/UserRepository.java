@@ -12,16 +12,18 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    Optional<User> findByEmailIgnoreCase(String email);
+    /** An email can belong to one account per tenant, plus one platform account. */
+    List<User> findAllByEmailIgnoreCase(String email);
+
+    Optional<User> findByEmailIgnoreCaseAndTenant_Id(String email, Long tenantId);
+
+    Optional<User> findByEmailIgnoreCaseAndTenantIsNull(String email);
 
     Optional<User> findByUuid(String uuid);
 
-    boolean existsByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCaseAndTenant_Id(String email, Long tenantId);
 
-    Optional<User> findByEmailAndTenant_Id(String email, Long tenantId);
-
-    @Query("SELECT u FROM User u WHERE u.email = :email AND u.tenant IS NULL")
-    Optional<User> findByEmailAndTenantIsNull(@Param("email") String email);
+    boolean existsByEmailIgnoreCaseAndTenantIsNull(String email);
 
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.tenant WHERE u.id = :id")
     Optional<User> findByIdWithTenant(@Param("id") Long id);

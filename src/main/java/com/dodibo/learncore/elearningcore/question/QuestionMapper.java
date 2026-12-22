@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.question;
 
+import com.dodibo.learncore.tenant.Tenant;
 import com.dodibo.learncore.elearningcore.category.Category;
 import com.dodibo.learncore.elearningcore.question.dto.CreateQuestionDto;
 import com.dodibo.learncore.elearningcore.question.dto.GetQuestionResponse;
@@ -38,12 +39,12 @@ public class QuestionMapper {
         );
     }
 
-    public Question toEntity(CreateQuestionDto request, Long tenantId, Category category, String imageUrl) {
+    public Question toEntity(CreateQuestionDto request, Tenant tenant, Category category, String imageUrl) {
         if (request == null) {
             return null;
         }
         Question question = Question.builder()
-                .tenantId(tenantId)
+                .tenant(tenant)
                 .category(category)
                 .difficultyLevel(request.difficultyLevel())
                 .questionType(request.questionType())

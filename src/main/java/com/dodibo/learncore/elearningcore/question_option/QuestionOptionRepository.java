@@ -6,11 +6,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface QuestionOptionRepository extends JpaRepository<QuestionOption, Long>, JpaSpecificationExecutor<QuestionOption> {
 
-    @Query("SELECT o FROM QuestionOption o JOIN o.question q WHERE o.uuid = :uuid AND q.tenantId = :tenantId AND o.isDeleted = false")
+    List<QuestionOption> findByQuestion_IdInAndIsDeletedFalse(Collection<Long> questionIds);
+
+    @Query("SELECT o FROM QuestionOption o JOIN o.question q WHERE o.uuid = :uuid AND q.tenant.id = :tenantId AND o.isDeleted = false")
     Optional<QuestionOption> findByUuidAndTenantId(@Param("uuid") String uuid, @Param("tenantId") Long tenantId);
 }

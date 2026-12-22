@@ -2,6 +2,7 @@ package com.dodibo.learncore.elearningcore.category;
 
 import com.dodibo.learncore.common.BaseEntity;
 import com.dodibo.learncore.elearningcore.language.Language;
+import com.dodibo.learncore.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -12,6 +13,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_category_tenant_slug", columnNames = {"tenant_id", "slug"}))
 @EntityListeners(AuditingEntityListener.class)
 public class Category extends BaseEntity {
     @Override
@@ -19,8 +21,9 @@ public class Category extends BaseEntity {
         return "ca";
     }
 
-    @Column(nullable = false)
-    private Long tenantId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tenant_id", nullable = false)
+    private Tenant tenant;
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -28,7 +31,7 @@ public class Category extends BaseEntity {
     @Column(nullable = false, length = 150)
     private String slug;
 
-    @ManyToOne(fetch = FetchType.EAGER) //Many categories can be linked to a category
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private Category parent;
 

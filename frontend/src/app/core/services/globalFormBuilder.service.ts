@@ -150,6 +150,10 @@ export class GlobalFormBuilderService {
       maxScore: [1, [Validators.required, Validators.min(0.01)]],
       gradingStrategy: ['KEYWORD_MATCH'],
       minimumScoreThreshold: [0.7, [Validators.min(0), Validators.max(1)]],
+      answerFormat: ['TEXT'],
+      numericTolerance: [null, [Validators.min(0)]],
+      acceptedAnswers: this.fb.array([]),
+      gradingInstructions: [''],
       gradingCriteria: this.fb.array([]),
     });
   }
@@ -174,6 +178,8 @@ export class GlobalFormBuilderService {
       description: [''],
       score: [1, [Validators.required, Validators.min(0)]],
       keywords: this.fb.array([]),
+      keywordMatchMode: ['ANY'],
+      forbiddenKeywords: this.fb.array([]),
     });
   }
 }

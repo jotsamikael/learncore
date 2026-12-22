@@ -1,6 +1,7 @@
 package com.dodibo.learncore.elearningcore.question;
 
 import com.dodibo.learncore.common.BaseEntity;
+import com.dodibo.learncore.elearningcore.question.enums.KeywordMatchMode;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -49,5 +50,26 @@ public class GradingCriterion extends BaseEntity {
             joinColumns = @JoinColumn(name = "grading_criterion_id")
     )
     @Column(name = "keyword")
+    @Builder.Default
     private Set<String> keywords = new HashSet<>();
+
+    /**
+     * Whether one keyword (synonyms) or all keywords must appear to earn this criterion's points.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    @Builder.Default
+    private KeywordMatchMode keywordMatchMode = KeywordMatchMode.ANY;
+
+    /**
+     * Terms that signal a known misconception: if one appears, this criterion earns no points.
+     */
+    @ElementCollection
+    @CollectionTable(
+            name = "grading_criterion_forbidden_keywords",
+            joinColumns = @JoinColumn(name = "grading_criterion_id")
+    )
+    @Column(name = "keyword")
+    @Builder.Default
+    private Set<String> forbiddenKeywords = new HashSet<>();
 }

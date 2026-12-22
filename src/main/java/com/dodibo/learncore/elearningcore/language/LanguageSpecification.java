@@ -17,7 +17,7 @@ public final class LanguageSpecification {
     }
 
     private static Specification<Language> belongsToTenant(Long tenantId) {
-        return (root, cq, cb) -> cb.equal(root.get("tenantId"), tenantId);
+        return (root, cq, cb) -> cb.equal(root.get("tenant").get("id"), tenantId);
     }
 
     private static Specification<Language> notDeleted() {

@@ -25,7 +25,8 @@ import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
 
 import { SharedModule } from '../../../shared/shared.module';
 import { StudentsApiService } from 'src/app/core/services/students-api.service';
-import { StudentDetailResponse, PageStudentResponse, FindStudentsQuery } from 'src/app/learncoreservices/models';
+import { StudentDetailResponse, PageStudentResponse } from 'src/app/learncoreservices/models';
+import { FindStudentsQuery } from 'src/app/learncoreservices/models/find-students-query';
 
 @Component({
   selector: 'app-students',
@@ -154,6 +155,19 @@ export class StudentsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.common.masterToggle(this.selection, this.data);
   }
 
+  /** Pending: registered, but the email address is not confirmed yet. */
+  status(student: { accountLocked?: boolean; enabled?: boolean }): 'Active' | 'Pending' | 'Suspended' {
+    if (student.accountLocked) {
+      return 'Suspended';
+    }
+    return student.enabled === false ? 'Pending' : 'Active';
+  }
+
+  statusBadge(student: { accountLocked?: boolean; enabled?: boolean }): string {
+    const color = { Active: 'success', Pending: 'warning', Suspended: 'danger' }[this.status(student)];
+    return `badge bg-${color}-subtle text-${color}`;
+  }
+
   toggleRow(row: any): void {
     this.selection.toggle(row);
   }
@@ -274,7 +288,7 @@ export class StudentsComponent implements OnInit, AfterViewInit, OnDestroy {
       ['Gamified Level', `Lvl ${s.level ?? 1}`],
       ['XP Points', `${s.xp ?? 0}`],
       ['Active Streak', `${s.streakDays ?? 0} active days`],
-      ['Access Status', s.accountLocked ? 'Suspended' : 'Active'],
+      ['Access Status', this.status(s)],
     ];
     this.common.printHtmlTable('Student Record Sheet', rows);
   }
@@ -290,7 +304,7 @@ export class StudentsComponent implements OnInit, AfterViewInit, OnDestroy {
       (r.level ?? 1).toString(),
       (r.xp ?? 0).toString(),
       (r.streakDays ?? 0).toString(),
-      r.accountLocked ? 'Suspended' : 'Active',
+      this.status(r),
     ]);
     return [header, ...body];
   }

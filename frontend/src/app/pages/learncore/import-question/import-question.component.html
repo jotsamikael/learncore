@@ -1,1 +1,228 @@
-<p>import-question works!</p>
+<app-breadcrumbs
+  [title]="pageTitle"
+  [breadcrumbItems]="breadCrumbItems"
+></app-breadcrumbs>
+
+<div class="card">
+
+  <div class="card-header border-bottom-dashed">
+    <h5 class="card-title mb-1">
+      Import Questions
+      <small class="text-muted fw-normal">upload using CSV file</small>
+    </h5>
+  </div>
+
+  <div class="card-body">
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <label for="questionsFile" class="form-label">
+          CSV Questions file <span class="text-danger">*</span>
+        </label>
+
+        <input
+          #fileInput
+          id="questionsFile"
+          type="file"
+          class="form-control"
+          accept=".csv,.txt,text/csv"
+          [disabled]="uploading"
+          (change)="onFileSelected($event)"
+        />
+
+        <small class="text-muted">
+          Up to 500 questions per file. If any row has an error, nothing is imported.
+        </small>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2 mt-3">
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="uploading || !file"
+            (click)="upload()"
+          >
+            @if (uploading) {
+              <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+              Importing...
+            } @else {
+              Upload CSV file
+            }
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="downloading"
+            (click)="downloadTemplate()"
+          >
+            <i class="ri-download-2-line align-bottom me-1"></i>
+            Download Sample File Here
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Result -->
+
+    <div class="mt-4" aria-live="polite">
+
+      @if (errorMessage) {
+        <div class="alert alert-danger mb-0">{{ errorMessage }}</div>
+      }
+
+      @if (result; as report) {
+
+        @if (report.errors?.length) {
+
+          <div class="alert alert-danger">
+            <strong>Nothing was imported.</strong>
+            Correct the {{ report.errors?.length }} problem(s) below in your file, then choose it again.
+          </div>
+
+          <div class="table-responsive import-table">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Row</th>
+                  <th scope="col">Column</th>
+                  <th scope="col">Problem</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (error of report.errors; track $index) {
+                  <tr>
+                    <td>{{ error.row }}</td>
+                    <td>
+                      @if (error.column) {
+                        <code>{{ error.column }}</code>
+                      } @else {
+                        <span class="text-muted">Whole row</span>
+                      }
+                    </td>
+                    <td>{{ error.message }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+        } @else {
+
+          <div
+            class="alert mb-0"
+            [class.alert-success]="report.importedCount"
+            [class.alert-warning]="!report.importedCount"
+          >
+            <strong>{{ report.importedCount }} of {{ report.totalRows }} question(s) imported.</strong>
+
+            @if (report.skippedRows?.length) {
+              <div>
+                Skipped because the same question already exists: row(s)
+                {{ report.skippedRows?.join(', ') }}.
+              </div>
+            }
+
+            <a routerLink="/learncore/questions" class="alert-link">View questions</a>
+          </div>
+
+        }
+      }
+
+    </div>
+
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+
+    <h5 class="card-title">How to prepare the file</h5>
+
+    <ol class="mb-0">
+      <li>Download the sample file and open it in Excel. It has one example for each question type and grading strategy.</li>
+      <li>Replace the examples with your questions, one per row. Keep the column names in the first row.</li>
+      <li>Fill only the columns used by the question type. Leave the others empty.</li>
+      <li>
+        Choose <strong>Save As</strong>, then <strong>CSV UTF-8</strong>. This keeps accents and symbols such as √ or ≤.
+      </li>
+      <li>Upload the file here.</li>
+    </ol>
+
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+
+    <h5 class="card-title">Columns</h5>
+
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Column</th>
+            <th scope="col">Used by</th>
+            <th scope="col">What to write</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (help of columnHelp; track help.columns) {
+            <tr>
+              <td><code>{{ help.columns }}</code></td>
+              <td>{{ help.usedBy }}</td>
+              <td>{{ help.description }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+
+    <h5 class="card-title">Your categories</h5>
+
+    @if (categoriesError) {
+      <div class="alert alert-danger mb-0">{{ categoriesError }}</div>
+    } @else {
+
+      <p class="text-muted">Copy the slug into the <code>category</code> column.</p>
+
+      <div class="table-responsive import-table">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Slug</th>
+              <th scope="col">Name</th>
+              <th scope="col">Parent</th>
+              <th scope="col">Language</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (category of categories; track category.uuid) {
+              <tr>
+                <td><code class="user-select-all">{{ category.slug }}</code></td>
+                <td>{{ category.name }}</td>
+                <td>{{ category.parentName || '—' }}</td>
+                <td>{{ category.languageCode || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="text-muted">No categories to show.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    }
+
+  </div>
+</div>

@@ -36,8 +36,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         }
 
         if (scope == AuthScope.PLATFORM_STAFF) {
-            User user = repository.findByEmailIgnoreCase(email)
-                    .filter(User::isPlatformUser)
+            User user = repository.findByEmailIgnoreCaseAndTenantIsNull(email)
                     .orElseThrow(() -> new UsernameNotFoundException("Platform staff not found"));
             if (!(user instanceof com.dodibo.learncore.staff.Staff)) {
                 throw new UsernameNotFoundException("Not a staff account");
@@ -50,8 +49,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             throw new UsernameNotFoundException("Tenant context is required");
         }
 
-        return repository.findByEmailIgnoreCase(email)
-                .filter(user -> user.getTenantId() != null && user.getTenantId().equals(tenantId))
+        return repository.findByEmailIgnoreCaseAndTenant_Id(email, tenantId)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found for tenant"));
     }
 }

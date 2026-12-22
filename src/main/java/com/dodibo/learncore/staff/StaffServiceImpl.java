@@ -36,8 +36,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class StaffServiceImpl implements StaffService {
 
-    public static final String DEFAULT_STAFF_PASSWORD = "12345678";
-
     private final StaffRepository staffRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -46,7 +44,7 @@ public class StaffServiceImpl implements StaffService {
     private final AuthorizationService authorizationService;
     private final StaffMapper staffMapper;
 
-    @Value("${application.staff.default-password:" + DEFAULT_STAFF_PASSWORD + "}")
+    @Value("${application.staff.default-password}")
     private String defaultStaffPassword;
 
     @Override
@@ -56,7 +54,7 @@ public class StaffServiceImpl implements StaffService {
         assertCanManagePlatformStaff(creator);
         String email = EmailUtils.normalize(request.getEmail());
 
-        if (userRepository.existsByEmailIgnoreCase(email)) {
+        if (userRepository.existsByEmailIgnoreCaseAndTenantIsNull(email)) {
             throw new OperationNotPermittedException("A user with this email already exists");
         }
 
@@ -72,6 +70,7 @@ public class StaffServiceImpl implements StaffService {
                 .roles(roles)
                 .tenant(null)
                 .accountLocked(false)
+                .activated(true)
                 .createdDate(LocalDateTime.now())
                 .build();
 
@@ -85,8 +84,8 @@ public class StaffServiceImpl implements StaffService {
         Tenant tenant = resolveTargetTenant(creator, request.getTenantUuid());
         String email = EmailUtils.normalize(request.getEmail());
 
-        if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw new OperationNotPermittedException("A user with this email already exists");
+        if (userRepository.existsByEmailIgnoreCaseAndTenant_Id(email, tenant.getId())) {
+            throw new OperationNotPermittedException("A user with this email already exists in this tenant");
         }
 
         List<Role> roles = resolveRoles(request.getRoles(), false, tenant.getId());
@@ -101,6 +100,7 @@ public class StaffServiceImpl implements StaffService {
                 .roles(roles)
                 .tenant(tenant)
                 .accountLocked(false)
+                .activated(true)
                 .createdDate(LocalDateTime.now())
                 .build();
 

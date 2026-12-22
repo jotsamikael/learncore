@@ -20,22 +20,28 @@ public interface WeeklyQuizQuestionRepository extends JpaRepository<WeeklyQuizQu
     long countByWeeklyQuiz_Id(Long weeklyQuizId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE WeeklyQuizQuestion w
-            SET w.displayOrder = w.displayOrder + 1
-            WHERE w.weeklyQuiz.id = :weeklyQuizId
-              AND w.displayOrder >= :fromOrder
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE weekly_quiz_questions
+            SET display_order = display_order + 1
+            WHERE weekly_quiz_id = :weeklyQuizId
+              AND display_order >= :fromOrder
+            ORDER BY display_order DESC
             """)
     void incrementOrdersFrom(@Param("weeklyQuizId") Long weeklyQuizId, @Param("fromOrder") int fromOrder);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE WeeklyQuizQuestion w
-            SET w.displayOrder = w.displayOrder + 1
-            WHERE w.weeklyQuiz.id = :weeklyQuizId
-              AND w.displayOrder >= :newOrder
-              AND w.displayOrder < :oldOrder
-              AND w.id <> :excludeId
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE weekly_quiz_questions
+            SET display_order = display_order + 1
+            WHERE weekly_quiz_id = :weeklyQuizId
+              AND display_order >= :newOrder
+              AND display_order < :oldOrder
+              AND id <> :excludeId
+            ORDER BY display_order DESC
             """)
     void shiftOrdersUp(
             @Param("weeklyQuizId") Long weeklyQuizId,
@@ -45,13 +51,16 @@ public interface WeeklyQuizQuestionRepository extends JpaRepository<WeeklyQuizQu
     );
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE WeeklyQuizQuestion w
-            SET w.displayOrder = w.displayOrder - 1
-            WHERE w.weeklyQuiz.id = :weeklyQuizId
-              AND w.displayOrder > :oldOrder
-              AND w.displayOrder <= :newOrder
-              AND w.id <> :excludeId
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE weekly_quiz_questions
+            SET display_order = display_order - 1
+            WHERE weekly_quiz_id = :weeklyQuizId
+              AND display_order > :oldOrder
+              AND display_order <= :newOrder
+              AND id <> :excludeId
+            ORDER BY display_order ASC
             """)
     void shiftOrdersDown(
             @Param("weeklyQuizId") Long weeklyQuizId,
@@ -61,11 +70,14 @@ public interface WeeklyQuizQuestionRepository extends JpaRepository<WeeklyQuizQu
     );
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE WeeklyQuizQuestion w
-            SET w.displayOrder = w.displayOrder - 1
-            WHERE w.weeklyQuiz.id = :weeklyQuizId
-              AND w.displayOrder > :deletedOrder
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE weekly_quiz_questions
+            SET display_order = display_order - 1
+            WHERE weekly_quiz_id = :weeklyQuizId
+              AND display_order > :deletedOrder
+            ORDER BY display_order ASC
             """)
     void decrementOrdersAbove(@Param("weeklyQuizId") Long weeklyQuizId, @Param("deletedOrder") int deletedOrder);
 }

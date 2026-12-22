@@ -18,7 +18,7 @@ public final class QuestionSpecification {
     }
 
     private static Specification<Question> belongsToTenant(Long tenantId) {
-        return (root, cq, cb) -> cb.equal(root.get("tenantId"), tenantId);
+        return (root, cq, cb) -> cb.equal(root.get("tenant").get("id"), tenantId);
     }
 
     private static Specification<Question> notDeleted() {

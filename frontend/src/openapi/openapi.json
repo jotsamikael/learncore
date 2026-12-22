@@ -584,6 +584,46 @@
         }
       }
     },
+    "/questions/import": {
+      "post": {
+        "tags": [
+          "Question Import"
+        ],
+        "summary": "Import questions from a CSV file",
+        "description": "All-or-nothing: if any row has an error, nothing is saved and every error is returned.",
+        "operationId": "importQuestions",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/question-options": {
       "get": {
         "tags": [
@@ -1165,6 +1205,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LessonQuestionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lesson-path/lessons/{uuid}/complete": {
+      "post": {
+        "tags": [
+          "Lesson Path"
+        ],
+        "operationId": "completeLesson",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentLessonDetailResponse"
                 }
               }
             }
@@ -1837,6 +1907,16 @@
           "Authentication"
         ],
         "operationId": "staffLogin",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1890,6 +1970,16 @@
           "Authentication"
         ],
         "operationId": "resendActivation",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2039,6 +2129,16 @@
           "Authentication"
         ],
         "operationId": "forgotPassword",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3563,6 +3663,28 @@
         }
       }
     },
+    "/questions/import/template": {
+      "get": {
+        "tags": [
+          "Question Import"
+        ],
+        "summary": "Download the sample CSV file, with one example per question type and grading strategy",
+        "operationId": "downloadQuestionImportTemplate",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/question-statistics": {
       "get": {
         "tags": [
@@ -3655,6 +3777,66 @@
                   "items": {
                     "$ref": "#/components/schemas/PermissionResponse"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lesson-path": {
+      "get": {
+        "tags": [
+          "Lesson Path"
+        ],
+        "operationId": "getCategoryPath",
+        "parameters": [
+          {
+            "name": "categoryUuid",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonPathResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lesson-path/lessons/{uuid}": {
+      "get": {
+        "tags": [
+          "Lesson Path"
+        ],
+        "operationId": "getLesson_1",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentLessonDetailResponse"
                 }
               }
             }
@@ -4169,6 +4351,20 @@
               "type": "string"
             },
             "uniqueItems": true
+          },
+          "keywordMatchMode": {
+            "type": "string",
+            "enum": [
+              "ANY",
+              "ALL"
+            ]
+          },
+          "forbiddenKeywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
           }
         }
       },
@@ -4198,10 +4394,70 @@
             "type": "number",
             "format": "double"
           },
+          "answerFormat": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "NUMBER"
+            ]
+          },
+          "numericTolerance": {
+            "type": "number"
+          },
+          "acceptedAnswers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gradingInstructions": {
+            "type": "string"
+          },
           "gradingCriteria": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GradingCriterionResponse"
+            }
+          }
+        }
+      },
+      "QuestionImportError": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "column": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "QuestionImportResponse": {
+        "type": "object",
+        "properties": {
+          "totalRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "importedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedRows": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionImportError"
             }
           }
         }
@@ -4464,6 +4720,17 @@
             "type": "string",
             "minLength": 1
           },
+          "estimatedReadMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 180,
+            "minimum": 1
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
           "isPremium": {
             "type": "boolean"
           }
@@ -4471,6 +4738,7 @@
         "required": [
           "categoryUuid",
           "content",
+          "estimatedReadMinutes",
           "title"
         ]
       },
@@ -4486,6 +4754,14 @@
           "content": {
             "type": "string"
           },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estimatedReadMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
           "isPremium": {
             "type": "boolean"
           },
@@ -4494,6 +4770,10 @@
           },
           "categoryName": {
             "type": "string"
+          },
+          "exerciseCount": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4538,6 +4818,45 @@
           "displayOrder": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "StudentLessonDetailResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estimatedReadMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isPremium": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "AVAILABLE",
+              "LOCKED"
+            ]
+          },
+          "exerciseQuestionUuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -5257,6 +5576,17 @@
             "type": "string",
             "minLength": 1
           },
+          "estimatedReadMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 180,
+            "minimum": 1
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
           "isPremium": {
             "type": "boolean"
           }
@@ -5264,6 +5594,8 @@
         "required": [
           "categoryUuid",
           "content",
+          "estimatedReadMinutes",
+          "position",
           "title"
         ]
       },
@@ -5426,13 +5758,13 @@
       "PageWeeklyQuizResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5512,13 +5844,13 @@
       "PageWeeklyQuizQuestionResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5579,13 +5911,13 @@
       "PageRoleResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5625,13 +5957,13 @@
       "PageQuizSessionResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5671,13 +6003,13 @@
       "PageGetQuestionResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5717,13 +6049,13 @@
       "PageUserQuestionStatisticsResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5811,13 +6143,13 @@
       "PageQuestionOptionResponseDto": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5857,13 +6189,13 @@
       "PageTenantResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5903,13 +6235,13 @@
       "PageStaffResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -5994,13 +6326,13 @@
       "PageLessonResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6040,13 +6372,13 @@
       "PageLessonQuestionResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6083,16 +6415,67 @@
           }
         }
       },
+      "LessonPathItemResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estimatedReadMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isPremium": {
+            "type": "boolean"
+          },
+          "exerciseCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "AVAILABLE",
+              "LOCKED"
+            ]
+          }
+        }
+      },
+      "LessonPathResponse": {
+        "type": "object",
+        "properties": {
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonPathItemResponse"
+            }
+          }
+        }
+      },
       "PageLeaderboardEntryResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6132,13 +6515,13 @@
       "PageLanguageResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6178,13 +6561,13 @@
       "PageDailyQuizResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6224,13 +6607,13 @@
       "PageDailyQuizQuestionResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6270,13 +6653,13 @@
       "PageCategoryResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6316,13 +6699,13 @@
       "PageBookmarkResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",
@@ -6362,13 +6745,13 @@
       "PageStudentResponse": {
         "type": "object",
         "properties": {
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
           },
           "size": {
             "type": "integer",

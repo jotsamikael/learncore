@@ -77,6 +77,12 @@ public class JwtFilter extends OncePerRequestFilter {
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(String.valueOf(userId));
 
+                // The token outlives a block, so the account's current state decides
+                if (!userDetails.isAccountNonLocked() || !userDetails.isEnabled()) {
+                    handleJwtException(response, "Account is suspended or not activated");
+                    return;
+                }
+
                 if (jwtService.isTokenValid(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken authenticationToken =
                             new UsernamePasswordAuthenticationToken(

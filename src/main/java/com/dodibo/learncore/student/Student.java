@@ -3,6 +3,7 @@ package com.dodibo.learncore.student;
 import com.dodibo.learncore.subscription.SubscriptionType;
 import com.dodibo.learncore.user.User;
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,14 +27,18 @@ public class Student extends User {
     @Column(nullable = false, length = 50)
     private String username;
 
+    @Builder.Default
     private int xp = 0;
 
+    @Builder.Default
     private int level = 1;
 
+    @Builder.Default
     private int streakDays = 0;
 
     private String refer_code;
 
     @Enumerated(EnumType.STRING)
+    @Builder.Default
     private SubscriptionType subscriptionType = SubscriptionType.FREE;
 }

@@ -952,6 +952,13 @@ swiper>.swiper.s-wrapper .swiper-pagination .swiper-pagination-handle {
   z-index: 1060 !important;
 }
 
+// CKEditor popups (formula form, link form) are attached to <body> at z-index 1000,
+// which hides them behind Bootstrap modals (1055). Set on body because ckeditor5.css,
+// loaded later, defines this variable on :root.
+body {
+  --ck-z-panel: 1056;
+}
+
 .roles-permissions-panel {
   max-height: 320px;
 }

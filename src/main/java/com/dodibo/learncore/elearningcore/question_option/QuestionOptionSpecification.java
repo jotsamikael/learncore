@@ -15,7 +15,7 @@ public final class QuestionOptionSpecification {
     }
 
     private static Specification<QuestionOption> belongsToTenant(Long tenantId) {
-        return (root, cq, cb) -> cb.equal(root.get("question").get("tenantId"), tenantId);
+        return (root, cq, cb) -> cb.equal(root.get("question").get("tenant").get("id"), tenantId);
     }
 
     private static Specification<QuestionOption> notDeleted() {

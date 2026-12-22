@@ -4,6 +4,7 @@ import com.dodibo.learncore.exception.*;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.mail.MessagingException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -61,7 +62,7 @@ public class GlobalExceptionHandler {
                 .body(ExceptionResponse.builder()
                         .businessErrorCode(ACCOUNT_DISABLED.getCode())
                         .businessErrorDescription(ACCOUNT_DISABLED.getDescription())
-                        .error(exp.getMessage())
+                        .error("This account is not activated yet. Use the code sent to your email address.")
                         .build());
     }
 
@@ -73,6 +74,17 @@ public class GlobalExceptionHandler {
                         .businessErrorCode(BAD_CREDENTIALS.getCode())
                         .businessErrorDescription(BAD_CREDENTIALS.getDescription())
                         .error(message)
+                        .build());
+    }
+
+    @ExceptionHandler(TenantSelectionRequiredException.class)
+    public ResponseEntity<ExceptionResponse> handleException(TenantSelectionRequiredException exp) {
+        return ResponseEntity.status(CONFLICT)
+                .body(ExceptionResponse.builder()
+                        .businessErrorCode(TENANT_SELECTION_REQUIRED.getCode())
+                        .businessErrorDescription(TENANT_SELECTION_REQUIRED.getDescription())
+                        .error(exp.getMessage())
+                        .tenants(exp.getTenants())
                         .build());
     }
 
@@ -114,6 +126,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ExceptionResponse> handleException(MessagingException exp) {
         return ResponseEntity.status(INTERNAL_SERVER_ERROR)
                 .body(ExceptionResponse.builder().error(exp.getMessage()).build());
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ExceptionResponse> handleException(ObjectOptimisticLockingFailureException exception) {
+        return ResponseEntity.status(CONFLICT)
+                .body(ExceptionResponse.builder()
+                        .businessErrorCode(CONCURRENT_MODIFICATION.getCode())
+                        .businessErrorDescription(CONCURRENT_MODIFICATION.getDescription())
+                        .error("Concurrent modification")
+                        .build());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

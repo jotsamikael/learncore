@@ -24,12 +24,15 @@ public interface LessonRepository extends JpaRepository<Lesson, Long>, JpaSpecif
     Optional<Lesson> findByCategory_IdAndPositionAndIsDeletedFalse(Long categoryId, int position);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE Lesson l
-            SET l.position = l.position + 1
-            WHERE l.category.id = :categoryId
-              AND l.isDeleted = false
-              AND l.position >= :fromPosition
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE lesson
+            SET position = position + 1
+            WHERE category_id = :categoryId
+              AND is_deleted = false
+              AND position >= :fromPosition
+            ORDER BY position DESC
             """)
     void incrementPositionsFrom(
             @Param("categoryId") Long categoryId,
@@ -37,14 +40,17 @@ public interface LessonRepository extends JpaRepository<Lesson, Long>, JpaSpecif
     );
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE Lesson l
-            SET l.position = l.position + 1
-            WHERE l.category.id = :categoryId
-              AND l.isDeleted = false
-              AND l.position >= :newPosition
-              AND l.position < :oldPosition
-              AND l.id <> :excludeId
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE lesson
+            SET position = position + 1
+            WHERE category_id = :categoryId
+              AND is_deleted = false
+              AND position >= :newPosition
+              AND position < :oldPosition
+              AND id <> :excludeId
+            ORDER BY position DESC
             """)
     void shiftPositionsUp(
             @Param("categoryId") Long categoryId,
@@ -54,14 +60,17 @@ public interface LessonRepository extends JpaRepository<Lesson, Long>, JpaSpecif
     );
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE Lesson l
-            SET l.position = l.position - 1
-            WHERE l.category.id = :categoryId
-              AND l.isDeleted = false
-              AND l.position > :oldPosition
-              AND l.position <= :newPosition
-              AND l.id <> :excludeId
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE lesson
+            SET position = position - 1
+            WHERE category_id = :categoryId
+              AND is_deleted = false
+              AND position > :oldPosition
+              AND position <= :newPosition
+              AND id <> :excludeId
+            ORDER BY position ASC
             """)
     void shiftPositionsDown(
             @Param("categoryId") Long categoryId,
@@ -71,12 +80,15 @@ public interface LessonRepository extends JpaRepository<Lesson, Long>, JpaSpecif
     );
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE Lesson l
-            SET l.position = l.position - 1
-            WHERE l.category.id = :categoryId
-              AND l.isDeleted = false
-              AND l.position > :deletedPosition
+    // Native so it can use ORDER BY: MySQL checks unique keys row by row during an UPDATE,
+    // so rows must move into a free slot first (DESC when incrementing, ASC when decrementing).
+    @Query(nativeQuery = true, value = """
+            UPDATE lesson
+            SET position = position - 1
+            WHERE category_id = :categoryId
+              AND is_deleted = false
+              AND position > :deletedPosition
+            ORDER BY position ASC
             """)
     void decrementPositionsAbove(
             @Param("categoryId") Long categoryId,

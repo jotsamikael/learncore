@@ -93,6 +93,18 @@ walk(mathRoot, (filePath) => {
     );
   }
 
+  // utils.js uses CKEditor's "global" helper without importing it, which breaks
+  // the live formula preview ("global is not defined").
+  if (filePath.endsWith(`${path.sep}utils.js`)) {
+    content = content.replace(
+      /import \{([^}]+)\} from 'ckeditor5';/,
+      (match, symbols) =>
+        /\bglobal\b/.test(symbols)
+          ? match
+          : `import { ${symbols.trim()}, global } from 'ckeditor5';`
+    );
+  }
+
   if (content !== original) {
     fs.writeFileSync(filePath, content, 'utf8');
     patchedFiles += 1;

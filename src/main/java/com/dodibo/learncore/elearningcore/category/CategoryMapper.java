@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.category;
 
+import com.dodibo.learncore.tenant.Tenant;
 import com.dodibo.learncore.elearningcore.category.dto.CategoryResponse;
 import com.dodibo.learncore.elearningcore.category.dto.CreateCategoryRequest;
 import com.dodibo.learncore.elearningcore.category.dto.UpdateCategoryRequest;
@@ -35,12 +36,12 @@ public class CategoryMapper {
         );
     }
 
-    public Category toEntity(CreateCategoryRequest request, Long tenantId, Category parent, Language language, String imageUrl) {
+    public Category toEntity(CreateCategoryRequest request, Tenant tenant, Category parent, Language language, String imageUrl) {
         if (request == null) {
             return null;
         }
         return Category.builder()
-                .tenantId(tenantId)
+                .tenant(tenant)
                 .name(request.name())
                 .slug(request.slug())
                 .description(request.description())

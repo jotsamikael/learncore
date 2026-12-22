@@ -61,5 +61,6 @@ public class Lesson extends BaseEntity {
 
 
     @Column(name = "is_premium", nullable = false)
+    @Builder.Default
     private Boolean isPremium = false;
 }

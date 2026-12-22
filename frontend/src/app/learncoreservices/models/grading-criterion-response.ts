@@ -3,6 +3,8 @@
 
 export interface GradingCriterionResponse {
   description?: string;
+  forbiddenKeywords?: Array<string>;
+  keywordMatchMode?: 'ANY' | 'ALL';
   keywords?: Array<string>;
   score?: number;
   title?: string;

@@ -22,6 +22,8 @@ export class LoginComponent implements OnInit {
   fieldTextType = false;
   error = '';
   loading = false;
+  /** Filled when the credentials match accounts in several academies. */
+  tenantChoices: { slug: string; name: string }[] = [];
   returnUrl!: string;
   isLearncoreAuth = environment.defaultauth === 'learncore';
   year = new Date().getFullYear();
@@ -60,9 +62,10 @@ export class LoginComponent implements OnInit {
     return this.loginForm.controls;
   }
 
-  onSubmit(): void {
+  onSubmit(tenant?: string): void {
     this.submitted = true;
     this.error = '';
+    this.tenantChoices = [];
 
     if (this.loginForm.invalid) {
       return;
@@ -77,6 +80,7 @@ export class LoginComponent implements OnInit {
     this.learncoreAuth.staffLogin({
       email: this.f['email'].value,
       password: this.f['password'].value,
+      tenant,
     }).subscribe({
       next: () => {
         this.loading = false;
@@ -84,6 +88,10 @@ export class LoginComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
+        if (err?.error?.tenants) {
+          this.tenantChoices = Object.entries<string>(err.error.tenants).map(([slug, name]) => ({ slug, name }));
+          return;
+        }
         this.error = getApiErrorMessage(err, 'Invalid email or password');
       },
     });

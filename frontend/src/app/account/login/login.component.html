@@ -73,6 +73,17 @@
                                         </div>
                                     </div>
 
+                                    @if (tenantChoices.length) {
+                                    <div class="alert alert-info" role="alert">
+                                        <p class="mb-2">You have several accounts with this email. Which one do you want to open?</p>
+                                        <div class="d-grid gap-2">
+                                            @for (choice of tenantChoices; track choice.slug) {
+                                            <button type="button" class="btn btn-light text-start" [disabled]="loading" (click)="onSubmit(choice.slug)">{{ choice.name }}</button>
+                                            }
+                                        </div>
+                                    </div>
+                                    }
+
                                     @if (error) {
                                     <div class="alert alert-danger" role="alert">
                                         {{ error }}

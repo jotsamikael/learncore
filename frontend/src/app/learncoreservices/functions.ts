@@ -41,6 +41,10 @@ export type { DeleteQuestion$Params as DeleteQuestion$Params } from './fn/questi
 export { deleteQuestion as deleteQuestion } from './fn/questions/delete-question';
 export type { UpdateQuestion$Params as UpdateQuestion$Params } from './fn/questions/update-question';
 export { updateQuestion as updateQuestion } from './fn/questions/update-question';
+export type { ImportQuestions$Params as ImportQuestions$Params } from './fn/question-import/import-questions';
+export { importQuestions as importQuestions } from './fn/question-import/import-questions';
+export type { DownloadQuestionImportTemplate$Params as DownloadQuestionImportTemplate$Params } from './fn/question-import/download-question-import-template';
+export { downloadQuestionImportTemplate as downloadQuestionImportTemplate } from './fn/question-import/download-question-import-template';
 export type { GetQuestionOptions$Params as GetQuestionOptions$Params } from './fn/question-options/get-question-options';
 export { getQuestionOptions as getQuestionOptions } from './fn/question-options/get-question-options';
 export type { CreateQuestionOption$Params as CreateQuestionOption$Params } from './fn/question-options/create-question-option';
@@ -91,6 +95,12 @@ export type { RemoveAssignment1$Params as RemoveAssignment1$Params } from './fn/
 export { removeAssignment1 as removeAssignment1 } from './fn/lesson-questions/remove-assignment-1';
 export type { UpdateAssignment1$Params as UpdateAssignment1$Params } from './fn/lesson-questions/update-assignment-1';
 export { updateAssignment1 as updateAssignment1 } from './fn/lesson-questions/update-assignment-1';
+export type { CompleteLesson$Params as CompleteLesson$Params } from './fn/lesson-path/complete-lesson';
+export { completeLesson as completeLesson } from './fn/lesson-path/complete-lesson';
+export type { GetCategoryPath$Params as GetCategoryPath$Params } from './fn/lesson-path/get-category-path';
+export { getCategoryPath as getCategoryPath } from './fn/lesson-path/get-category-path';
+export type { GetLesson1$Params as GetLesson1$Params } from './fn/lesson-path/get-lesson-1';
+export { getLesson1 as getLesson1 } from './fn/lesson-path/get-lesson-1';
 export type { GetLeaderboardEntries$Params as GetLeaderboardEntries$Params } from './fn/leaderboard/get-leaderboard-entries';
 export { getLeaderboardEntries as getLeaderboardEntries } from './fn/leaderboard/get-leaderboard-entries';
 export type { CreateLeaderboardEntry$Params as CreateLeaderboardEntry$Params } from './fn/leaderboard/create-leaderboard-entry';

@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.language;
 
+import com.dodibo.learncore.tenant.Tenant;
 import com.dodibo.learncore.elearningcore.language.dto.CreateLanguageRequest;
 import com.dodibo.learncore.elearningcore.language.dto.LanguageResponse;
 import org.springframework.stereotype.Component;
@@ -18,10 +19,10 @@ public class LanguageMapper {
         );
     }
 
-    public Language toEntity(CreateLanguageRequest createLanguageRequest, Long tenantId){
+    public Language toEntity(CreateLanguageRequest createLanguageRequest, Tenant tenant){
         if(createLanguageRequest == null){
             return null;
         }
-       return Language.builder().code(createLanguageRequest.code()).name(createLanguageRequest.name()).tenantId(tenantId).build();
+       return Language.builder().code(createLanguageRequest.code()).name(createLanguageRequest.name()).tenant(tenant).build();
     }
 }

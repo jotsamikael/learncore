@@ -14,6 +14,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_bookmark_user_question", columnNames = {"tenant_id", "user_id", "question_id"}))
 @EntityListeners(AuditingEntityListener.class)
 public class Bookmark extends BaseEntity {
     @Override

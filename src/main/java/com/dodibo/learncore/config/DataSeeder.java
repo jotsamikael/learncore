@@ -41,7 +41,7 @@ public class DataSeeder implements ApplicationRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${application.seed.super-admin.email:admin@learncore.com}")
+    @Value("${application.seed.super-admin.email}")
     private String superAdminEmail;
 
     @Value("${application.seed.super-admin.firstname:Super}")
@@ -50,7 +50,7 @@ public class DataSeeder implements ApplicationRunner {
     @Value("${application.seed.super-admin.lastname:Admin}")
     private String superAdminLastname;
 
-    @Value("${application.seed.super-admin.password:12345678}")
+    @Value("${application.seed.super-admin.password}")
     private String superAdminPassword;
 
     @Override
@@ -310,7 +310,7 @@ public class DataSeeder implements ApplicationRunner {
     }
 
     private void seedSuperAdmin() {
-        if (userRepository.existsByEmailIgnoreCase(EmailUtils.normalize(superAdminEmail))) {
+        if (userRepository.existsByEmailIgnoreCaseAndTenantIsNull(EmailUtils.normalize(superAdminEmail))) {
             return;
         }
 
@@ -326,6 +326,7 @@ public class DataSeeder implements ApplicationRunner {
                 .roles(List.of(superAdminRole))
                 .tenant(null)
                 .accountLocked(false)
+                .activated(true)
                 .createdDate(LocalDateTime.now())
                 .build();
 

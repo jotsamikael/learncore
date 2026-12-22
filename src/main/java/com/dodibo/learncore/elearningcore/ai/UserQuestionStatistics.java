@@ -36,6 +36,9 @@ public class UserQuestionStatistics {
     @GeneratedValue
     private Long id;
 
+    @Version
+    private Long version;
+
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tenant_id", nullable = false)
@@ -52,33 +55,40 @@ public class UserQuestionStatistics {
     private Question question;
 
     @Column(name = "attempts", nullable = false)
+    @Builder.Default
     private Integer attempts = 0;
 
     @Column(name = "correct_attempts", nullable = false)
+    @Builder.Default
     private Integer correctAttempts = 0;
 
     @Column(name = "average_time_sec", precision = 6, scale = 2)
     private BigDecimal averageTimeSec;
 
     @Column(name = "mastery_score", precision = 5, scale = 4)
+    @Builder.Default
     private BigDecimal masteryScore = new BigDecimal("0.0000");
 
     @Column(name = "next_review_at")
     private LocalDateTime nextReviewAt;
 
     @Column(name = "sm2_interval")
+    @Builder.Default
     private Integer sm2Interval = 1;
 
     @Column(name = "sm2_easiness", precision = 4, scale = 2)
+    @Builder.Default
     private BigDecimal sm2Easiness = new BigDecimal("2.50");
 
     @Column(name = "sm2_repetitions")
+    @Builder.Default
     private Integer sm2Repetitions = 0;
 
     @Column(name = "last_attempted_at")
     private LocalDateTime lastAttemptedAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @Column(name = "updated_at", nullable = false)

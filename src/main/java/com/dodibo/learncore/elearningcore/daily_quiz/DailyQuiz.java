@@ -14,6 +14,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_daily_quiz_tenant_date", columnNames = {"tenant_id", "quiz_date"}))
 @EntityListeners(AuditingEntityListener.class)
 public class DailyQuiz extends BaseEntity {
     @Override

@@ -1618,6 +1618,7 @@
 
             </div>
 
+            @if (usesThreshold(createGradingStrategy)) {
             <div class="col-lg-4">
 
               <mat-form-field
@@ -1626,7 +1627,7 @@
               >
 
                 <mat-label>
-                  Pass threshold
+                  Similarity threshold
                 </mat-label>
 
                 <input
@@ -1639,12 +1640,13 @@
                 />
 
                 <mat-hint>
-                  0 to 1
+                  Above 0, up to 1 (0.7 = 70% similar)
                 </mat-hint>
 
               </mat-form-field>
 
             </div>
+            }
 
           </div>
 
@@ -1668,9 +1670,10 @@
               ) {
 
                 @case ('EXACT_MATCH') {
-                  The learner's response is
-                  compared directly with the
-                  reference answer.
+                  The learner's response must equal
+                  the reference answer or one of the
+                  accepted answers. Letter case and
+                  accents are ignored.
                 }
 
                 @case ('KEYWORD_MATCH') {
@@ -1702,6 +1705,16 @@
             </div>
 
           </div>
+
+          <ng-container
+            [ngTemplateOutlet]="strategyFieldsPanel"
+            [ngTemplateOutletContext]="{
+              form: createForm,
+              readOnly: false,
+              strategy: createGradingStrategy
+            }"
+          >
+          </ng-container>
 
           <ng-container
             [ngTemplateOutlet]="gradingCriteriaPanel"
@@ -2258,9 +2271,10 @@
                 </mat-form-field>
                     </div>
 
+              @if (usesThreshold(detailGradingStrategy)) {
               <div class="col-lg-4">
                 <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Pass threshold</mat-label>
+                  <mat-label>Similarity threshold</mat-label>
                   <input
                     matInput
                     type="number"
@@ -2269,8 +2283,10 @@
                     step="0.05"
                     formControlName="minimumScoreThreshold"
                   />
+                  <mat-hint>Above 0, up to 1 (0.7 = 70% similar)</mat-hint>
                 </mat-form-field>
               </div>
+              }
                   </div>
 
             <div
@@ -2280,7 +2296,7 @@
               <div class="small">
                 @switch (detailGradingStrategy) {
                   @case ('EXACT_MATCH') {
-                    The learner's response is compared directly with the reference answer.
+                    The learner's response must equal the reference answer or one of the accepted answers. Letter case and accents are ignored.
                   }
                   @case ('KEYWORD_MATCH') {
                     Configure criteria and keywords below; scores must sum to the maximum score.
@@ -2297,6 +2313,16 @@
                 }
               </div>
             </div>
+
+            <ng-container
+              [ngTemplateOutlet]="strategyFieldsPanel"
+              [ngTemplateOutletContext]="{
+                form: detailForm,
+                readOnly: detailReadOnly,
+                strategy: detailGradingStrategy
+              }"
+            >
+            </ng-container>
 
             <ng-container
               [ngTemplateOutlet]="gradingCriteriaPanel"
@@ -2402,7 +2428,158 @@
 </ng-template>
 
 
-<!-- Shared: writtenAnswerConfig.gradingCriteria (RUBRIC + KEYWORD_MATCH) -->
+<!-- Shared: fields used only by some grading strategies (mirrors QuestionTypeValidator) -->
+<ng-template
+  #strategyFieldsPanel
+  let-form="form"
+  let-readOnly="readOnly"
+  let-strategy="strategy"
+>
+
+  @if (usesAnswerFormat(strategy) || usesAcceptedAnswers(strategy) || usesGradingInstructions(strategy)) {
+
+    <div
+      class="border rounded p-3 mt-3"
+      [formGroup]="form"
+    >
+
+      @if (usesAnswerFormat(strategy)) {
+
+        <div class="row g-3 mb-2">
+
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Answer format</mat-label>
+              <mat-select formControlName="answerFormat">
+                <mat-option value="TEXT">Text</mat-option>
+                <mat-option value="NUMBER">Number</mat-option>
+              </mat-select>
+              <mat-hint>
+                @if (form.get('answerFormat')?.value === 'NUMBER') {
+                  2,5 and 2.5 are treated as the same number.
+                } @else {
+                  Letter case and accents are ignored.
+                }
+              </mat-hint>
+            </mat-form-field>
+          </div>
+
+          @if (isNumericAnswer(form)) {
+            <div class="col-md-6">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Tolerance (optional)</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  formControlName="numericTolerance"
+                />
+                <mat-hint>Largest accepted difference, e.g. 0.01. Empty means exact.</mat-hint>
+              </mat-form-field>
+            </div>
+          }
+
+        </div>
+
+      }
+
+      @if (usesAcceptedAnswers(strategy)) {
+
+        <div class="mt-2">
+
+          <label class="form-label mb-0">
+            Other accepted answers
+          </label>
+
+          <small class="text-muted d-block mb-2">
+            @if (strategy === 'EXACT_MATCH') {
+              Alternatives that also count as correct, e.g. "1/2" or "50%" next to "0.5".
+            } @else {
+              Other correct phrasings; the answer is compared with each of them.
+            }
+          </small>
+
+          <div formArrayName="acceptedAnswers">
+
+            @for (
+              answer of getAcceptedAnswers(form).controls;
+              track $index;
+              let answerIndex = $index
+            ) {
+
+              <div class="input-group mb-2">
+
+                <input
+                  type="text"
+                  class="form-control"
+                  [formControlName]="answerIndex"
+                  maxlength="500"
+                  placeholder="Alternative answer"
+                />
+
+                @if (!readOnly) {
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    (click)="removeAcceptedAnswer(form, answerIndex)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+          @if (!readOnly) {
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="addAcceptedAnswer(form)"
+            >
+              + Add accepted answer
+            </button>
+          }
+
+        </div>
+
+      }
+
+      @if (usesGradingInstructions(strategy)) {
+
+        <div>
+
+          <label class="form-label mb-0">
+            Grading instructions (optional)
+          </label>
+
+          <small class="text-muted d-block mb-2">
+            Guidance for the grader, e.g. "Ignore spelling mistakes" or "Expect at least two arguments".
+          </small>
+
+          <textarea
+            rows="3"
+            class="form-control"
+            formControlName="gradingInstructions"
+            maxlength="2000"
+          >
+          </textarea>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</ng-template>
+
+
+<!-- Shared: writtenAnswerConfig.gradingCriteria (RUBRIC, KEYWORD_MATCH, optional for AI) -->
 <ng-template
   #gradingCriteriaPanel
   let-form="form"
@@ -2449,12 +2626,13 @@
 
         @for (
           criterion of getGradingCriteria(form).controls;
-          track $index
+          track $index;
+          let criterionIndex = $index
         ) {
 
           <div
             class="card mb-3"
-            [formGroupName]="$index"
+            [formGroupName]="criterionIndex"
           >
 
             <div class="card-body">
@@ -2493,7 +2671,7 @@
                     <button
                       type="button"
                       class="btn btn-outline-danger w-100"
-                      (click)="removeGradingCriterion(form, $index)"
+                      (click)="removeGradingCriterion(form, criterionIndex)"
                     >
                       <mat-icon>delete_outline</mat-icon>
                     </button>
@@ -2530,7 +2708,7 @@
                     <div formArrayName="keywords">
 
                       @for (
-                        keyword of getCriterionKeywords(form, $index).controls;
+                        keyword of getCriterionKeywords(form, criterionIndex).controls;
                         track $index;
                         let keywordIndex = $index
                       ) {
@@ -2548,7 +2726,7 @@
       <button
         type="button"
                               class="btn btn-outline-danger"
-                              (click)="removeCriterionKeyword(form, $index, keywordIndex)"
+                              (click)="removeCriterionKeyword(form, criterionIndex, keywordIndex)"
       >
                               <mat-icon>close</mat-icon>
       </button>
@@ -2564,9 +2742,72 @@
       <button
                         type="button"
                         class="btn btn-sm btn-outline-secondary"
-                        (click)="addCriterionKeyword(form, $index)"
+                        (click)="addCriterionKeyword(form, criterionIndex)"
                       >
                         + Add keyword
+                      </button>
+                    }
+
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label">Keyword matching</label>
+                    <select class="form-select" formControlName="keywordMatchMode">
+                      <option value="ANY">Any keyword (synonyms)</option>
+                      <option value="ALL">All keywords required</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12">
+
+                    <label class="form-label mb-0">
+                      Forbidden keywords (optional)
+                    </label>
+
+                    <small class="text-muted d-block mb-2">
+                      Terms that reveal a misconception: if one appears, this criterion earns no points.
+                    </small>
+
+                    <div formArrayName="forbiddenKeywords">
+
+                      @for (
+                        keyword of getCriterionForbiddenKeywords(form, criterionIndex).controls;
+                        track $index;
+                        let forbiddenIndex = $index
+                      ) {
+
+                        <div class="input-group mb-2">
+
+                          <input
+                            type="text"
+                            class="form-control"
+                            [formControlName]="forbiddenIndex"
+                            placeholder="e.g. corrélation"
+                          />
+
+                          @if (!readOnly) {
+                            <button
+                              type="button"
+                              class="btn btn-outline-danger"
+                              (click)="removeCriterionForbiddenKeyword(form, criterionIndex, forbiddenIndex)"
+                            >
+                              <mat-icon>close</mat-icon>
+                            </button>
+                          }
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                    @if (!readOnly) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="addCriterionForbiddenKeyword(form, criterionIndex)"
+                      >
+                        + Add forbidden keyword
                       </button>
                     }
 

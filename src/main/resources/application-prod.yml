@@ -1,18 +1,17 @@
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/learncore
-    username: root
-    password:
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate # schema changes go through Flyway (db/migration)
     show-sql: false
     properties:
       hibernate:
         format_sql: true
     database: mysql
-    database-plateform: org.hibernate.dialect.MysqlDialect
   mail:
     host: localhost
     port: 1025
@@ -29,17 +28,17 @@ spring:
 application:
   security:
     jwt:
-      secret-key: 2B29B84463A7EFE461D854B6345AF2B29B84463A7EFE461D854B6345AF
-      access-token-expiration: 604800000
-      refresh-token-expiration: 604800000
+      secret-key: ${JWT_SECRET_KEY}
+      access-token-expiration: 1800000 # 30 minutes
+      refresh-token-expiration: 604800000 # 7 days
   staff:
-    default-password: "12345678"
+    default-password: ${STAFF_DEFAULT_PASSWORD}
   seed:
     super-admin:
-      email: jotsamikael@gmail.com
+      email: ${SUPER_ADMIN_EMAIL}
       firstname: Super
       lastname: Admin
-      password: "12345678"
+      password: ${SUPER_ADMIN_PASSWORD}
   mailing:
     frontend:
       activation-url: http://localhost:8080/activate-account
@@ -55,9 +54,9 @@ application:
         allowed-extensions: jpeg,jpg,png,webp
 
 cloudinary:
-  cloud_name: dgdy4huuc
-  api_key: 561585431272858
-  api_secret: PB6RV-juCkykZ5m5WUkaCcxdkbE
+  cloud_name: ${CLOUDINARY_CLOUD_NAME}
+  api_key: ${CLOUDINARY_API_KEY}
+  api_secret: ${CLOUDINARY_API_SECRET}
 
 server:
   port: 8080

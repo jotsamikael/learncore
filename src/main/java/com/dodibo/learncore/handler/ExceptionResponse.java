@@ -18,4 +18,6 @@ public class ExceptionResponse {
     private String error;
     private Set<String> validationErrors;
     private Map<String, String> errors;
+    /** Tenants to choose from (slug -> name), only with TENANT_SELECTION_REQUIRED. */
+    private Map<String, String> tenants;
 }

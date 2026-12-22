@@ -226,8 +226,8 @@
               <ng-container matColumnDef="status">
                 <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
                 <mat-cell *matCellDef="let row">
-                  <span [class]="row.accountLocked ? 'badge bg-danger-subtle text-danger' : 'badge bg-success-subtle text-success'">
-                    {{ row.accountLocked ? 'Suspended' : 'Active' }}
+                  <span [class]="statusBadge(row)">
+                    {{ status(row) }}
                   </span>
                 </mat-cell>
               </ng-container>
@@ -295,8 +295,8 @@
     </button>
     @if (canUpdateStudent) {
       <button mat-menu-item type="button" (click)="onToggleStatus(row)">
-        <mat-icon>{{ row.accountLocked ? 'check_circle_outline' : 'block' }}</mat-icon>
-        <span>{{ row.accountLocked ? 'Activate Account' :  'Suspend Account' }}</span>
+        <mat-icon>{{ status(row) === 'Active' ? 'block' : 'check_circle_outline' }}</mat-icon>
+        <span>{{ status(row) === 'Active' ? 'Suspend Account' : 'Activate Account' }}</span>
       </button>
     }
   </ng-template>
@@ -373,8 +373,8 @@
             </div>
             <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
               <span class="text-muted">Status State</span>
-              <span [class]="detailSnapshot.accountLocked ? 'badge bg-danger-subtle text-danger' : 'badge bg-success-subtle text-success'">
-                {{ detailSnapshot.accountLocked ? 'Suspended' : 'Active' }}
+              <span [class]="statusBadge(detailSnapshot)">
+                {{ status(detailSnapshot) }}
               </span>
             </div>
           </div>

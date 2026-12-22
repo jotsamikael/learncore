@@ -1,0 +1,9 @@
+.import-table {
+  max-height: 420px;
+  overflow-y: auto;
+
+  thead th {
+    position: sticky;
+    top: 0;
+  }
+}

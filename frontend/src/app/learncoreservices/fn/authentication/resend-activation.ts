@@ -10,12 +10,14 @@ import { RequestBuilder } from '../../request-builder';
 import { ResendActivationRequest } from '../../models/resend-activation-request';
 
 export interface ResendActivation$Params {
+  tenant?: string;
       body: ResendActivationRequest
 }
 
 export function resendActivation(http: HttpClient, rootUrl: string, params: ResendActivation$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, resendActivation.PATH, 'post');
   if (params) {
+    rb.query('tenant', params.tenant, {});
     rb.body(params.body, 'application/json');
   }
 

@@ -30,7 +30,7 @@ public class LanguageServiceImpl implements LanguageService {
             throw new ResourceAlreadyExistsException(
                     "Language with code " + createLanguageRequest.code() + " already exists");
         }
-        Language language = languageMapper.toEntity(createLanguageRequest, tenant.getId());
+        Language language = languageMapper.toEntity(createLanguageRequest, tenant);
         return languageMapper.toResponse(languageRepository.save(language));
     }
 

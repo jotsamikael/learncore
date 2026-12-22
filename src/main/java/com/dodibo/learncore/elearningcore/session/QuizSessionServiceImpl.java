@@ -57,7 +57,7 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         if (!StringUtils.hasText(categoryUuid)) {
             return null;
         }
-        return categoryRepository.findByUuidAndTenantId(categoryUuid, tenantId)
+        return categoryRepository.findByUuidAndTenantIdAndIsDeletedFalse(categoryUuid, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + categoryUuid));
     }
 
@@ -65,7 +65,7 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         if (!StringUtils.hasText(dailyQuizUuid)) {
             return null;
         }
-        return dailyQuizRepository.findByUuidAndTenant_Id(dailyQuizUuid, tenantId)
+        return dailyQuizRepository.findByUuidAndTenant_IdAndIsDeletedFalse(dailyQuizUuid, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Daily quiz not found: " + dailyQuizUuid));
     }
 
@@ -73,7 +73,7 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         if (!StringUtils.hasText(weeklyQuizUuid)) {
             return null;
         }
-        return weeklyQuizRepository.findByUuidAndTenant_Id(weeklyQuizUuid, tenantId)
+        return weeklyQuizRepository.findByUuidAndTenant_IdAndIsDeletedFalse(weeklyQuizUuid, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Weekly quiz not found: " + weeklyQuizUuid));
     }
 }

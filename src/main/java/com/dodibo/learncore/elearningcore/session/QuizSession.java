@@ -54,6 +54,7 @@ public class QuizSession extends BaseEntity {
 
     // Timestamps
     @Column(name = "started_at", nullable = false, updatable = false)
+    @Builder.Default
     private LocalDateTime startedAt = LocalDateTime.now();
 
     @Column(name = "completed_at")
@@ -61,15 +62,18 @@ public class QuizSession extends BaseEntity {
 
     // Metrics & Performance
     @Column(name = "total_questions", nullable = false)
+    @Builder.Default
     private Integer totalQuestions = 0;
 
     @Column(name = "correct_answers", nullable = false)
+    @Builder.Default
     private Integer correctAnswers = 0;
 
     @Column(name = "score_percentage", precision = 5, scale = 2)
     private BigDecimal scorePercentage;
 
     @Column(name = "xp_earned", nullable = false)
+    @Builder.Default
     private Integer xpEarned = 0;
 
     @Column(name = "duration_seconds")

@@ -36,7 +36,7 @@ public class QuestionServiceImpl implements QuestionService {
         questionTypeValidator.validateWrittenAnswerConfig(request.questionType(), request.writtenAnswerConfig());
         Category category = requireCategory(request.categoryUuid(), tenant.getId());
         String imageUrl = uploadImageIfPresent(image);
-        Question question = questionMapper.toEntity(request, tenant.getId(), category, imageUrl);
+        Question question = questionMapper.toEntity(request, tenant, category, imageUrl);
         Question saved = questionRepository.save(question);
         return questionMapper.toResponse(requireQuestionWithWrittenConfig(saved.getUuid(), tenant.getId()));
     }

@@ -4,6 +4,7 @@ import com.dodibo.learncore.common.BaseEntity;
 import com.dodibo.learncore.elearningcore.category.Category;
 import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
 import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
+import com.dodibo.learncore.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -38,8 +39,9 @@ public class Question extends BaseEntity {
     @Column(length = 256)
     private String imageUrl;
 
-    @Column(nullable = false)
-    private Long tenantId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tenant_id", nullable = false)
+    private Tenant tenant;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)

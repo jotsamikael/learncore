@@ -3,10 +3,14 @@
 
 import { GradingCriterionResponse } from '../models/grading-criterion-response';
 export interface WrittenAnswerConfigResponse {
+  acceptedAnswers?: Array<string>;
+  answerFormat?: 'TEXT' | 'NUMBER';
   gradingCriteria?: Array<GradingCriterionResponse>;
+  gradingInstructions?: string;
   gradingStrategy?: 'EXACT_MATCH' | 'KEYWORD_MATCH' | 'RUBRIC' | 'SEMANTIC_SIMILARITY' | 'AI';
   maxScore?: number;
   minimumScoreThreshold?: number;
+  numericTolerance?: number;
   referenceAnswer?: string;
   uuid?: string;
 }

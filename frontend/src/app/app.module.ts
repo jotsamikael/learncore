@@ -47,7 +47,6 @@ const httpInterceptors = environment.defaultauth === 'learncore'
   ? [
       { provide: HTTP_INTERCEPTORS, useClass: TenantInterceptor, multi: true },
       { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
-      { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     ]
   : [
       { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },

@@ -10,6 +10,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @Setter
 @Builder
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_language_tenant_code", columnNames = {"tenant_id", "code"}))
 @AllArgsConstructor
 @NoArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
@@ -25,7 +26,8 @@ public class Language extends BaseEntity {
     @Column(nullable = false, unique = false, length = 6)
     private String code;
 
-    @Column(nullable = false)
-    private Long tenantId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tenant_id", nullable = false)
+    private Tenant tenant;
 
 }

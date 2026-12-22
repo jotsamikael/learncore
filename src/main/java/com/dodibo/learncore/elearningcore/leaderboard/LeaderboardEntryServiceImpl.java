@@ -56,7 +56,7 @@ public class LeaderboardEntryServiceImpl implements LeaderboardEntryService {
         if (!StringUtils.hasText(categoryUuid)) {
             return null;
         }
-        return categoryRepository.findByUuidAndTenantId(categoryUuid, tenantId)
+        return categoryRepository.findByUuidAndTenantIdAndIsDeletedFalse(categoryUuid, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + categoryUuid));
     }
 
@@ -64,7 +64,7 @@ public class LeaderboardEntryServiceImpl implements LeaderboardEntryService {
         if (!StringUtils.hasText(weeklyQuizUuid)) {
             return null;
         }
-        return weeklyQuizRepository.findByUuidAndTenant_Id(weeklyQuizUuid, tenantId)
+        return weeklyQuizRepository.findByUuidAndTenant_IdAndIsDeletedFalse(weeklyQuizUuid, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Weekly quiz not found: " + weeklyQuizUuid));
     }
 }

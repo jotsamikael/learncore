@@ -16,7 +16,7 @@ public final class CategorySpecification {
     }
 
     private static Specification<Category> belongsToTenant(Long tenantId) {
-        return (root, cq, cb) -> cb.equal(root.get("tenantId"), tenantId);
+        return (root, cq, cb) -> cb.equal(root.get("tenant").get("id"), tenantId);
     }
 
     private static Specification<Category> notDeleted() {

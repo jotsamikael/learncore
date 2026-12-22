@@ -9,22 +9,27 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/**
+ * Common columns for domain entities: surrogate id, public uuid, soft-delete flag,
+ * auditing and an optimistic-locking version.
+ */
 @Getter
 @Setter
-@SuperBuilder //an annotation in Spring Boot's Lombok library that simplifies building and creating objects.
-@AllArgsConstructor//  is a Lombok annotation that:Automatically generates a constructor with parameters for all fields.
-@NoArgsConstructor //a Lombok annotation that: Automatically generates a no-argument constructor.
-@MappedSuperclass // a JPA (Java Persistence API) annotation that:Marks a class as a parent class for entities.Allows sharing common attributes and mappings.Not an entity itself, but provides common attributes.
-@EntityListeners(AuditingEntityListener.class) // listens to entity events (e.g., creation, modification) and updates the entity's auditing information accordingly.
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity {
     @Id
     @GeneratedValue
-    private long id;
+    private Long id;
 
     @Column(nullable = false, unique = true, updatable = false)
     private String uuid;
@@ -32,6 +37,13 @@ public abstract class BaseEntity {
     private boolean isActivated;
 
     private boolean isDeleted;
+
+    /**
+     * Optimistic lock: concurrent updates of the same row fail with
+     * ObjectOptimisticLockingFailureException instead of silently overwriting each other.
+     */
+    @Version
+    private Long version;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
@@ -41,12 +53,13 @@ public abstract class BaseEntity {
     @Column(insertable = false)
     private LocalDateTime lastModifiedDate;
 
+    /** Null when created without an authenticated user (seeders, self-registration). */
     @CreatedBy
-    @Column(nullable = false, updatable = false)
-    private long createdBy;
+    @Column(updatable = false)
+    private Long createdBy;
 
-    @Column(insertable = true)
-    private long lastModifiedBy;
+    @LastModifiedBy
+    private Long lastModifiedBy;
 
     // Each entity must declare its prefix e.g "us", "qs"
     protected abstract String uuidPrefix();

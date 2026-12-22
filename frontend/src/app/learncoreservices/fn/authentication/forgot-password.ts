@@ -10,12 +10,14 @@ import { RequestBuilder } from '../../request-builder';
 import { ForgotPasswordRequest } from '../../models/forgot-password-request';
 
 export interface ForgotPassword$Params {
+  tenant?: string;
       body: ForgotPasswordRequest
 }
 
 export function forgotPassword(http: HttpClient, rootUrl: string, params: ForgotPassword$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, forgotPassword.PATH, 'post');
   if (params) {
+    rb.query('tenant', params.tenant, {});
     rb.body(params.body, 'application/json');
   }
 

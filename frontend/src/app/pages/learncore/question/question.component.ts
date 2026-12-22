@@ -136,14 +136,60 @@ interface CriterionFormValue {
   description: string;
   score: number;
   keywords?: string[];
+  keywordMatchMode?: KeywordMatchMode;
+  forbiddenKeywords?: string[];
 }
 
+type AnswerFormat = 'TEXT' | 'NUMBER';
+
+type KeywordMatchMode = 'ANY' | 'ALL';
+
+/*
+ * Only the fields used by the selected strategy are sent;
+ * the backend rejects the others (QuestionTypeValidator).
+ */
 interface WrittenAnswerPayload {
   referenceAnswer: string;
   maxScore: number;
   gradingStrategy: GradingStrategy;
-  minimumScoreThreshold: number;
+  minimumScoreThreshold?: number;
+  answerFormat?: AnswerFormat;
+  numericTolerance?: number;
+  acceptedAnswers?: string[];
+  gradingInstructions?: string;
   gradingCriteria?: CriterionFormValue[];
+}
+
+/*
+ * Same comparison the backend uses for EXACT_MATCH (AnswerNormalizer):
+ * letter case, accents and extra whitespace are ignored.
+ */
+function normalizeAnswerText(value: unknown): string {
+  return String(value ?? '')
+    .replace(/œ/g, 'oe')
+    .replace(/Œ/g, 'OE')
+    .replace(/æ/g, 'ae')
+    .replace(/Æ/g, 'AE')
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/*
+ * Reads "2,5", "2.5" or "1 000,5"; null when not a single plain number.
+ */
+function parseAnswerNumber(value: unknown): number | null {
+  const text = String(value ?? '')
+    .replace(/[\s\u00A0\u2009\u202F]/g, '')
+    .replace(',', '.');
+
+  if (!text || (text.match(/\./g) ?? []).length > 1 || !/^[-+]?\d*\.?\d+$/.test(text)) {
+    return null;
+  }
+
+  return Number(text);
 }
 
 
@@ -638,15 +684,80 @@ export class QuestionComponent
   ): boolean {
     return (
       strategy === 'RUBRIC' ||
-      strategy === 'KEYWORD_MATCH'
+      strategy === 'KEYWORD_MATCH' ||
+      strategy === 'AI'
     );
+  }
+
+  /*
+   * Which configuration fields each strategy uses
+   * (mirrors QuestionTypeValidator on the backend).
+   */
+  usesThreshold(strategy?: GradingStrategy | null): boolean {
+    return strategy === 'SEMANTIC_SIMILARITY';
+  }
+
+  usesAnswerFormat(strategy?: GradingStrategy | null): boolean {
+    return strategy === 'EXACT_MATCH';
+  }
+
+  usesAcceptedAnswers(strategy?: GradingStrategy | null): boolean {
+    return strategy === 'EXACT_MATCH' || strategy === 'SEMANTIC_SIMILARITY';
+  }
+
+  usesGradingInstructions(strategy?: GradingStrategy | null): boolean {
+    return strategy === 'RUBRIC' || strategy === 'AI';
+  }
+
+  isNumericAnswer(form: FormGroup): boolean {
+    return (
+      this.usesAnswerFormat(form.get('gradingStrategy')?.value) &&
+      form.get('answerFormat')?.value === 'NUMBER'
+    );
+  }
+
+  getAcceptedAnswers(form: FormGroup): FormArray {
+    return form.get('acceptedAnswers') as FormArray;
+  }
+
+  addAcceptedAnswer(form: FormGroup): void {
+    this.getAcceptedAnswers(form).push(new FormControl(''));
+  }
+
+  removeAcceptedAnswer(form: FormGroup, index: number): void {
+    this.getAcceptedAnswers(form).removeAt(index);
+  }
+
+  getCriterionForbiddenKeywords(
+    form: FormGroup,
+    criterionIndex: number
+  ): FormArray {
+    return this.getGradingCriteria(form)
+      .at(criterionIndex)
+      .get('forbiddenKeywords') as FormArray;
+  }
+
+  addCriterionForbiddenKeyword(form: FormGroup, criterionIndex: number): void {
+    this.getCriterionForbiddenKeywords(form, criterionIndex).push(new FormControl(''));
+  }
+
+  removeCriterionForbiddenKeyword(
+    form: FormGroup,
+    criterionIndex: number,
+    keywordIndex: number
+  ): void {
+    this.getCriterionForbiddenKeywords(form, criterionIndex).removeAt(keywordIndex);
   }
 
   gradingCriteriaHeading(
     strategy?: GradingStrategy | null
   ): string {
-    return strategy === 'KEYWORD_MATCH'
-      ? 'Keyword & scoring criteria'
+    if (strategy === 'KEYWORD_MATCH') {
+      return 'Keyword & scoring criteria';
+    }
+
+    return strategy === 'AI'
+      ? 'Rubric for the AI grader (optional)'
       : 'Grading rubric';
   }
 
@@ -655,6 +766,10 @@ export class QuestionComponent
   ): string {
     if (strategy === 'KEYWORD_MATCH') {
       return 'Define concepts to detect in the answer. Criterion scores must sum to the maximum score.';
+    }
+
+    if (strategy === 'AI') {
+      return 'Optional. When present, the AI grader scores each criterion, and scores must sum to the maximum score.';
     }
 
     return 'Break the expected answer into measurable criteria. Criterion scores must sum to the maximum score.';
@@ -1191,7 +1306,12 @@ export class QuestionComponent
           'KEYWORD_MATCH',
       minimumScoreThreshold:
         0.7,
+      answerFormat: 'TEXT',
+      numericTolerance: null,
+      gradingInstructions: '',
     });
+
+    this.getAcceptedAnswers(this.createForm).clear();
 
     /*
      * Start MCQ with four answer slots.
@@ -2151,10 +2271,25 @@ export class QuestionComponent
                 String(keyword ?? '').trim()
               )
               .filter(Boolean),
+
+            ...(raw.gradingStrategy === 'KEYWORD_MATCH'
+              ? {
+                  keywordMatchMode:
+                    criterion.keywordMatchMode ?? 'ANY',
+                  forbiddenKeywords: (
+                    criterion.forbiddenKeywords ?? []
+                  )
+                    .map(keyword => String(keyword ?? '').trim())
+                    .filter(Boolean),
+                }
+              : {}),
           })
         );
 
-    return {
+    const strategy =
+      raw.gradingStrategy as GradingStrategy;
+
+    const payload: WrittenAnswerPayload = {
       referenceAnswer:
         String(
           raw.referenceAnswer ??
@@ -2167,20 +2302,54 @@ export class QuestionComponent
         ),
 
       gradingStrategy:
-        raw.gradingStrategy,
-
-      minimumScoreThreshold:
-        Number(
-          raw.minimumScoreThreshold
-        ),
-
-      ...(criteria.length
-        ? {
-            gradingCriteria:
-              criteria,
-          }
-        : {}),
+        strategy,
     };
+
+    if (this.usesThreshold(strategy)) {
+      payload.minimumScoreThreshold = Number(raw.minimumScoreThreshold);
+    }
+
+    if (this.usesAnswerFormat(strategy)) {
+      payload.answerFormat = raw.answerFormat ?? 'TEXT';
+
+      const tolerance = raw.numericTolerance;
+
+      if (
+        payload.answerFormat === 'NUMBER' &&
+        tolerance !== null &&
+        tolerance !== undefined &&
+        String(tolerance).trim() !== ''
+      ) {
+        payload.numericTolerance = Number(tolerance);
+      }
+    }
+
+    if (this.usesAcceptedAnswers(strategy)) {
+      const accepted = (raw.acceptedAnswers ?? [])
+        .map((answer: unknown) => String(answer ?? '').trim())
+        .filter(Boolean);
+
+      if (accepted.length) {
+        payload.acceptedAnswers = accepted;
+      }
+    }
+
+    if (this.usesGradingInstructions(strategy)) {
+      const instructions = String(raw.gradingInstructions ?? '').trim();
+
+      if (instructions) {
+        payload.gradingInstructions = instructions;
+      }
+    }
+
+    if (
+      this.showsGradingCriteria(strategy) &&
+      criteria.length
+    ) {
+      payload.gradingCriteria = criteria;
+    }
+
+    return payload;
   }
 
   /*
@@ -2406,11 +2575,26 @@ export class QuestionComponent
         config
           ?.minimumScoreThreshold ??
         0.7,
+
+      answerFormat:
+        config?.answerFormat ?? 'TEXT',
+
+      numericTolerance:
+        config?.numericTolerance ?? null,
+
+      gradingInstructions:
+        config?.gradingInstructions ?? '',
       },
       {
         emitEvent: false,
       }
     );
+
+    this.getAcceptedAnswers(this.detailForm).clear();
+
+    for (const answer of config?.acceptedAnswers ?? []) {
+      this.getAcceptedAnswers(this.detailForm).push(new FormControl(answer));
+    }
 
     for (
       const criterion of
@@ -2434,7 +2618,24 @@ export class QuestionComponent
           score:
           criterion.score ??
           1,
+
+          keywordMatchMode:
+            criterion.keywordMatchMode ?? 'ANY',
       });
+
+      const forbiddenArray = group.get(
+        'forbiddenKeywords'
+      ) as FormArray;
+
+      forbiddenArray.clear();
+
+      for (const keyword of criterion.forbiddenKeywords ?? []) {
+        const trimmed = String(keyword ?? '').trim();
+
+        if (trimmed) {
+          forbiddenArray.push(new FormControl(trimmed));
+        }
+      }
 
       const keywordsArray = group.get(
         'keywords'
@@ -2725,6 +2926,32 @@ export class QuestionComponent
           ) {
             this.clearCriteria(form);
           }
+
+          /*
+           * Drop values the new strategy does not use,
+           * so they are not sent (the backend rejects them).
+           */
+          if (!this.usesAcceptedAnswers(strategy)) {
+            this.getAcceptedAnswers(form).clear();
+          }
+
+          if (!this.usesAnswerFormat(strategy)) {
+            form.patchValue(
+              { answerFormat: 'TEXT', numericTolerance: null },
+              { emitEvent: false }
+            );
+          }
+
+          if (!this.usesGradingInstructions(strategy)) {
+            form.get('gradingInstructions')?.setValue('', { emitEvent: false });
+          }
+
+          if (
+            this.usesThreshold(strategy) &&
+            !Number(form.get('minimumScoreThreshold')?.value)
+          ) {
+            form.get('minimumScoreThreshold')?.setValue(0.7, { emitEvent: false });
+          }
         }
       );
   }
@@ -2745,12 +2972,14 @@ export class QuestionComponent
       this.getGradingCriteria(form);
 
     if (
-      strategy === 'RUBRIC' &&
+      (strategy === 'RUBRIC' || strategy === 'KEYWORD_MATCH') &&
       criteria.length === 0
     ) {
       this.setFormError(
         form,
-        'Add at least one grading criterion for rubric grading.'
+        strategy === 'RUBRIC'
+          ? 'Add at least one grading criterion for rubric grading.'
+          : 'Add at least one criterion with keywords for keyword matching.'
       );
 
       return false;
@@ -2814,6 +3043,26 @@ export class QuestionComponent
           this.setFormError(
             form,
             `Grading criterion ${index + 1} needs at least one keyword for keyword matching.`
+          );
+
+          return false;
+        }
+
+        const forbidden = new Set(
+          (criterion.get('forbiddenKeywords') as FormArray)
+            .getRawValue()
+            .map(normalizeAnswerText)
+            .filter(Boolean)
+        );
+
+        const overlap = keywords.filter(keyword =>
+          forbidden.has(normalizeAnswerText(keyword))
+        );
+
+        if (overlap.length) {
+          this.setFormError(
+            form,
+            `Grading criterion ${index + 1} lists the same term as keyword and forbidden keyword: ${overlap.join(', ')}.`
           );
 
           return false;
@@ -3015,11 +3264,84 @@ export class QuestionComponent
       }
 
       if (
+        !this.validateStrategyFields(
+          form,
+          strategy,
+          reference
+        )
+      ) {
+        return false;
+      }
+
+      if (
         !this.validateGradingCriteria(
           form,
           strategy
         )
       ) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /*
+   * Fields specific to one strategy (mirrors QuestionTypeValidator).
+   */
+  private validateStrategyFields(
+    form: FormGroup,
+    strategy: GradingStrategy,
+    reference: string
+  ): boolean {
+    if (this.usesThreshold(strategy)) {
+      const threshold = Number(form.get('minimumScoreThreshold')?.value);
+
+      if (!Number.isFinite(threshold) || threshold <= 0 || threshold > 1) {
+        this.setFormError(
+          form,
+          'Similarity threshold must be greater than 0 and at most 1 (e.g. 0.7 for 70%).'
+        );
+
+        return false;
+      }
+    }
+
+    if (this.isNumericAnswer(form)) {
+      if (parseAnswerNumber(reference) === null) {
+        this.setFormError(
+          form,
+          'The reference answer must be a number (e.g. 2,5 or 2.5) when the answer format is Number.'
+        );
+
+        return false;
+      }
+
+      const invalid = this.getAcceptedAnswers(form)
+        .getRawValue()
+        .map((answer: unknown) => String(answer ?? '').trim())
+        .filter(Boolean)
+        .find((answer: string) => parseAnswerNumber(answer) === null);
+
+      if (invalid) {
+        this.setFormError(
+          form,
+          `Accepted answer "${invalid}" is not a number.`
+        );
+
+        return false;
+      }
+
+      const tolerance = form.get('numericTolerance')?.value;
+
+      if (
+        tolerance !== null &&
+        tolerance !== undefined &&
+        String(tolerance).trim() !== '' &&
+        !(Number(tolerance) >= 0)
+      ) {
+        this.setFormError(form, 'Tolerance cannot be negative.');
+
         return false;
       }
     }
