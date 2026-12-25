@@ -25,6 +25,9 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import org.springframework.util.StringUtils;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Getter
 @Setter
@@ -178,7 +181,10 @@ public class User implements UserDetails, Principal {
         return Principal.super.implies(subject);
     }
 
+    /** The first and last name, or whichever is known. Empty when neither is. */
     public String fullName() {
-        return firstname + " " + lastname;
+        return Stream.of(firstname, lastname)
+                .filter(StringUtils::hasText)
+                .collect(Collectors.joining(" "));
     }
 }

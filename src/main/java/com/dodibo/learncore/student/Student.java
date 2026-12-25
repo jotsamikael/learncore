@@ -41,4 +41,11 @@ public class Student extends User {
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private SubscriptionType subscriptionType = SubscriptionType.FREE;
+
+    /** Names are optional for students, so the username stands in when they are missing. */
+    @Override
+    public String fullName() {
+        String name = super.fullName();
+        return name.isEmpty() ? username : name;
+    }
 }

@@ -281,7 +281,7 @@ export class StudentsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!s) { return; }
     const rows: [string, string][] = [
       ['Student UUID', s.uuid ?? ''],
-      ['Name', `${s.firstname} ${s.lastname}`],
+      ['Name', [s.firstname, s.lastname].filter(Boolean).join(' ') || '—'],
       ['Username', `@${s.username}`],
       ['Email', s.email ?? ''],
       ['Tenant Context', s.tenantUuid ?? '—'],

@@ -43,9 +43,11 @@ public class AuthenticationController {
 
 
     @PostMapping("/activate-account")
-    public ResponseEntity<Void> activateAccount(@RequestBody @Valid ActivateAccountRequest request)
-            throws MessagingException {
-        service.activateAccount(request.getToken());
+    public ResponseEntity<Void> activateAccount(
+            @RequestParam(name = "tenant", required = false) String tenantSlug,
+            @RequestBody @Valid ActivateAccountRequest request
+    ) throws MessagingException {
+        service.activateAccount(tenantSlug, request);
         return ResponseEntity.ok().build();
     }
 

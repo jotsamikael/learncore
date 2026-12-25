@@ -18,7 +18,9 @@ public enum BusinessErrorCode {
 
     RESOURCE_ALREADY_EXISTS(411, HttpStatus.BAD_REQUEST, "Resource already exist"),
     CONCURRENT_MODIFICATION(412, HttpStatus.CONFLICT, "The resource was modified by another request. Reload it and try again."),
-    TENANT_SELECTION_REQUIRED(413, HttpStatus.CONFLICT, "Choose the tenant to sign in to");
+    TENANT_SELECTION_REQUIRED(413, HttpStatus.CONFLICT, "Choose the tenant to sign in to"),
+    EMAIL_ALREADY_USED(414, HttpStatus.BAD_REQUEST, "An account with this email already exists"),
+    USERNAME_TAKEN(415, HttpStatus.BAD_REQUEST, "Username is already taken");
 
 
 

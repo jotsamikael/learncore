@@ -36,6 +36,16 @@ public class GlobalExceptionHandler {
                 );
     }
 
+    @ExceptionHandler(AccountAlreadyExistsException.class)
+    public ResponseEntity<ExceptionResponse> handleException(AccountAlreadyExistsException exp) {
+        return ResponseEntity.status(exp.getCode().getHttpStatus())
+                .body(ExceptionResponse.builder()
+                        .businessErrorCode(exp.getCode().getCode())
+                        .businessErrorDescription(exp.getCode().getDescription())
+                        .error(exp.getMessage())
+                        .build());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ExceptionResponse> handleException(MethodArgumentNotValidException exp) {
         Set<String> errors = new HashSet<>();

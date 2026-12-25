@@ -4139,3 +4139,544 @@ java.lang.IllegalArgumentException: Invalid character found in the request targe
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:480)
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:57)
 	at java.base/java.lang.Thread.run(Thread.java:1474)
+2026-12-25 13:01:04,348 INFO o.h.v.i.u.Version [background-preinit] HV000001: Hibernate Validator 9.1.0.Final
+2026-12-25 13:01:04,512 INFO o.s.b.StartupInfoLogger [main] Starting RegistrationEndpointsTest using Java 21.0.6 with PID 25752 (started by USER in C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore)
+2026-12-25 13:01:04,516 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-25 13:01:04,519 INFO o.s.b.SpringApplication [main] The following 1 profile is active: "test"
+2026-12-25 13:01:08,433 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-25 13:01:08,969 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 490 ms. Found 24 JPA repository interfaces.
+2026-12-25 13:01:14,292 INFO o.h.j.i.u.LogHelper [main] HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-25 13:01:14,553 INFO o.h.Version [main] HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-25 13:01:15,860 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-25 13:01:15,991 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2026-12-25 13:01:16,722 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:learncore user=SA
+2026-12-25 13:01:16,731 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2026-12-25 13:01:16,997 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:learncore]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: learncore/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-25 13:01:22,083 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-25 13:01:22,473 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:01:22,683 INFO o.s.d.j.r.q.QueryEnhancerFactories [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-25 13:01:25,835 INFO o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer [main] Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-25 13:01:25,838 WARN o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-25 13:01:28,413 WARN o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25 13:01:29,732 INFO o.s.b.w.a.WelcomePageHandlerMapping [main] Adding welcome page: class path resource [static/index.html]
+2026-12-25 13:01:31,458 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'spaWebFilter' configured for use
+2026-12-25 13:01:31,459 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'jwtFilter' configured for use
+2026-12-25 13:01:31,463 INFO o.s.m.w.MockServletContext [main] Initializing Spring TestDispatcherServlet ''
+2026-12-25 13:01:31,464 INFO o.s.w.s.FrameworkServlet [main] Initializing Servlet ''
+2026-12-25 13:01:31,472 INFO o.s.w.s.FrameworkServlet [main] Completed initialization in 8 ms
+2026-12-25 13:01:31,713 INFO o.s.b.StartupInfoLogger [main] Started RegistrationEndpointsTest in 29.057 seconds (process running for 33.186)
+2026-12-25 13:01:32,216 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.delete
+2026-12-25 13:01:32,397 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.create
+2026-12-25 13:01:32,409 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.update
+2026-12-25 13:01:32,416 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-progress.update
+2026-12-25 13:01:32,421 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.read
+2026-12-25 13:01:32,429 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.update
+2026-12-25 13:01:32,432 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.update
+2026-12-25 13:01:32,438 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.delete
+2026-12-25 13:01:32,447 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.read
+2026-12-25 13:01:32,455 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.update
+2026-12-25 13:01:32,455 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.create
+2026-12-25 13:01:32,464 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.create
+2026-12-25 13:01:32,472 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.delete
+2026-12-25 13:01:32,480 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.create
+2026-12-25 13:01:32,480 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.create
+2026-12-25 13:01:32,494 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question-statistics.read
+2026-12-25 13:01:32,496 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.tenant-admin.create
+2026-12-25 13:01:32,508 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.read
+2026-12-25 13:01:32,516 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.read
+2026-12-25 13:01:32,520 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.read
+2026-12-25 13:01:32,531 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.read
+2026-12-25 13:01:32,531 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.update
+2026-12-25 13:01:32,547 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.create
+2026-12-25 13:01:32,553 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.create
+2026-12-25 13:01:32,560 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.create
+2026-12-25 13:01:32,563 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.read
+2026-12-25 13:01:32,570 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.delete
+2026-12-25 13:01:32,576 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.update
+2026-12-25 13:01:32,583 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.update
+2026-12-25 13:01:32,586 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.read
+2026-12-25 13:01:32,596 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.read
+2026-12-25 13:01:32,602 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.delete
+2026-12-25 13:01:32,608 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.delete
+2026-12-25 13:01:32,617 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.assign-super-admin
+2026-12-25 13:01:32,618 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.create
+2026-12-25 13:01:32,628 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.create
+2026-12-25 13:01:32,634 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.delete
+2026-12-25 13:01:32,634 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.delete
+2026-12-25 13:01:32,642 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-path.read
+2026-12-25 13:01:32,651 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.read
+2026-12-25 13:01:32,656 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.update
+2026-12-25 13:01:32,656 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.delete
+2026-12-25 13:01:32,664 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.read
+2026-12-25 13:01:32,664 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.create
+2026-12-25 13:01:32,674 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.update
+2026-12-25 13:01:32,676 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.read
+2026-12-25 13:01:32,681 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.read
+2026-12-25 13:01:32,689 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.read
+2026-12-25 13:01:32,689 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.create
+2026-12-25 13:01:32,696 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.read
+2026-12-25 13:01:32,705 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.delete
+2026-12-25 13:01:32,710 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.read
+2026-12-25 13:01:32,716 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.create
+2026-12-25 13:01:32,723 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.update
+2026-12-25 13:01:32,730 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.update
+2026-12-25 13:01:32,735 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.create
+2026-12-25 13:01:32,770 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_ANALYST
+2026-12-25 13:01:32,819 INFO c.d.l.c.DataSeeder [main] Seeding role: QUESTION_EDITOR
+2026-12-25 13:01:32,833 INFO c.d.l.c.DataSeeder [main] Seeding role: STUDENT
+2026-12-25 13:01:32,839 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_MANAGER
+2026-12-25 13:01:32,843 INFO c.d.l.c.DataSeeder [main] Seeding role: TENANT_ADMIN
+2026-12-25 13:01:32,851 INFO c.d.l.c.DataSeeder [main] Seeding role: SUPER_ADMIN
+2026-12-25 13:01:32,860 INFO c.d.l.c.DataSeeder [main] Seeding role: COURSE_EDITOR
+2026-12-25 13:01:32,944 INFO c.d.l.c.DataSeeder [main] Assigned 56 permissions to role SUPER_ADMIN
+2026-12-25 13:01:33,010 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role PLATFORM_MANAGER
+2026-12-25 13:01:33,045 INFO c.d.l.c.DataSeeder [main] Assigned 36 permissions to role TENANT_ADMIN
+2026-12-25 13:01:33,076 INFO c.d.l.c.DataSeeder [main] Assigned 20 permissions to role COURSE_EDITOR
+2026-12-25 13:01:33,105 INFO c.d.l.c.DataSeeder [main] Assigned 6 permissions to role QUESTION_EDITOR
+2026-12-25 13:01:33,120 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role STUDENT
+2026-12-25 13:01:33,137 INFO c.d.l.c.DataSeeder [main] Seeding tenant: objectif600
+2026-12-25 13:01:33,479 INFO c.d.l.c.DataSeeder [main] Seeded SUPER_ADMIN: superadmin@test.local (password from application.seed.super-admin.password)
+2026-12-25 13:01:33,481 INFO c.d.l.c.DataSeeder [main] Data seeding complete. Tenant 'objectif600' uuid=tn_46d11d29a3aa434bb80ee6732df1b0e2
+2026-12-25 13:01:35,726 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:01:35,793 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2026-12-25 13:01:35,799 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
+2026-12-25 13:02:54,460 INFO o.h.v.i.u.Version [background-preinit] HV000001: Hibernate Validator 9.1.0.Final
+2026-12-25 13:02:54,598 INFO o.s.b.StartupInfoLogger [main] Starting AccountActivationTest using Java 21.0.6 with PID 3892 (started by USER in C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore)
+2026-12-25 13:02:54,602 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-25 13:02:54,604 INFO o.s.b.SpringApplication [main] The following 1 profile is active: "test"
+2026-12-25 13:02:58,101 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-25 13:02:58,682 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 516 ms. Found 24 JPA repository interfaces.
+2026-12-25 13:03:03,622 INFO o.h.j.i.u.LogHelper [main] HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-25 13:03:03,957 INFO o.h.Version [main] HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-25 13:03:04,956 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-25 13:03:05,006 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2026-12-25 13:03:05,400 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:learncore user=SA
+2026-12-25 13:03:05,410 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2026-12-25 13:03:05,558 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:learncore]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: learncore/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-25 13:03:10,929 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-25 13:03:11,316 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:03:11,638 INFO o.s.d.j.r.q.QueryEnhancerFactories [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-25 13:03:14,673 INFO o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer [main] Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-25 13:03:14,673 WARN o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-25 13:03:17,142 WARN o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25 13:03:18,441 INFO o.s.b.w.a.WelcomePageHandlerMapping [main] Adding welcome page: class path resource [static/index.html]
+2026-12-25 13:03:20,204 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'spaWebFilter' configured for use
+2026-12-25 13:03:20,204 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'jwtFilter' configured for use
+2026-12-25 13:03:20,217 INFO o.s.m.w.MockServletContext [main] Initializing Spring TestDispatcherServlet ''
+2026-12-25 13:03:20,217 INFO o.s.w.s.FrameworkServlet [main] Initializing Servlet ''
+2026-12-25 13:03:20,226 INFO o.s.w.s.FrameworkServlet [main] Completed initialization in 7 ms
+2026-12-25 13:03:20,475 INFO o.s.b.StartupInfoLogger [main] Started AccountActivationTest in 27.028 seconds (process running for 30.281)
+2026-12-25 13:03:20,827 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.delete
+2026-12-25 13:03:20,986 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.read
+2026-12-25 13:03:20,986 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.create
+2026-12-25 13:03:21,000 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.create
+2026-12-25 13:03:21,005 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.create
+2026-12-25 13:03:21,007 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.update
+2026-12-25 13:03:21,013 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.read
+2026-12-25 13:03:21,018 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.read
+2026-12-25 13:03:21,023 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.read
+2026-12-25 13:03:21,030 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.read
+2026-12-25 13:03:21,037 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.tenant-admin.create
+2026-12-25 13:03:21,042 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question-statistics.read
+2026-12-25 13:03:21,051 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.create
+2026-12-25 13:03:21,054 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.create
+2026-12-25 13:03:21,060 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.delete
+2026-12-25 13:03:21,066 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.create
+2026-12-25 13:03:21,069 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.create
+2026-12-25 13:03:21,075 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.update
+2026-12-25 13:03:21,077 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.read
+2026-12-25 13:03:21,088 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.delete
+2026-12-25 13:03:21,093 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.update
+2026-12-25 13:03:21,094 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.update
+2026-12-25 13:03:21,103 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.read
+2026-12-25 13:03:21,107 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-progress.update
+2026-12-25 13:03:21,110 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.update
+2026-12-25 13:03:21,116 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.create
+2026-12-25 13:03:21,119 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.delete
+2026-12-25 13:03:21,124 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.create
+2026-12-25 13:03:21,124 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.update
+2026-12-25 13:03:21,134 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.update
+2026-12-25 13:03:21,141 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.create
+2026-12-25 13:03:21,147 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.read
+2026-12-25 13:03:21,154 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.delete
+2026-12-25 13:03:21,159 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.read
+2026-12-25 13:03:21,166 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.create
+2026-12-25 13:03:21,171 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.read
+2026-12-25 13:03:21,176 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.read
+2026-12-25 13:03:21,183 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.read
+2026-12-25 13:03:21,190 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.update
+2026-12-25 13:03:21,199 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.create
+2026-12-25 13:03:21,205 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.read
+2026-12-25 13:03:21,207 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.delete
+2026-12-25 13:03:21,216 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.update
+2026-12-25 13:03:21,219 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.read
+2026-12-25 13:03:21,223 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-path.read
+2026-12-25 13:03:21,231 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.delete
+2026-12-25 13:03:21,235 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.delete
+2026-12-25 13:03:21,242 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.create
+2026-12-25 13:03:21,247 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.create
+2026-12-25 13:03:21,251 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.assign-super-admin
+2026-12-25 13:03:21,257 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.delete
+2026-12-25 13:03:21,261 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.delete
+2026-12-25 13:03:21,267 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.read
+2026-12-25 13:03:21,273 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.read
+2026-12-25 13:03:21,277 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.update
+2026-12-25 13:03:21,284 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.update
+2026-12-25 13:03:21,317 INFO c.d.l.c.DataSeeder [main] Seeding role: STUDENT
+2026-12-25 13:03:21,389 INFO c.d.l.c.DataSeeder [main] Seeding role: QUESTION_EDITOR
+2026-12-25 13:03:21,400 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_ANALYST
+2026-12-25 13:03:21,406 INFO c.d.l.c.DataSeeder [main] Seeding role: COURSE_EDITOR
+2026-12-25 13:03:21,414 INFO c.d.l.c.DataSeeder [main] Seeding role: SUPER_ADMIN
+2026-12-25 13:03:21,414 INFO c.d.l.c.DataSeeder [main] Seeding role: TENANT_ADMIN
+2026-12-25 13:03:21,424 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_MANAGER
+2026-12-25 13:03:21,505 INFO c.d.l.c.DataSeeder [main] Assigned 56 permissions to role SUPER_ADMIN
+2026-12-25 13:03:21,580 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role PLATFORM_MANAGER
+2026-12-25 13:03:21,611 INFO c.d.l.c.DataSeeder [main] Assigned 36 permissions to role TENANT_ADMIN
+2026-12-25 13:03:21,640 INFO c.d.l.c.DataSeeder [main] Assigned 20 permissions to role COURSE_EDITOR
+2026-12-25 13:03:21,667 INFO c.d.l.c.DataSeeder [main] Assigned 6 permissions to role QUESTION_EDITOR
+2026-12-25 13:03:21,683 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role STUDENT
+2026-12-25 13:03:21,700 INFO c.d.l.c.DataSeeder [main] Seeding tenant: objectif600
+2026-12-25 13:03:22,057 INFO c.d.l.c.DataSeeder [main] Seeded SUPER_ADMIN: superadmin@test.local (password from application.seed.super-admin.password)
+2026-12-25 13:03:22,057 INFO c.d.l.c.DataSeeder [main] Data seeding complete. Tenant 'objectif600' uuid=tn_b13e1b3119c344cebb250364700e7ed9
+2026-12-25 13:03:25,725 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.ConnexionEndpointsTest]: ConnexionEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:25,732 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.ConnexionEndpointsTest
+2026-12-25 13:03:25,735 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.ConnexionEndpointsTest]: ConnexionEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:25,739 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.ConnexionEndpointsTest
+2026-12-25 13:03:29,340 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.EmailPerTenantTest]: EmailPerTenantTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:29,342 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.EmailPerTenantTest
+2026-12-25 13:03:29,345 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.EmailPerTenantTest]: EmailPerTenantTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:29,347 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.EmailPerTenantTest
+2026-12-25 13:03:31,067 WARN o.h.e.j.s.SqlExceptionHelper [main] HHH000247: ErrorCode: 23505, SQLState: 23505
+2026-12-25 13:03:31,067 WARN o.h.e.j.s.SqlExceptionHelper [main] Violation d'index unique ou clé primaire: "public.uk_users_tenant_email INDEX public.uk_users_tenant_email_INDEX_6 ON public.users(tenant_id NULLS FIRST, email NULLS FIRST) VALUES ( /* key:29 */ CAST(26 AS BIGINT), 'shared@test.local')"
+Unique index or primary key violation: "public.uk_users_tenant_email INDEX public.uk_users_tenant_email_INDEX_6 ON public.users(tenant_id NULLS FIRST, email NULLS FIRST) VALUES ( /* key:29 */ CAST(26 AS BIGINT), 'shared@test.local')"; SQL statement:
+insert into users (account_locked,activated,avatar_url,created_by,created_date,date_of_birth,email,firstname,is_deleted,last_modified_by,lastname,password,tenant_id,uuid,version,id) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) [23505-240]
+2026-12-25 13:03:31,774 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.RegistrationEndpointsTest]: RegistrationEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:31,774 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.RegistrationEndpointsTest
+2026-12-25 13:03:31,774 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.RegistrationEndpointsTest]: RegistrationEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:31,781 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.RegistrationEndpointsTest
+2026-12-25 13:03:32,793 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.SplashEndpointsTest]: SplashEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:32,795 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.SplashEndpointsTest
+2026-12-25 13:03:32,795 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.auth.SplashEndpointsTest]: SplashEndpointsTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:32,795 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.auth.SplashEndpointsTest
+2026-12-25 13:03:34,089 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.elearningcore.question.importer.QuestionImportTest]: QuestionImportTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:34,140 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.elearningcore.question.importer.QuestionImportTest
+2026-12-25 13:03:34,140 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.elearningcore.question.importer.QuestionImportTest]: QuestionImportTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:34,154 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.elearningcore.question.importer.QuestionImportTest
+2026-12-25 13:03:34,226 INFO o.s.b.StartupInfoLogger [main] Starting QuestionImportTest using Java 21.0.6 with PID 3892 (started by USER in C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore)
+2026-12-25 13:03:34,226 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-25 13:03:34,226 INFO o.s.b.SpringApplication [main] The following 1 profile is active: "test"
+2026-12-25 13:03:34,955 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-25 13:03:35,066 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 110 ms. Found 24 JPA repository interfaces.
+2026-12-25 13:03:35,283 INFO o.h.j.i.u.LogHelper [main] HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-25 13:03:35,324 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-25 13:03:35,331 INFO c.z.h.HikariDataSource [main] HikariPool-2 - Starting...
+2026-12-25 13:03:35,334 INFO c.z.h.p.HikariPool [main] HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:learncore user=SA
+2026-12-25 13:03:35,334 INFO c.z.h.HikariDataSource [main] HikariPool-2 - Start completed.
+2026-12-25 13:03:35,334 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:learncore]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: learncore/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-25 13:03:35,939 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-25 13:03:36,021 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:03:36,188 INFO o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer [main] Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-25 13:03:36,188 WARN o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-25 13:03:36,813 WARN o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25 13:03:37,061 INFO o.s.b.w.a.WelcomePageHandlerMapping [main] Adding welcome page: class path resource [static/index.html]
+2026-12-25 13:03:37,337 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'spaWebFilter' configured for use
+2026-12-25 13:03:37,338 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'jwtFilter' configured for use
+2026-12-25 13:03:37,339 INFO o.s.m.w.MockServletContext [main] Initializing Spring TestDispatcherServlet ''
+2026-12-25 13:03:37,339 INFO o.s.w.s.FrameworkServlet [main] Initializing Servlet ''
+2026-12-25 13:03:37,341 INFO o.s.w.s.FrameworkServlet [main] Completed initialization in 2 ms
+2026-12-25 13:03:37,372 INFO o.s.b.StartupInfoLogger [main] Started QuestionImportTest in 3.211 seconds (process running for 47.17)
+2026-12-25 13:03:37,377 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.delete
+2026-12-25 13:03:37,382 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.read
+2026-12-25 13:03:37,386 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.create
+2026-12-25 13:03:37,388 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.create
+2026-12-25 13:03:37,390 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.create
+2026-12-25 13:03:37,392 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.update
+2026-12-25 13:03:37,393 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.read
+2026-12-25 13:03:37,394 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.read
+2026-12-25 13:03:37,397 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.read
+2026-12-25 13:03:37,397 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.read
+2026-12-25 13:03:37,401 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.tenant-admin.create
+2026-12-25 13:03:37,401 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question-statistics.read
+2026-12-25 13:03:37,401 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.create
+2026-12-25 13:03:37,405 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.create
+2026-12-25 13:03:37,407 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.delete
+2026-12-25 13:03:37,409 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.create
+2026-12-25 13:03:37,409 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.create
+2026-12-25 13:03:37,411 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.update
+2026-12-25 13:03:37,413 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.read
+2026-12-25 13:03:37,413 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.delete
+2026-12-25 13:03:37,415 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.update
+2026-12-25 13:03:37,416 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.update
+2026-12-25 13:03:37,418 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.read
+2026-12-25 13:03:37,421 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-progress.update
+2026-12-25 13:03:37,423 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.update
+2026-12-25 13:03:37,425 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.create
+2026-12-25 13:03:37,428 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.delete
+2026-12-25 13:03:37,430 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.create
+2026-12-25 13:03:37,432 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.update
+2026-12-25 13:03:37,434 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.update
+2026-12-25 13:03:37,436 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.create
+2026-12-25 13:03:37,438 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.read
+2026-12-25 13:03:37,439 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.delete
+2026-12-25 13:03:37,439 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.read
+2026-12-25 13:03:37,444 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.create
+2026-12-25 13:03:37,444 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.read
+2026-12-25 13:03:37,448 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.read
+2026-12-25 13:03:37,448 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.read
+2026-12-25 13:03:37,451 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.update
+2026-12-25 13:03:37,451 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.create
+2026-12-25 13:03:37,451 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.read
+2026-12-25 13:03:37,457 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.delete
+2026-12-25 13:03:37,459 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.update
+2026-12-25 13:03:37,459 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.read
+2026-12-25 13:03:37,461 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-path.read
+2026-12-25 13:03:37,463 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.delete
+2026-12-25 13:03:37,464 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.delete
+2026-12-25 13:03:37,468 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.create
+2026-12-25 13:03:37,477 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.create
+2026-12-25 13:03:37,479 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.assign-super-admin
+2026-12-25 13:03:37,479 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.delete
+2026-12-25 13:03:37,482 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.delete
+2026-12-25 13:03:37,483 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.read
+2026-12-25 13:03:37,483 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.read
+2026-12-25 13:03:37,487 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.update
+2026-12-25 13:03:37,489 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.update
+2026-12-25 13:03:37,493 INFO c.d.l.c.DataSeeder [main] Seeding role: STUDENT
+2026-12-25 13:03:37,496 INFO c.d.l.c.DataSeeder [main] Seeding role: QUESTION_EDITOR
+2026-12-25 13:03:37,498 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_ANALYST
+2026-12-25 13:03:37,498 INFO c.d.l.c.DataSeeder [main] Seeding role: COURSE_EDITOR
+2026-12-25 13:03:37,500 INFO c.d.l.c.DataSeeder [main] Seeding role: SUPER_ADMIN
+2026-12-25 13:03:37,503 INFO c.d.l.c.DataSeeder [main] Seeding role: TENANT_ADMIN
+2026-12-25 13:03:37,506 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_MANAGER
+2026-12-25 13:03:37,514 INFO c.d.l.c.DataSeeder [main] Assigned 56 permissions to role SUPER_ADMIN
+2026-12-25 13:03:37,522 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role PLATFORM_MANAGER
+2026-12-25 13:03:37,530 INFO c.d.l.c.DataSeeder [main] Assigned 36 permissions to role TENANT_ADMIN
+2026-12-25 13:03:37,535 INFO c.d.l.c.DataSeeder [main] Assigned 20 permissions to role COURSE_EDITOR
+2026-12-25 13:03:37,541 INFO c.d.l.c.DataSeeder [main] Assigned 6 permissions to role QUESTION_EDITOR
+2026-12-25 13:03:37,545 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role STUDENT
+2026-12-25 13:03:37,548 INFO c.d.l.c.DataSeeder [main] Seeding tenant: objectif600
+2026-12-25 13:03:37,633 INFO c.d.l.c.DataSeeder [main] Seeded SUPER_ADMIN: superadmin@test.local (password from application.seed.super-admin.password)
+2026-12-25 13:03:37,633 INFO c.d.l.c.DataSeeder [main] Data seeding complete. Tenant 'objectif600' uuid=tn_624217c5b61845899dbec6c3b5ea0f05
+2026-12-25 13:03:38,119 WARN o.h.v.i.m.a.CascadingMetaDataBuilder [main] HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: gradingCriteria
+2026-12-25 13:03:38,384 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.LearncoreApplicationTests]: LearncoreApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:38,411 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.LearncoreApplicationTests
+2026-12-25 13:03:38,411 INFO o.s.t.c.s.AnnotationConfigContextLoaderUtils [main] Could not detect default configuration classes for test class [com.dodibo.learncore.LearncoreApplicationTests]: LearncoreApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-25 13:03:38,411 INFO o.s.b.t.c.SpringBootTestContextBootstrapper [main] Found @SpringBootConfiguration com.dodibo.learncore.LearncoreApplication for test class com.dodibo.learncore.LearncoreApplicationTests
+2026-12-25 13:03:38,470 INFO o.s.b.StartupInfoLogger [main] Starting LearncoreApplicationTests using Java 21.0.6 with PID 3892 (started by USER in C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore)
+2026-12-25 13:03:38,471 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-25 13:03:38,471 INFO o.s.b.SpringApplication [main] The following 1 profile is active: "test"
+2026-12-25 13:03:39,124 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-25 13:03:39,327 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 198 ms. Found 24 JPA repository interfaces.
+2026-12-25 13:03:39,673 INFO o.h.j.i.u.LogHelper [main] HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-25 13:03:39,751 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-25 13:03:39,756 INFO c.z.h.HikariDataSource [main] HikariPool-3 - Starting...
+2026-12-25 13:03:39,759 INFO c.z.h.p.HikariPool [main] HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:learncore user=SA
+2026-12-25 13:03:39,759 INFO c.z.h.HikariDataSource [main] HikariPool-3 - Start completed.
+2026-12-25 13:03:39,761 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:learncore]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: learncore/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-25 13:03:41,007 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-25 13:03:41,138 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:03:41,510 INFO o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer [main] Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-25 13:03:41,510 WARN o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-25 13:03:42,423 WARN o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25 13:03:42,807 INFO o.s.b.w.a.WelcomePageHandlerMapping [main] Adding welcome page: class path resource [static/index.html]
+2026-12-25 13:03:43,270 INFO o.s.b.StartupInfoLogger [main] Started LearncoreApplicationTests in 4.851 seconds (process running for 53.07)
+2026-12-25 13:03:43,294 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.delete
+2026-12-25 13:03:43,304 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.read
+2026-12-25 13:03:43,307 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.create
+2026-12-25 13:03:43,310 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.create
+2026-12-25 13:03:43,310 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.create
+2026-12-25 13:03:43,310 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.update
+2026-12-25 13:03:43,310 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.read
+2026-12-25 13:03:43,319 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.read
+2026-12-25 13:03:43,319 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.read
+2026-12-25 13:03:43,319 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.read
+2026-12-25 13:03:43,324 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.tenant-admin.create
+2026-12-25 13:03:43,325 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question-statistics.read
+2026-12-25 13:03:43,328 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.create
+2026-12-25 13:03:43,328 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.create
+2026-12-25 13:03:43,332 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.delete
+2026-12-25 13:03:43,334 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.create
+2026-12-25 13:03:43,337 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.role.create
+2026-12-25 13:03:43,341 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.update
+2026-12-25 13:03:43,343 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.read
+2026-12-25 13:03:43,343 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.delete
+2026-12-25 13:03:43,343 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.update
+2026-12-25 13:03:43,343 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.update
+2026-12-25 13:03:43,355 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.read
+2026-12-25 13:03:43,355 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-progress.update
+2026-12-25 13:03:43,359 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.update
+2026-12-25 13:03:43,359 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.create
+2026-12-25 13:03:43,359 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.delete
+2026-12-25 13:03:43,359 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.create
+2026-12-25 13:03:43,359 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.update
+2026-12-25 13:03:43,359 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.update
+2026-12-25 13:03:43,375 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.staff.create
+2026-12-25 13:03:43,375 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.read
+2026-12-25 13:03:43,375 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.delete
+2026-12-25 13:03:43,375 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.read
+2026-12-25 13:03:43,375 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson.create
+2026-12-25 13:03:43,375 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.tenant.read
+2026-12-25 13:03:43,375 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.read
+2026-12-25 13:03:43,393 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.read
+2026-12-25 13:03:43,396 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.update
+2026-12-25 13:03:43,398 INFO c.d.l.c.DataSeeder [main] Seeding permission: admin.role.create
+2026-12-25 13:03:43,398 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.read
+2026-12-25 13:03:43,405 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.bookmark.delete
+2026-12-25 13:03:43,409 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.update
+2026-12-25 13:03:43,409 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.read
+2026-12-25 13:03:43,414 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.lesson-path.read
+2026-12-25 13:03:43,447 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.delete
+2026-12-25 13:03:43,449 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.delete
+2026-12-25 13:03:43,455 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.session.create
+2026-12-25 13:03:43,457 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.category.create
+2026-12-25 13:03:43,461 INFO c.d.l.c.DataSeeder [main] Seeding permission: platform.staff.assign-super-admin
+2026-12-25 13:03:43,463 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.question.delete
+2026-12-25 13:03:43,467 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.language.delete
+2026-12-25 13:03:43,469 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.student.read
+2026-12-25 13:03:43,473 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.leaderboard.read
+2026-12-25 13:03:43,477 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.weekly-quiz.update
+2026-12-25 13:03:43,479 INFO c.d.l.c.DataSeeder [main] Seeding permission: tenant.daily-quiz.update
+2026-12-25 13:03:43,487 INFO c.d.l.c.DataSeeder [main] Seeding role: STUDENT
+2026-12-25 13:03:43,494 INFO c.d.l.c.DataSeeder [main] Seeding role: QUESTION_EDITOR
+2026-12-25 13:03:43,498 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_ANALYST
+2026-12-25 13:03:43,503 INFO c.d.l.c.DataSeeder [main] Seeding role: COURSE_EDITOR
+2026-12-25 13:03:43,506 INFO c.d.l.c.DataSeeder [main] Seeding role: SUPER_ADMIN
+2026-12-25 13:03:43,510 INFO c.d.l.c.DataSeeder [main] Seeding role: TENANT_ADMIN
+2026-12-25 13:03:43,512 INFO c.d.l.c.DataSeeder [main] Seeding role: PLATFORM_MANAGER
+2026-12-25 13:03:43,528 INFO c.d.l.c.DataSeeder [main] Assigned 56 permissions to role SUPER_ADMIN
+2026-12-25 13:03:43,546 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role PLATFORM_MANAGER
+2026-12-25 13:03:43,552 INFO c.d.l.c.DataSeeder [main] Assigned 36 permissions to role TENANT_ADMIN
+2026-12-25 13:03:43,563 INFO c.d.l.c.DataSeeder [main] Assigned 20 permissions to role COURSE_EDITOR
+2026-12-25 13:03:43,567 INFO c.d.l.c.DataSeeder [main] Assigned 6 permissions to role QUESTION_EDITOR
+2026-12-25 13:03:43,575 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role STUDENT
+2026-12-25 13:03:43,583 INFO c.d.l.c.DataSeeder [main] Seeding tenant: objectif600
+2026-12-25 13:03:43,789 INFO c.d.l.c.DataSeeder [main] Seeded SUPER_ADMIN: superadmin@test.local (password from application.seed.super-admin.password)
+2026-12-25 13:03:43,789 INFO c.d.l.c.DataSeeder [main] Data seeding complete. Tenant 'objectif600' uuid=tn_b572f19e74374e89b7fc5ea587ab821e
+2026-12-25 13:03:43,892 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:03:43,929 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2026-12-25 13:03:43,936 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
+2026-12-25 13:03:43,944 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:03:43,952 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-2 - Shutdown initiated...
+2026-12-25 13:03:43,955 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-2 - Shutdown completed.
+2026-12-25 13:03:43,969 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:03:43,972 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-3 - Shutdown initiated...
+2026-12-25 13:03:43,975 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-3 - Shutdown completed.
+2026-12-25 13:04:38,791 INFO o.s.b.t.GracefulShutdown [SpringApplicationShutdownHook] Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-25 13:04:38,829 INFO o.s.b.t.GracefulShutdown [tomcat-shutdown] Graceful shutdown complete
+2026-12-25 13:04:38,856 INFO o.s.o.j.AbstractEntityManagerFactoryBean [SpringApplicationShutdownHook] Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:04:38,883 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown initiated...
+2026-12-25 13:04:38,895 INFO c.z.h.HikariDataSource [SpringApplicationShutdownHook] HikariPool-1 - Shutdown completed.
+2026-12-25 13:04:49,607 INFO o.h.v.i.u.Version [background-preinit] HV000001: Hibernate Validator 9.1.0.Final
+2026-12-25 13:04:49,665 INFO o.s.b.StartupInfoLogger [main] Starting LearncoreApplication using Java 25.0.5.1 with PID 17700 (C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore\target\classes started by USER in C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore)
+2026-12-25 13:04:49,666 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-25 13:04:49,668 INFO o.s.b.SpringApplication [main] The following 1 profile is active: "dev"
+2026-12-25 13:04:51,463 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-25 13:04:51,731 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 258 ms. Found 24 JPA repository interfaces.
+2026-12-25 13:04:52,767 INFO o.s.b.t.TomcatWebServer [main] Tomcat initialized with port 8088 (http)
+2026-12-25 13:04:52,784 INFO o.a.j.l.DirectJDKLog [main] Initializing ProtocolHandler ["http-nio-8088"]
+2026-12-25 13:04:52,788 INFO o.a.j.l.DirectJDKLog [main] Starting service [Tomcat]
+2026-12-25 13:04:52,788 INFO o.a.j.l.DirectJDKLog [main] Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-25 13:04:52,895 INFO o.s.b.w.c.s.WebApplicationContextInitializer [main] Root WebApplicationContext: initialization completed in 3140 ms
+2026-12-25 13:04:53,361 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2026-12-25 13:04:53,881 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@44e08a7a
+2026-12-25 13:04:53,883 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2026-12-25 13:04:53,927 INFO o.f.c.i.l.s.Slf4jLog [main] Database: jdbc:mysql://localhost:3306/learncore (MySQL 9.1)
+2026-12-25 13:04:54,049 INFO o.f.c.i.l.s.Slf4jLog [main] Successfully validated 7 migrations (execution time 00:00.046s)
+2026-12-25 13:04:54,072 INFO o.f.c.i.l.s.Slf4jLog [main] Current version of schema `learncore`: 5
+2026-12-25 13:04:54,093 INFO o.f.c.i.l.s.Slf4jLog [main] Migrating schema `learncore` to version "6 - token attempts"
+2026-12-25 13:04:54,175 INFO o.f.c.i.l.s.Slf4jLog [main] Successfully applied 1 migration to schema `learncore`, now at version v6 (execution time 00:00.053s)
+2026-12-25 13:04:54,409 INFO o.h.j.i.u.LogHelper [main] HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-25 13:04:54,494 INFO o.h.Version [main] HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-25 13:04:55,026 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-25 13:04:55,123 WARN o.h.e.j.d.i.DialectFactoryImpl [main] HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-25 13:04:55,139 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/learncore]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 9.1
+	Default catalog/schema: learncore/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-25 13:04:57,455 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-25 13:04:57,531 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-25 13:04:57,616 INFO o.s.d.j.r.q.QueryEnhancerFactories [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-25 13:04:58,552 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'spaWebFilter' configured for use
+2026-12-25 13:04:58,553 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'jwtFilter' configured for use
+2026-12-25 13:04:58,801 INFO o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer [main] Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-25 13:04:58,802 WARN o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-25 13:04:59,894 WARN o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-25 13:05:00,274 INFO o.s.b.w.a.WelcomePageHandlerMapping [main] Adding welcome page: class path resource [static/index.html]
+2026-12-25 13:05:00,826 INFO o.a.j.l.DirectJDKLog [main] Starting ProtocolHandler ["http-nio-8088"]
+2026-12-25 13:05:00,854 INFO o.s.b.t.TomcatWebServer [main] Tomcat started on port 8088 (http) with context path '/'
+2026-12-25 13:05:00,865 INFO o.s.b.StartupInfoLogger [main] Started LearncoreApplication in 12.409 seconds (process running for 13.246)
+2026-12-25 13:05:01,271 INFO c.d.l.c.DataSeeder [main] Assigned 56 permissions to role SUPER_ADMIN
+2026-12-25 13:05:01,360 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role PLATFORM_MANAGER
+2026-12-25 13:05:01,379 INFO c.d.l.c.DataSeeder [main] Assigned 36 permissions to role TENANT_ADMIN
+2026-12-25 13:05:01,415 INFO c.d.l.c.DataSeeder [main] Assigned 20 permissions to role COURSE_EDITOR
+2026-12-25 13:05:01,439 INFO c.d.l.c.DataSeeder [main] Assigned 6 permissions to role QUESTION_EDITOR
+2026-12-25 13:05:01,450 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role STUDENT
+2026-12-25 13:05:01,480 INFO c.d.l.c.DataSeeder [main] Data seeding complete. Tenant 'objectif600' uuid=tn_f04a09c972de49a989362c3e0972a6e4
+2026-12-25 13:09:37,368 INFO o.a.j.l.DirectJDKLog [http-nio-8088-exec-3] Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-25 13:09:37,381 INFO o.s.w.s.FrameworkServlet [http-nio-8088-exec-3] Initializing Servlet 'dispatcherServlet'
+2026-12-25 13:09:37,409 INFO o.s.w.s.FrameworkServlet [http-nio-8088-exec-3] Completed initialization in 27 ms
+2026-12-25 13:12:51,022 INFO o.a.j.l.DirectJDKLog [http-nio-8088-exec-10] Error parsing HTTP request header
+ Note: further occurrences of HTTP request parsing errors will be logged at DEBUG level.
+java.lang.IllegalArgumentException: Invalid character found in the request target [/api/v1/auth/activate-account?tenant={objectif600} ]. The valid characters are defined in RFC 7230 and RFC 3986
+	at org.apache.coyote.http11.Http11InputBuffer.parseRequestLine(Http11InputBuffer.java:466)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:270)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1801)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:946)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:480)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:57)
+	at java.base/java.lang.Thread.run(Thread.java:1474)

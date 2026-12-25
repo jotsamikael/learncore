@@ -17,8 +17,8 @@ Do not simply add those permissions. The admin responses contain the answers (`Q
 |---|---|---|
 | Splash | `GET /tenants/public/{slug}`, `POST /auth/refresh` | exists |
 | Connexion | `POST /auth/login`, `/auth/forgot-password?tenant=`, `/auth/reset-password?tenant=` (body: `email`, `token`, `newPassword`) | exists |
-| Créer un compte | `POST /auth/register` | change: make first name, last name and birth date optional |
-| Code d'activation | `POST /auth/activate-account`, `/auth/resend-activation` | exists |
+| Créer un compte | `POST /auth/register` (body: `username`, `email`, `password`; first name, last name and birth date are optional) | exists |
+| Code d'activation | `POST /auth/activate-account?tenant=` (body: `email`, `token`), `/auth/resend-activation?tenant=` | exists |
 | Accueil | `GET /student/home` | **new** |
 | Test du jour, series, lesson exercises | `POST /quiz-sessions` | change: return the questions |
 | End of any quiz | `POST /quiz-sessions/{uuid}/submission` | **new** |
@@ -39,7 +39,7 @@ Do not simply add those permissions. The admin responses contain the answers (`Q
 | Réglages, notifications | `PUT /student/notifications` | **new** |
 | Réglages, delete account | `DELETE /users/me` | **new** |
 
-Total: 12 new endpoints and 4 to change.
+Total: 12 new endpoints and 3 to change.
 
 ### How this differs from the slides
 

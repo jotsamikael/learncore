@@ -1,6 +1,10 @@
 package com.dodibo.learncore.auth;
 
 
+import org.springframework.util.StringUtils;
+import com.dodibo.learncore.handler.BusinessErrorCode;
+import com.dodibo.learncore.exception.AccountAlreadyExistsException;
+import com.dodibo.learncore.auth.dto.ActivateAccountRequest;
 import com.dodibo.learncore.auth.dto.AuthenticationRequest;
 import com.dodibo.learncore.auth.dto.AuthenticationResponse;
 import com.dodibo.learncore.auth.dto.ChangePasswordRequest;
@@ -93,20 +97,20 @@ public class AuthenticationService {
         String email = EmailUtils.normalize(request.getEmail());
 
         if (userRepository.existsByEmailIgnoreCaseAndTenant_Id(email, tenant.getId())) {
-            throw new OperationNotPermittedException("An account with this email already exists");
+            throw new AccountAlreadyExistsException(BusinessErrorCode.EMAIL_ALREADY_USED);
         }
 
         String username = request.getUsername().trim();
         if (studentRepository.existsByUsernameAndTenant_Id(username, tenant.getId())) {
-            throw new OperationNotPermittedException("Username is already taken");
+            throw new AccountAlreadyExistsException(BusinessErrorCode.USERNAME_TAKEN);
         }
 
         var studentRole = roleRepository.findByNameAndTenantIsNull(RoleNames.STUDENT)
                 .orElseThrow(() -> new IllegalStateException("STUDENT role was not initialized"));
 
         var student = Student.builder()
-                .firstname(request.getFirstname())
-                .lastname(request.getLastname())
+                .firstname(trimToNull(request.getFirstname()))
+                .lastname(trimToNull(request.getLastname()))
                 .email(email)
                 .username(username)
                 .dateOfBirth(request.getDateOfBirth() != null ? request.getDateOfBirth().toString() : null)
@@ -122,11 +126,11 @@ public class AuthenticationService {
         sendValidationEmail(student, tenant);
     }
 
-    // An expired code is refused, but the replacement code that was emailed must be kept
-    @Transactional(noRollbackFor = OperationNotPermittedException.class)
-    public void activateAccount(String token) throws MessagingException {
-        Token savedToken = tokenRepository.findByTokenAndPurpose(token, TokenPurpose.ACCOUNT_ACTIVATION)
-                .orElseThrow(() -> new ResourceNotFoundException("Invalid activation token"));
+    // A refused code must still count the try, and keep the replacement that was emailed if it had expired
+    @Transactional(noRollbackFor = {OperationNotPermittedException.class, ResourceNotFoundException.class})
+    public void activateAccount(String tenantSlug, ActivateAccountRequest request) throws MessagingException {
+        Token savedToken = findEmailedCode(
+                request.getEmail(), tenantSlug, request.getToken(), TokenPurpose.ACCOUNT_ACTIVATION);
 
         if (savedToken.getValidatedAt() != null) {
             throw new OperationNotPermittedException("Activation token has already been used");
@@ -334,7 +338,8 @@ public class AuthenticationService {
     // A wrong code is refused, but the try must stay counted
     @Transactional(noRollbackFor = ResourceNotFoundException.class)
     public void resetPassword(String tenantSlug, ResetPasswordRequest request) {
-        Token savedToken = findResetToken(tenantSlug, request);
+        Token savedToken = findEmailedCode(
+                request.getEmail(), tenantSlug, request.getToken(), TokenPurpose.PASSWORD_RESET);
 
         if (savedToken.getValidatedAt() != null) {
             throw new OperationNotPermittedException("Reset token has already been used");
@@ -355,20 +360,20 @@ public class AuthenticationService {
     }
 
     /** Gives the same answer for an unknown email, a wrong code and too many tries, to reveal nothing. */
-    private Token findResetToken(String tenantSlug, ResetPasswordRequest request) {
-        List<Long> userIds = findAccounts(request.getEmail(), tenantSlug).stream().map(User::getId).toList();
+    private Token findEmailedCode(String email, String tenantSlug, String code, TokenPurpose purpose) {
+        List<Long> userIds = findAccounts(email, tenantSlug).stream().map(User::getId).toList();
         for (Long userId : userIds) {
-            if (tokenRepository.countAttempt(userId, TokenPurpose.PASSWORD_RESET, MAX_CODE_ATTEMPTS) == 0) {
+            if (tokenRepository.countAttempt(userId, purpose, MAX_CODE_ATTEMPTS) == 0) {
                 continue;
             }
             Optional<Token> token = tokenRepository
-                    .findFirstByUser_IdAndPurposeOrderByIdTokenDesc(userId, TokenPurpose.PASSWORD_RESET)
-                    .filter(saved -> saved.getToken().equals(request.getToken().trim()));
+                    .findFirstByUser_IdAndPurposeOrderByIdTokenDesc(userId, purpose)
+                    .filter(saved -> saved.getToken().equals(code.trim()));
             if (token.isPresent()) {
                 return token.get();
             }
         }
-        throw new ResourceNotFoundException("Invalid reset code. Check it or request a new one.");
+        throw new ResourceNotFoundException("Invalid code. Check it or request a new one.");
     }
 
     /** Without a tenant, sends one email per account of this address that is still to be activated. */
@@ -474,6 +479,10 @@ public class AuthenticationService {
         } catch (IllegalStateException ex) {
             throw new OperationNotPermittedException("Authentication required");
         }
+    }
+
+    private static String trimToNull(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
     }
 
     private String generateActivationCode(int length) {

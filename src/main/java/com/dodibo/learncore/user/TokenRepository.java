@@ -14,8 +14,6 @@ public interface TokenRepository extends JpaRepository<Token, Long> {
 
     Optional<Token> findByToken(String token);
 
-    Optional<Token> findByTokenAndPurpose(String token, TokenPurpose purpose);
-
     Optional<Token> findFirstByUser_IdAndPurposeOrderByIdTokenDesc(Long userId, TokenPurpose purpose);
 
     /**

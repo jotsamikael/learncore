@@ -187,7 +187,7 @@ class AccountActivationTest {
     }
 
     private ResultActions activate(String code) throws Exception {
-        return send("activate-account", "{\"token\":\"%s\"}".formatted(code));
+        return send("activate-account", "{\"email\":\"%s\",\"token\":\"%s\"}".formatted(EMAIL, code));
     }
 
     private ResultActions send(String path, String body) throws Exception {

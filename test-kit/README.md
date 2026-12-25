@@ -42,7 +42,7 @@ The web pages for registration, activation and forgotten passwords are not finis
 1. Open http://localhost:8080/swagger-ui.html and choose **Prod ENV** in the "Servers" list.
 2. Open `POST /auth/register`, click "Try it out", set `X-Tenant-Slug` to `objectif600` and fill in a test student.
 3. Open http://localhost:21080: the activation email is there with a 6-digit code.
-4. Send that code as `token` with `POST /auth/activate-account`. The student can now log in with `POST /auth/login`.
+4. Send the student's `email` and that code as `token` with `POST /auth/activate-account`. The student can now log in with `POST /auth/login`.
 
 `POST /auth/forgot-password` also sends an email. The buttons inside the emails do not open a working page yet: use the codes.
 
