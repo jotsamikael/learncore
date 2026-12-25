@@ -24,6 +24,10 @@ public class Token {
 
     private LocalDateTime validatedAt;
 
+    /** How many times someone tried to use the current code, right or wrong. */
+    @Column(nullable = false)
+    private int attempts;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default

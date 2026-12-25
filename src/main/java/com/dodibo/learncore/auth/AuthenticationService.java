@@ -53,6 +53,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 /**
  * AuthenticationService is a service class that handles the authentication of users.
  * It is responsible for registering students, activating accounts, logging in students, staff, and super admins,
@@ -64,6 +65,9 @@ public class AuthenticationService {
 
     /** Stands for "no tenant" when choosing an account. Cannot clash with a slug: slugs have no '@'. */
     private static final String PLATFORM_CHOICE = "@platform";
+
+    /** Tries allowed for one emailed code; asking for a new code starts again from zero. */
+    private static final int MAX_CODE_ATTEMPTS = 5;
 
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
@@ -327,10 +331,10 @@ public class AuthenticationService {
         }
     }
 
-    @Transactional
-    public void resetPassword(ResetPasswordRequest request) {
-        Token savedToken = tokenRepository.findByTokenAndPurpose(request.getToken(), TokenPurpose.PASSWORD_RESET)
-                .orElseThrow(() -> new ResourceNotFoundException("Invalid reset token"));
+    // A wrong code is refused, but the try must stay counted
+    @Transactional(noRollbackFor = ResourceNotFoundException.class)
+    public void resetPassword(String tenantSlug, ResetPasswordRequest request) {
+        Token savedToken = findResetToken(tenantSlug, request);
 
         if (savedToken.getValidatedAt() != null) {
             throw new OperationNotPermittedException("Reset token has already been used");
@@ -348,6 +352,23 @@ public class AuthenticationService {
         savedToken.setValidatedAt(LocalDateTime.now());
         tokenRepository.save(savedToken);
         refreshTokenRepository.deleteByUser_Id(user.getId());
+    }
+
+    /** Gives the same answer for an unknown email, a wrong code and too many tries, to reveal nothing. */
+    private Token findResetToken(String tenantSlug, ResetPasswordRequest request) {
+        List<Long> userIds = findAccounts(request.getEmail(), tenantSlug).stream().map(User::getId).toList();
+        for (Long userId : userIds) {
+            if (tokenRepository.countAttempt(userId, TokenPurpose.PASSWORD_RESET, MAX_CODE_ATTEMPTS) == 0) {
+                continue;
+            }
+            Optional<Token> token = tokenRepository
+                    .findFirstByUser_IdAndPurposeOrderByIdTokenDesc(userId, TokenPurpose.PASSWORD_RESET)
+                    .filter(saved -> saved.getToken().equals(request.getToken().trim()));
+            if (token.isPresent()) {
+                return token.get();
+            }
+        }
+        throw new ResourceNotFoundException("Invalid reset code. Check it or request a new one.");
     }
 
     /** Without a tenant, sends one email per account of this address that is still to be activated. */

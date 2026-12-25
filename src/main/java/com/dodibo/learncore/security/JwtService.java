@@ -14,6 +14,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 /*
@@ -164,6 +165,8 @@ public class JwtService {
 
         return Jwts.builder()
                 .setClaims(claims)
+                // JWT dates are in seconds: without an id, two logins in the same second give the same token
+                .setId(UUID.randomUUID().toString())
                 .setSubject(String.valueOf(user.getId()))
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + refreshTokenExpiration))

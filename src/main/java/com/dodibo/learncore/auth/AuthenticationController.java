@@ -104,8 +104,11 @@ public class AuthenticationController {
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<Void> resetPassword(@RequestBody @Valid ResetPasswordRequest request) {
-        service.resetPassword(request);
+    public ResponseEntity<Void> resetPassword(
+            @RequestParam(name = "tenant", required = false) String tenantSlug,
+            @RequestBody @Valid ResetPasswordRequest request
+    ) {
+        service.resetPassword(tenantSlug, request);
         return ResponseEntity.ok().build();
     }
 

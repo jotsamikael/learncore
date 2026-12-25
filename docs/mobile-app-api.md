@@ -16,7 +16,7 @@ Do not simply add those permissions. The admin responses contain the answers (`Q
 | Screen | Endpoint | Status |
 |---|---|---|
 | Splash | `GET /tenants/public/{slug}`, `POST /auth/refresh` | exists |
-| Connexion | `POST /auth/login`, `/auth/forgot-password`, `/auth/reset-password` | exists |
+| Connexion | `POST /auth/login`, `/auth/forgot-password?tenant=`, `/auth/reset-password?tenant=` (body: `email`, `token`, `newPassword`) | exists |
 | Créer un compte | `POST /auth/register` | change: make first name, last name and birth date optional |
 | Code d'activation | `POST /auth/activate-account`, `/auth/resend-activation` | exists |
 | Accueil | `GET /student/home` | **new** |
