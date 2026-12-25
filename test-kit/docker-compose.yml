@@ -1,0 +1,33 @@
+# Services LearnCore needs for local testing. Start them with: docker compose up -d
+# Ports are only reachable from this computer. They are high on purpose: Windows can
+# reserve lower ones such as 1025, and 3306 may be used by an installed MySQL.
+name: learncore-test
+
+services:
+  # Catches every email the app sends. Nothing reaches a real mailbox.
+  maildev:
+    image: maildev/maildev:2.2.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:21080:1080" # inbox: http://localhost:21080
+      - "127.0.0.1:21025:1025" # SMTP server used by the app
+
+  mysql:
+    image: mysql:9.1
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: learncore
+      MYSQL_ROOT_PASSWORD: learncore-test
+    ports:
+      - "127.0.0.1:23306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 (TCP) stays closed during first-time initialisation
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:

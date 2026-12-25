@@ -279,22 +279,17 @@ public class AuthenticationService {
         if (!user.isAccountNonLocked()) {
             throw new LockedException("Account is suspended");
         }
+        // Same rule as loginStudent: a suspended tenant closes its students' sessions
+        if (studentRepository.existsByIdAndTenant_ActiveFalse(user.getId())) {
+            throw new LockedException("Tenant is suspended");
+        }
 
         Long jwtUserId = jwtService.extractUserId(refreshTokenValue);
         if (jwtUserId == null || !jwtUserId.equals(user.getId())) {
             throw new BadCredentialsException("Invalid refresh token");
         }
 
-        String accessToken = jwtService.generateAccessToken(user);
-        return AuthenticationResponse.builder()
-                .accessToken(accessToken)
-                .email(user.getEmail())
-                .refreshToken(refreshTokenValue)
-                .tenantUuid(user.getTenant() != null ? user.getTenant().getUuid() : null)
-                .userUuid(user.getUuid())
-                .roles(user.getRoles() == null ? List.of() :
-                        user.getRoles().stream().map(r -> r.getName()).toList())
-                .build();
+        return toResponse(user, jwtService.generateAccessToken(user), refreshTokenValue);
     }
 
     @Transactional
@@ -381,7 +376,6 @@ public class AuthenticationService {
     private AuthenticationResponse buildResponse(User user) {
         refreshTokenRepository.deleteByUser_Id(user.getId());
 
-        String accessToken = jwtService.generateAccessToken(user);
         String refreshTokenValue = jwtService.generateRefreshToken(user);
 
         var refreshToken = RefreshToken.builder()
@@ -393,12 +387,17 @@ public class AuthenticationService {
                 .build();
         refreshTokenRepository.save(refreshToken);
 
+        return toResponse(user, jwtService.generateAccessToken(user), refreshTokenValue);
+    }
+
+    /** Shared by login and refresh, so that the app gets the same profile both ways. */
+    private static AuthenticationResponse toResponse(User user, String accessToken, String refreshToken) {
         return AuthenticationResponse.builder()
                 .accessToken(accessToken)
                 .email(user.getEmail())
                 .firstname(user.getFirstname())
                 .lastname(user.getLastname())
-                .refreshToken(refreshTokenValue)
+                .refreshToken(refreshToken)
                 .tenantUuid(user.getTenant() != null ? user.getTenant().getUuid() : null)
                 .userUuid(user.getUuid())
                 .roles(user.getRoles() == null ? List.of() :

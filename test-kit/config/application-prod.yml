@@ -1,0 +1,26 @@
+# TEST VALUES ONLY, for a local machine. Never use them on a real server.
+# Spring Boot loads this file automatically when the jar is started from the
+# folder that contains config/.
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:23306/learncore
+    username: root
+    password: learncore-test
+  mail:
+    host: localhost
+    port: 21025
+application:
+  security:
+    jwt:
+      secret-key: s4e8/xGecLk159YA4HRcxoNg5GoCSMpSJqYj851+u0Pdc1dMRzmSmTB6fmV2rUF70MqVDIG0JyZ/oztLWIEWCA==
+  staff:
+    default-password: Staff-Test-2026!
+  seed:
+    super-admin:
+      email: admin@learncore.test
+      password: Admin-Test-2026!
+# Image uploads fail with these placeholders. Use a Cloudinary test account to try them.
+cloudinary:
+  cloud_name: test
+  api_key: test
+  api_secret: test
