@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.grading;
 
+import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.WrittenAnswerConfig;
 import com.dodibo.learncore.elearningcore.question.enums.AnswerFormat;
 import com.dodibo.learncore.elearningcore.question.enums.GradingStrategy;
@@ -19,7 +20,19 @@ import java.util.Optional;
  * Exact match is all-or-nothing: the answer earns maxScore or 0.
  */
 @Component
-public class ExactMatchGrader {
+public class ExactMatchGrader implements AnswerGrader {
+
+    @Override
+    public boolean supports(Question question) {
+        WrittenAnswerConfig config = question.getWrittenAnswerConfig();
+        return config != null && config.getGradingStrategy() == GradingStrategy.EXACT_MATCH;
+    }
+
+    @Override
+    public Grade grade(Question question, GivenAnswer answer) {
+        WrittenAnswerConfig config = question.getWrittenAnswerConfig();
+        return Grade.allOrNothing(matches(config, answer.text()), config.getMaxScore());
+    }
 
     public boolean matches(WrittenAnswerConfig config, String answer) {
         if (config.getGradingStrategy() != GradingStrategy.EXACT_MATCH) {

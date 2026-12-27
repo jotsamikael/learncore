@@ -7,6 +7,7 @@ import lombok.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -36,5 +37,10 @@ public class WeeklyQuiz extends BaseEntity {
     /** An exam is open for 7 days: any exam that started on this date or later has not closed yet. */
     public static LocalDate oldestOpenWeekStart(LocalDate today) {
         return today.minusDays(6);
+    }
+
+    /** One day after the exam closes, for students who finished in time but were offline. */
+    public LocalDateTime submissionDeadline() {
+        return weekStart.plusDays(8).atStartOfDay();
     }
 }

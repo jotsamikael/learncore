@@ -28,7 +28,7 @@ application:
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
-      access-token-expiration: 1800000 # 30 minutes
+      access-token-expiration: 18000000 # 30 minutes
       refresh-token-expiration: 604800000 # 7 days
   staff:
     default-password: ${STAFF_DEFAULT_PASSWORD}

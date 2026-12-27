@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -54,6 +55,13 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(BAD_REQUEST)
                 .body(ExceptionResponse.builder().validationErrors(errors).build());
+    }
+
+    /** Invalid JSON or a value of the wrong type, such as an unknown enum or a badly written date. */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ExceptionResponse> handleException(HttpMessageNotReadableException exp) {
+        return ResponseEntity.status(BAD_REQUEST)
+                .body(ExceptionResponse.builder().error("The request body is missing or badly formatted").build());
     }
 
     @ExceptionHandler(LockedException.class)

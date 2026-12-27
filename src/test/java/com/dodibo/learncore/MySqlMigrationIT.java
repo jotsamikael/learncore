@@ -13,6 +13,8 @@ import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOptionRepository;
 import com.dodibo.learncore.elearningcore.session.QuizSessionService;
+import com.dodibo.learncore.elearningcore.session.QuizSubmissionService;
+import com.dodibo.learncore.elearningcore.session.dto.SubmitQuizRequest;
 import com.dodibo.learncore.elearningcore.session.dto.StartQuizSessionRequest;
 import com.dodibo.learncore.elearningcore.session.enums.SessionType;
 import com.dodibo.learncore.elearningcore.session.enums.TrainingMode;
@@ -114,11 +116,12 @@ class MySqlMigrationIT {
     @Autowired QuestionOptionRepository questionOptionRepository;
     @Autowired DailyQuizQuestionRepository dailyQuizQuestionRepository;
     @Autowired QuizSessionService quizSessionService;
+    @Autowired QuizSubmissionService quizSubmissionService;
 
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -187,14 +190,15 @@ class MySqlMigrationIT {
 
     /** Needs a real MySQL server: whether a waiting request sees the other's session depends on its isolation level. */
     @Test
-    void simultaneousStartsShareOneDailySession() throws Exception {
+    void simultaneousStartsAndSubmissionsCountOnce() throws Exception {
         Category category = newCategory();
         Tenant tenant = category.getTenant();
         Student student = userRepository.saveAndFlush(Student.builder().tenant(tenant).username("student")
                 .email(UUID.randomUUID() + "@test.local").password("x").roles(List.of()).activated(true).build());
         Question question = questionRepository.save(Question.builder().tenant(tenant).category(category)
                 .questionType(QuestionType.MCQ).difficultyLevel(DifficultyLevel.EASY).questionText("?").build());
-        questionOptionRepository.save(QuestionOption.builder().question(question).optionText("A").correct(true).build());
+        QuestionOption right = questionOptionRepository.save(
+                QuestionOption.builder().question(question).optionText("A").correct(true).build());
         DailyQuiz quiz = dailyQuizRepository.save(DailyQuiz.builder().tenant(tenant).quizDate(LocalDate.now()).build());
         dailyQuizQuestionRepository.save(DailyQuizQuestion.builder()
                 .dailyQuiz(quiz).question(question).displayOrder(1).build());
@@ -205,13 +209,32 @@ class MySqlMigrationIT {
             return quizSessionService.startSession(
                     new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null)).uuid();
         };
+        String sessionUuid;
         try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
             Set<String> uuids = new HashSet<>();
             for (Future<String> result : pool.invokeAll(Collections.nCopies(6, start))) {
                 uuids.add(result.get());
             }
             assertThat(uuids).hasSize(1);
+            sessionUuid = uuids.iterator().next();
         }
+
+        SubmitQuizRequest submission = new SubmitQuizRequest(null, 5, null, List.of(
+                new SubmitQuizRequest.Answer(question.getUuid(), Set.of(right.getUuid()), null, 5)));
+        Callable<Integer> submit = () -> {
+            SecurityContextHolder.getContext().setAuthentication(
+                    new UsernamePasswordAuthenticationToken(student, null, List.of()));
+            return quizSubmissionService.submit(sessionUuid, submission).xpEarned();
+        };
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<Integer> result : pool.invokeAll(Collections.nCopies(6, submit))) {
+                assertThat(result.get()).isEqualTo(12);
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT xp FROM students WHERE id = ?", Integer.class, student.getId()))
+                .isEqualTo(12);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM xp_events WHERE student_id = ?", Integer.class,
+                student.getId())).isEqualTo(1);
 
         // Training goes through the drawing query, whose SQL differs between H2 and MySQL
         SecurityContextHolder.getContext().setAuthentication(

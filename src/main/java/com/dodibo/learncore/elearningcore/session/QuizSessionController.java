@@ -5,6 +5,10 @@ import org.springdoc.core.annotations.ParameterObject;
 import com.dodibo.learncore.elearningcore.session.dto.FindQuizSessionQuery;
 import com.dodibo.learncore.elearningcore.session.dto.QuizSessionResponse;
 import com.dodibo.learncore.elearningcore.session.dto.StartQuizSessionRequest;
+import com.dodibo.learncore.elearningcore.session.dto.SubmitQuizRequest;
+import com.dodibo.learncore.elearningcore.session.dto.SubmittedQuizResponse;
+import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,12 +28,26 @@ import static com.dodibo.learncore.permission.PermissionCodes.TENANT_SESSION_REA
 public class QuizSessionController {
 
     private final QuizSessionService quizSessionService;
+    private final QuizSubmissionService quizSubmissionService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("@authz.can('" + TENANT_SESSION_CREATE + "')")
     public ResponseEntity<StartedQuizResponse> startSession(@RequestBody @Valid StartQuizSessionRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(quizSessionService.startSession(request));
+    }
+
+    /** 200 when the quiz is corrected, 202 when part of the correction comes later. Both mean the answers are saved. */
+    @PostMapping("{uuid}/submission")
+    @ApiResponse(responseCode = "200", description = "Corrected")
+    @ApiResponse(responseCode = "202", description = "Saved, correction still in progress")
+    @PreAuthorize("@authz.can('" + TENANT_SESSION_CREATE + "')")
+    public ResponseEntity<SubmittedQuizResponse> submit(
+            @PathVariable String uuid, @RequestBody @Valid SubmitQuizRequest request) {
+        SubmittedQuizResponse response = quizSubmissionService.submit(uuid, request);
+        return ResponseEntity
+                .status(response.status() == SessionStatus.GRADED ? HttpStatus.OK : HttpStatus.ACCEPTED)
+                .body(response);
     }
 
     @GetMapping

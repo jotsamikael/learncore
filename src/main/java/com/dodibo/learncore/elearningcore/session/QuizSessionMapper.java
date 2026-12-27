@@ -3,7 +3,9 @@ package com.dodibo.learncore.elearningcore.session;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
+import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
 import com.dodibo.learncore.elearningcore.session.enums.SessionType;
+import com.dodibo.learncore.elearningcore.session.dto.SubmittedQuizResponse;
 import com.dodibo.learncore.elearningcore.session.dto.StartedQuizResponse;
 import com.dodibo.learncore.elearningcore.session.dto.QuizQuestionResponse;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
@@ -39,6 +41,19 @@ public class QuizSessionMapper {
                 session.getScorePercentage(),
                 session.getXpEarned(),
                 session.getDurationSeconds()
+        );
+    }
+
+    public SubmittedQuizResponse toSubmittedResponse(QuizSession session) {
+        boolean graded = session.getStatus() == SessionStatus.GRADED;
+        return new SubmittedQuizResponse(
+                session.getUuid(),
+                session.getStatus(),
+                session.getTotalQuestions(),
+                graded ? session.getCorrectAnswers() : null,
+                session.getScorePercentage(),
+                session.getDurationSeconds(),
+                session.getXpEarned()
         );
     }
 

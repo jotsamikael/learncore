@@ -42,6 +42,13 @@ public class Student extends User {
     @Builder.Default
     private SubscriptionType subscriptionType = SubscriptionType.FREE;
 
+    private static final int XP_PER_LEVEL = 1000;
+
+    public void addXp(int amount) {
+        xp += amount;
+        level = xp / XP_PER_LEVEL + 1;
+    }
+
     /** Names are optional for students, so the username stands in when they are missing. */
     @Override
     public String fullName() {

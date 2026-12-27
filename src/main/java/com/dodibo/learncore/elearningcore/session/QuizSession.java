@@ -73,8 +73,22 @@ public class QuizSession extends BaseEntity {
     @Builder.Default
     private LocalDateTime startedAt = LocalDateTime.now();
 
+    /** When the student finished, which can be before submittedAt if the phone was offline. */
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
+
+    /** When the server received the answers. */
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
+
+    @Column(name = "client_app_version", length = 30)
+    private String clientAppVersion;
+
+    @Column(name = "client_platform", length = 20)
+    private String clientPlatform;
+
+    @Column(name = "went_offline", nullable = false)
+    private boolean wentOffline;
 
     // Metrics & Performance
     @Column(name = "total_questions", nullable = false)

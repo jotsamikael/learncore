@@ -1,7 +1,5 @@
 package com.dodibo.learncore.student;
 
-import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,8 +21,15 @@ public interface StudentRepository extends JpaRepository<Student, Long>, JpaSpec
 
     boolean existsByIdAndTenant_ActiveFalse(Long id);
 
-    /** Locks the student's row until the end of the transaction: their other requests using it wait. */
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT s FROM Student s WHERE s.id = :id")
-    Optional<Student> findByIdForUpdate(@Param("id") Long id);
+    /**
+     * Locks the student's row until the end of the transaction: their other requests using it wait.
+     * The row is locked before the student is read. In a single query, Hibernate may read first and lock
+     * second, and a request that waited would then work with outdated XP.
+     */
+    default Optional<Student> findByIdForUpdate(Long id) {
+        return lockRow(id).flatMap(this::findById);
+    }
+
+    @Query(value = "SELECT id FROM students WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<Long> lockRow(@Param("id") Long id);
 }

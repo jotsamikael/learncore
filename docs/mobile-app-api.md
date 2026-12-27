@@ -89,7 +89,7 @@ For `WEEKLY`, `correction` is always `null` and `timeLimitSeconds` is set. The e
 ### Submit: `POST /quiz-sessions/{uuid}/submission`
 
 ```json
-{ "finishedAt": "2026-12-22T10:36:20", "durationSeconds": 2180,
+{ "finishedAt": "2026-12-22T10:36:20Z", "durationSeconds": 2180,
   "client": { "appVersion": "1.0.0", "platform": "ANDROID", "wentOffline": true },
   "answers": [
     { "questionUuid": "qu-1", "selectedOptionUuids": ["op-1"], "answerText": null, "timeSpentSeconds": 42 },
@@ -99,9 +99,21 @@ For `WEEKLY`, `correction` is always `null` and `timeLimitSeconds` is set. The e
 
 Response: `200` with `"status": "GRADED"` and the result, or `202` with `"status": "GRADING"`.
 
+```json
+{ "uuid": "qs-1", "status": "GRADED", "totalQuestions": 15, "correctAnswers": 12,
+  "scorePercentage": 80.00, "durationSeconds": 2180, "xpEarned": 24 }
+```
+
+While `GRADING`, `correctAnswers` and `scorePercentage` are `null` and `xpEarned` is 0. This happens only if an answered question has no grader yet (anything except MCQ, true/false and `EXACT_MATCH`).
+
+- **Required:** only `answers`. `finishedAt` needs a time zone (`Z` or `+01:00`). Impossible times are corrected by the server, not refused.
+- **Correction:** an MCQ needs every right option and no wrong one. MCQ and true/false are worth 1 point, a written question its `maxScore`. `scorePercentage` is based on points.
+- **Late exam:** answers are accepted until 24 hours after the exam closes, then refused with `400`.
+- **Do not retry a `400` or `404`:** sending the same body again gives the same answer. Retry on a network error or a `5xx`.
+
 - **Deleting the phone's copy:** delete it on either response, because both mean the answers are saved. Your slide waits for the correction, but that keeps data on the phone longer without making it safer.
 - **Sending twice is safe:** the first submission counts, and later ones return the same status. The phone can retry freely after losing the network.
-- **Skipped question:** no options and no text.
+- **Skipped question:** no options and no text, or left out of `answers`. It scores 0 but does not count as a mistake in the statistics.
 
 ### Result and review
 
@@ -139,23 +151,23 @@ Response: `200` with `"status": "GRADED"` and the result, or `202` with `"status
 
 | Table | Change | Used for |
 |---|---|---|
-| `quiz_session` | `status` (`IN_PROGRESS`, `GRADING`, `GRADED`), `lesson_id` and the `LESSON` type added (V7); still to add: `submitted_at`, client details | whole quiz flow |
-| `quiz_session_answers` | created with session, question, position (V7); still to add: answer text, time spent, correct, score, max score. Rows are created at the start, so the server knows which questions it drew | correction, review |
-| `quiz_session_answer_options` | new: chosen options | MCQ with several right answers |
-| `xp_events` | new: student, amount, source, source uuid (unique together), date | leaderboard by period, streak, no double XP |
+| `quiz_session` | `status` (`IN_PROGRESS`, `GRADING`, `GRADED`), `lesson_id` and the `LESSON` type added (V7); `submitted_at` and client details added (V8) | whole quiz flow |
+| `quiz_session_answers` | created with session, question, position (V7); answer text, time spent, correct, score, max score added (V8). Rows are created at the start, so the server knows which questions it drew | correction, review |
+| `quiz_session_answer_options` | added (V8): chosen options | MCQ with several right answers |
+| `xp_events` | added (V8): student, amount, source, source uuid (unique together), date | leaderboard by period, streak, no double XP |
 | `weekly_quiz` | `duration_minutes` added (V7); it closes 7 days after `week_start`, so no `closes_at` column | weekly exam |
 | `mini_game_results` | new | mini-game statistics |
 | `student_devices` | new: push token, platform; notification choices | notifications |
 | `question` | `explanation` from `VARCHAR(512)` to `TEXT` | step-by-step corrections |
 
-`user_question_stats` already exists but no code writes to it. Update it after each correction: "Mes erreurs" and the mastery bars depend on it.
+`user_question_stats` is updated by each submission: "Mes erreurs" and the mastery bars depend on it.
 
-XP rules, from the MVP spec: 2 per correct answer, +10 for the daily test, +50 for the weekly exam, level = `floor(xp / 1000) + 1`. The spec gives no value for lessons.
+XP rules, from the MVP spec: 2 per correct answer, +10 for the daily test, +50 for the weekly exam, level = `floor(xp / 1000) + 1`. An empty submission earns no bonus. The spec gives no value for completing a lesson; its exercises earn 2 per correct answer.
 
 ## 6. Build order
 
 1. **Quiz core:** the tables `quiz_session_answers` and `xp_events`, start, submission, result, review. Everything else depends on it.
-2. **Daily test and home:** `/student/home`, streak, `user_question_stats` updates.
+2. **Daily test and home:** `/student/home`, streak.
 3. **Lessons and training:** `/student/categories`, the three training modes, XP for lessons.
 4. **Weekly exam:** `/weekly-quizzes/current`, timer, offline sending.
 5. **Profile and leaderboard.**
@@ -169,7 +181,7 @@ The app can already be built for access, the lesson path and lesson reading, bec
 
 ## 7. Decisions for you
 
-1. **Time limit when offline.** Suggested: the phone enforces the 40 minutes, and the server accepts submissions up to 24 hours after closing.
+1. **Time limit when offline.** Currently: the phone enforces the 40 minutes, and the server accepts submissions up to 24 hours after closing (`WeeklyQuiz.submissionDeadline`).
 2. **Exam scoring.** The mockup shows a percentage. A score out of 600 needs its own calculation rule.
 3. **Guest mode.** It is on your slide, but I left it out: guests have no account, so XP, streaks and results have nowhere to go.
 4. **Subscription.** `SubscriptionType` only contains `FREE`, so the app shows "Gratuit" with no purchase screen. Payments are a separate project.

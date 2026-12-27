@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 @Entity
@@ -93,6 +94,47 @@ public class UserQuestionStatistics {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    private static final BigDecimal MIN_EASINESS = new BigDecimal("1.30");
+    private static final BigDecimal MAX_EASINESS = new BigDecimal("2.50");
+    private static final int MAX_INTERVAL_DAYS = 365;
+    private static final int MAX_TIME_SECONDS = 9999; // what average_time_sec can hold
+
+    /**
+     * Counts one more answer and plans the next review with the SM-2 method: each right answer in a row
+     * pushes the review further away (1 day, 6 days, then multiplied by the easiness), and a wrong one
+     * starts again from the beginning. sm2Repetitions = 0 therefore means "last answer wrong".
+     *
+     * @param seconds time spent on the question, or null when unknown
+     */
+    public void recordAnswer(boolean correct, Integer seconds, LocalDateTime now) {
+        if (seconds != null) {
+            BigDecimal time = BigDecimal.valueOf(Math.min(seconds, MAX_TIME_SECONDS));
+            averageTimeSec = averageTimeSec == null ? time
+                    : averageTimeSec.multiply(BigDecimal.valueOf(attempts)).add(time)
+                            .divide(BigDecimal.valueOf(attempts + 1L), 2, RoundingMode.HALF_UP);
+        }
+        attempts++;
+        if (correct) {
+            correctAttempts++;
+            sm2Repetitions++;
+            sm2Interval = switch (sm2Repetitions) {
+                case 1 -> 1;
+                case 2 -> 6;
+                default -> Math.min(MAX_INTERVAL_DAYS, sm2Easiness.multiply(BigDecimal.valueOf(sm2Interval))
+                        .setScale(0, RoundingMode.HALF_UP).intValue());
+            };
+            sm2Easiness = sm2Easiness.add(new BigDecimal("0.10")).min(MAX_EASINESS);
+        } else {
+            sm2Repetitions = 0;
+            sm2Interval = 1;
+            sm2Easiness = sm2Easiness.subtract(new BigDecimal("0.32")).max(MIN_EASINESS);
+        }
+        masteryScore = BigDecimal.valueOf(correctAttempts)
+                .divide(BigDecimal.valueOf(attempts), 4, RoundingMode.HALF_UP);
+        lastAttemptedAt = now;
+        nextReviewAt = now.plusDays(sm2Interval);
+    }
 
     @PrePersist
     @PreUpdate
