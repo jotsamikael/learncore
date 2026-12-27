@@ -20,7 +20,7 @@ Do not simply add those permissions. The admin responses contain the answers (`Q
 | Créer un compte | `POST /auth/register` (body: `username`, `email`, `password`; first name, last name and birth date are optional) | exists |
 | Code d'activation | `POST /auth/activate-account?tenant=` (body: `email`, `token`), `/auth/resend-activation?tenant=` | exists |
 | Accueil | `GET /student/home` | **new** |
-| Test du jour, series, lesson exercises | `POST /quiz-sessions` | change: return the questions |
+| Test du jour, series, lesson exercises | `POST /quiz-sessions` | exists |
 | End of any quiz | `POST /quiz-sessions/{uuid}/submission` | **new** |
 | Résultats | `GET /quiz-sessions/{uuid}/result` | **new** |
 | Mes réponses | `GET /quiz-sessions/{uuid}/review` | **new** |
@@ -39,7 +39,7 @@ Do not simply add those permissions. The admin responses contain the answers (`Q
 | Réglages, notifications | `PUT /student/notifications` | **new** |
 | Réglages, delete account | `DELETE /users/me` | **new** |
 
-Total: 12 new endpoints and 3 to change.
+Total: 12 new endpoints and 2 to change.
 
 ### How this differs from the slides
 
@@ -69,12 +69,12 @@ The server recalculates every score, even when the phone already showed it. XP a
   "difficulty": null, "questionCount": 15 }
 ```
 
-- `mode`: `RANDOM`, `MISTAKES` or `BOOKMARKS` (training only).
+- Training only, all optional: `categoryUuid` (sub-categories included), `mode` (`RANDOM`, `MISTAKES` or `BOOKMARKS`), `difficulty`, `questionCount` (1 to 50, 15 by default).
 - `LESSON` takes a `lessonUuid`.
 - `DAILY` and `WEEKLY` need nothing else: the server finds the current quiz. A second call returns the same session.
 
 ```json
-{ "uuid": "qs-1", "sessionType": "TRAINING", "startedAt": "2026-12-22T10:00:00", "durationSeconds": null,
+{ "uuid": "qs-1", "sessionType": "TRAINING", "status": "IN_PROGRESS", "startedAt": "2026-12-22T10:00:00", "timeLimitSeconds": null,
   "questions": [{
     "uuid": "qu-1", "position": 1, "questionType": "MCQ", "difficultyLevel": "MEDIUM",
     "questionText": "<p>...</p>", "imageUrl": null, "categoryUuid": "ca-1", "categoryName": "Calcul",
@@ -84,7 +84,7 @@ The server recalculates every score, even when the phone already showed it. XP a
   }] }
 ```
 
-For `WEEKLY`, `correction` is always `null`.
+For `WEEKLY`, `correction` is always `null` and `timeLimitSeconds` is set. The exam is open for 7 days from `week_start`. Training never draws questions from the current exam or a later one.
 
 ### Submit: `POST /quiz-sessions/{uuid}/submission`
 
@@ -139,11 +139,11 @@ Response: `200` with `"status": "GRADED"` and the result, or `202` with `"status
 
 | Table | Change | Used for |
 |---|---|---|
-| `quiz_session` | add `status` (`IN_PROGRESS`, `GRADING`, `GRADED`), `mode`, `lesson_id`, `submitted_at`, client details; add `LESSON` to `session_type` | whole quiz flow |
-| `quiz_session_answers` | new: session, question, position, answer text, time spent, correct, score, max score. Rows are created at the start, so the server knows which questions it drew | correction, review |
+| `quiz_session` | `status` (`IN_PROGRESS`, `GRADING`, `GRADED`), `lesson_id` and the `LESSON` type added (V7); still to add: `submitted_at`, client details | whole quiz flow |
+| `quiz_session_answers` | created with session, question, position (V7); still to add: answer text, time spent, correct, score, max score. Rows are created at the start, so the server knows which questions it drew | correction, review |
 | `quiz_session_answer_options` | new: chosen options | MCQ with several right answers |
 | `xp_events` | new: student, amount, source, source uuid (unique together), date | leaderboard by period, streak, no double XP |
-| `weekly_quiz` | add `duration_minutes`, `closes_at` | weekly exam |
+| `weekly_quiz` | `duration_minutes` added (V7); it closes 7 days after `week_start`, so no `closes_at` column | weekly exam |
 | `mini_game_results` | new | mini-game statistics |
 | `student_devices` | new: push token, platform; notification choices | notifications |
 | `question` | `explanation` from `VARCHAR(512)` to `TEXT` | step-by-step corrections |

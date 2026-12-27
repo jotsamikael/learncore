@@ -4,6 +4,28 @@ import com.dodibo.learncore.elearningcore.category.Category;
 import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuiz;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizRepository;
+import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizQuestion;
+import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizQuestionRepository;
+import com.dodibo.learncore.elearningcore.question.Question;
+import com.dodibo.learncore.elearningcore.question.QuestionRepository;
+import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
+import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
+import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
+import com.dodibo.learncore.elearningcore.question_option.QuestionOptionRepository;
+import com.dodibo.learncore.elearningcore.session.QuizSessionService;
+import com.dodibo.learncore.elearningcore.session.dto.StartQuizSessionRequest;
+import com.dodibo.learncore.elearningcore.session.enums.SessionType;
+import com.dodibo.learncore.elearningcore.session.enums.TrainingMode;
+import com.dodibo.learncore.exception.ResourceNotFoundException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import com.dodibo.learncore.elearningcore.lesson.Lesson;
 import com.dodibo.learncore.elearningcore.lesson.LessonRepository;
 import com.dodibo.learncore.staff.Staff;
@@ -88,11 +110,15 @@ class MySqlMigrationIT {
     @Autowired LessonRepository lessonRepository;
     @Autowired DailyQuizRepository dailyQuizRepository;
     @Autowired UserRepository userRepository;
+    @Autowired QuestionRepository questionRepository;
+    @Autowired QuestionOptionRepository questionOptionRepository;
+    @Autowired DailyQuizQuestionRepository dailyQuizQuestionRepository;
+    @Autowired QuizSessionService quizSessionService;
 
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -157,6 +183,53 @@ class MySqlMigrationIT {
                     .isInstanceOf(DataIntegrityViolationException.class);
         }
         assertThat(userRepository.findAllByEmailIgnoreCase(email)).hasSize(3);
+    }
+
+    /** Needs a real MySQL server: whether a waiting request sees the other's session depends on its isolation level. */
+    @Test
+    void simultaneousStartsShareOneDailySession() throws Exception {
+        Category category = newCategory();
+        Tenant tenant = category.getTenant();
+        Student student = userRepository.saveAndFlush(Student.builder().tenant(tenant).username("student")
+                .email(UUID.randomUUID() + "@test.local").password("x").roles(List.of()).activated(true).build());
+        Question question = questionRepository.save(Question.builder().tenant(tenant).category(category)
+                .questionType(QuestionType.MCQ).difficultyLevel(DifficultyLevel.EASY).questionText("?").build());
+        questionOptionRepository.save(QuestionOption.builder().question(question).optionText("A").correct(true).build());
+        DailyQuiz quiz = dailyQuizRepository.save(DailyQuiz.builder().tenant(tenant).quizDate(LocalDate.now()).build());
+        dailyQuizQuestionRepository.save(DailyQuizQuestion.builder()
+                .dailyQuiz(quiz).question(question).displayOrder(1).build());
+
+        Callable<String> start = () -> {
+            SecurityContextHolder.getContext().setAuthentication(
+                    new UsernamePasswordAuthenticationToken(student, null, List.of()));
+            return quizSessionService.startSession(
+                    new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null)).uuid();
+        };
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            Set<String> uuids = new HashSet<>();
+            for (Future<String> result : pool.invokeAll(Collections.nCopies(6, start))) {
+                uuids.add(result.get());
+            }
+            assertThat(uuids).hasSize(1);
+        }
+
+        // Training goes through the drawing query, whose SQL differs between H2 and MySQL
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(student, null, List.of()));
+        try {
+            for (TrainingMode mode : TrainingMode.values()) {
+                StartQuizSessionRequest request = new StartQuizSessionRequest(
+                        SessionType.TRAINING, null, category.getUuid(), mode, DifficultyLevel.EASY, 5);
+                if (mode == TrainingMode.RANDOM) {
+                    assertThat(quizSessionService.startSession(request).questions()).hasSize(1);
+                } else {
+                    assertThatThrownBy(() -> quizSessionService.startSession(request))
+                            .isInstanceOf(ResourceNotFoundException.class);
+                }
+            }
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     private static Staff staff(Tenant tenant, String email) {

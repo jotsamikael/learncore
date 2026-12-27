@@ -28,4 +28,13 @@ public class WeeklyQuiz extends BaseEntity {
 
     @Column(name = "week_start", nullable = false)
     private LocalDate weekStart;
+
+    @Column(name = "duration_minutes", nullable = false)
+    @Builder.Default
+    private Integer durationMinutes = 40;
+
+    /** An exam is open for 7 days: any exam that started on this date or later has not closed yet. */
+    public static LocalDate oldestOpenWeekStart(LocalDate today) {
+        return today.minusDays(6);
+    }
 }

@@ -1,5 +1,7 @@
 package com.dodibo.learncore.elearningcore.session;
 
+import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
+import com.dodibo.learncore.elearningcore.lesson.Lesson;
 import com.dodibo.learncore.common.BaseEntity;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuiz;
 import com.dodibo.learncore.elearningcore.category.Category;
@@ -20,6 +22,11 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+// One attempt per student at a daily or weekly quiz. NULLs never clash, so training stays unlimited.
+@Table(uniqueConstraints = {
+        @UniqueConstraint(name = "uk_quiz_session_user_daily", columnNames = {"user_id", "daily_quiz_id"}),
+        @UniqueConstraint(name = "uk_quiz_session_user_weekly", columnNames = {"user_id", "weekly_quiz_id"})
+})
 @EntityListeners(AuditingEntityListener.class)
 public class QuizSession extends BaseEntity {
     @Override
@@ -51,6 +58,15 @@ public class QuizSession extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "weekly_quiz_id")
     private WeeklyQuiz weeklyQuiz;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lesson_id")
+    private Lesson lesson;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    @Builder.Default
+    private SessionStatus status = SessionStatus.IN_PROGRESS;
 
     // Timestamps
     @Column(name = "started_at", nullable = false, updatable = false)

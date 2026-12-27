@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.session;
 
+import com.dodibo.learncore.elearningcore.session.dto.StartedQuizResponse;
 import org.springdoc.core.annotations.ParameterObject;
 import com.dodibo.learncore.elearningcore.session.dto.FindQuizSessionQuery;
 import com.dodibo.learncore.elearningcore.session.dto.QuizSessionResponse;
@@ -27,7 +28,7 @@ public class QuizSessionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("@authz.can('" + TENANT_SESSION_CREATE + "')")
-    public ResponseEntity<QuizSessionResponse> startSession(@RequestBody @Valid StartQuizSessionRequest request) {
+    public ResponseEntity<StartedQuizResponse> startSession(@RequestBody @Valid StartQuizSessionRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(quizSessionService.startSession(request));
     }
 

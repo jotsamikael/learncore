@@ -1,5 +1,6 @@
 package com.dodibo.learncore.config;
 
+import java.time.Clock;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +62,12 @@ public class BeansConfig {
                 "api_secret", apiSecret));
     }
 
+
+    /** Code that depends on the date asks this clock, so that tests can choose what "today" is. */
+    @Bean
+    public Clock clock() {
+        return Clock.systemDefaultZone();
+    }
 
     @Bean
     public AuthenticationProvider authenticationProvider() {

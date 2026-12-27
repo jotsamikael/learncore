@@ -1,16 +1,30 @@
 package com.dodibo.learncore.elearningcore.session.dto;
 
+import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
 import com.dodibo.learncore.elearningcore.session.enums.SessionType;
+import com.dodibo.learncore.elearningcore.session.enums.TrainingMode;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+/**
+ * DAILY and WEEKLY need only the type: the server finds the current quiz.
+ *
+ * @param lessonUuid    LESSON only, required there
+ * @param categoryUuid  TRAINING only; all categories when missing
+ * @param mode          TRAINING only; RANDOM when missing
+ * @param difficulty    TRAINING only; every level when missing
+ * @param questionCount TRAINING only; 15 when missing
+ */
 public record StartQuizSessionRequest(
-        @NotNull
+        @NotNull(message = "sessionType is mandatory")
         SessionType sessionType,
-
+        String lessonUuid,
         String categoryUuid,
-
-        String dailyQuizUuid,
-
-        String weeklyQuizUuid
+        TrainingMode mode,
+        DifficultyLevel difficulty,
+        @Min(value = 1, message = "questionCount must be at least 1")
+        @Max(value = 50, message = "questionCount must be at most 50")
+        Integer questionCount
 ) {
 }

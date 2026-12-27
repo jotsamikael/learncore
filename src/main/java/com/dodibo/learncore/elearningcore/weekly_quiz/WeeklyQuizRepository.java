@@ -16,5 +16,8 @@ public interface WeeklyQuizRepository extends JpaRepository<WeeklyQuiz, Long>, J
 
     Optional<WeeklyQuiz> findByTenant_IdAndWeekStartAndUuidNot(Long tenantId, LocalDate weekStart, String uuid);
 
+    Optional<WeeklyQuiz> findFirstByTenant_IdAndIsDeletedFalseAndWeekStartBetweenOrderByWeekStartDesc(
+            Long tenantId, LocalDate from, LocalDate to);
+
     Optional<WeeklyQuiz> findByUuidAndTenant_IdAndIsDeletedFalse(String uuid, Long tenantId);
 }

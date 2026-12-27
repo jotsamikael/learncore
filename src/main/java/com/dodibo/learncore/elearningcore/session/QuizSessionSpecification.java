@@ -11,6 +11,7 @@ public final class QuizSessionSpecification {
     public static Specification<QuizSession> fromQuery(FindQuizSessionQuery query, Long tenantId, Long userId) {
         return Specification.where(belongsToTenant(tenantId))
                 .and(belongsToUser(userId))
+                .and((root, cq, cb) -> cb.isFalse(root.get("isDeleted")))
                 .and(hasSessionType(query.getSessionType()))
                 .and(hasCompleted(query.getCompleted()));
     }

@@ -4680,3 +4680,60 @@ java.lang.IllegalArgumentException: Invalid character found in the request targe
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:480)
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:57)
 	at java.base/java.lang.Thread.run(Thread.java:1474)
+2026-12-27 12:30:57,294 INFO o.h.v.i.u.Version [background-preinit] HV000001: Hibernate Validator 9.1.0.Final
+2026-12-27 12:30:57,365 INFO o.s.b.StartupInfoLogger [main] Starting LearncoreApplication using Java 25.0.5.1 with PID 16340 (C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore\target\classes started by USER in C:\Users\USER\Desktop\PROJECTS\Tage Mage\LearnCore\learncore)
+2026-12-27 12:30:57,367 DEBUG o.s.b.StartupInfoLogger [main] Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-27 12:30:57,368 INFO o.s.b.SpringApplication [main] The following 1 profile is active: "dev"
+2026-12-27 12:30:59,383 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-27 12:30:59,589 INFO o.s.d.r.c.RepositoryConfigurationDelegate [main] Finished Spring Data repository scanning in 196 ms. Found 26 JPA repository interfaces.
+2026-12-27 12:31:00,569 INFO o.s.b.t.TomcatWebServer [main] Tomcat initialized with port 8088 (http)
+2026-12-27 12:31:00,588 INFO o.a.j.l.DirectJDKLog [main] Initializing ProtocolHandler ["http-nio-8088"]
+2026-12-27 12:31:00,591 INFO o.a.j.l.DirectJDKLog [main] Starting service [Tomcat]
+2026-12-27 12:31:00,591 INFO o.a.j.l.DirectJDKLog [main] Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-27 12:31:00,673 INFO o.s.b.w.c.s.WebApplicationContextInitializer [main] Root WebApplicationContext: initialization completed in 3217 ms
+2026-12-27 12:31:01,005 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Starting...
+2026-12-27 12:31:01,522 INFO c.z.h.p.HikariPool [main] HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@1f75fd1d
+2026-12-27 12:31:01,525 INFO c.z.h.HikariDataSource [main] HikariPool-1 - Start completed.
+2026-12-27 12:31:01,574 INFO o.f.c.i.l.s.Slf4jLog [main] Database: jdbc:mysql://localhost:3306/learncore (MySQL 9.1)
+2026-12-27 12:31:01,691 INFO o.f.c.i.l.s.Slf4jLog [main] Successfully validated 8 migrations (execution time 00:00.048s)
+2026-12-27 12:31:01,713 INFO o.f.c.i.l.s.Slf4jLog [main] Current version of schema `learncore`: 6
+2026-12-27 12:31:01,734 INFO o.f.c.i.l.s.Slf4jLog [main] Migrating schema `learncore` to version "7 - quiz session questions"
+2026-12-27 12:31:02,002 INFO o.f.c.i.l.s.Slf4jLog [main] Successfully applied 1 migration to schema `learncore`, now at version v7 (execution time 00:00.235s)
+2026-12-27 12:31:02,180 INFO o.h.j.i.u.LogHelper [main] HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-27 12:31:02,258 INFO o.h.Version [main] HHH000001: Hibernate ORM core version 7.4.1.Final
+2026-12-27 12:31:02,804 INFO o.s.o.j.p.SpringPersistenceUnitInfo [main] No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-27 12:31:02,883 WARN o.h.e.j.d.i.DialectFactoryImpl [main] HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-27 12:31:02,897 INFO o.h.e.j.e.i.JdbcEnvironmentInitiator [main] HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://localhost:3306/learncore]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 9.1
+	Default catalog/schema: learncore/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-27 12:31:05,152 INFO o.h.e.t.j.p.i.JtaPlatformInitiator [main] HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-27 12:31:05,223 INFO o.s.o.j.AbstractEntityManagerFactoryBean [main] Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27 12:31:05,335 INFO o.s.d.j.r.q.QueryEnhancerFactories [main] Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-27 12:31:06,538 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'spaWebFilter' configured for use
+2026-12-27 12:31:06,539 DEBUG o.s.w.f.GenericFilterBean [main] Filter 'jwtFilter' configured for use
+2026-12-27 12:31:07,013 INFO o.s.s.c.a.a.c.InitializeAuthenticationProviderBeanManagerConfigurer$InitializeAuthenticationProviderManagerConfigurer [main] Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-27 12:31:07,014 WARN o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer [main] Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-27 12:31:09,707 WARN o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration [main] spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-27 12:31:10,350 INFO o.s.b.w.a.WelcomePageHandlerMapping [main] Adding welcome page: class path resource [static/index.html]
+2026-12-27 12:31:11,008 INFO o.a.j.l.DirectJDKLog [main] Starting ProtocolHandler ["http-nio-8088"]
+2026-12-27 12:31:11,033 INFO o.s.b.t.TomcatWebServer [main] Tomcat started on port 8088 (http) with context path '/'
+2026-12-27 12:31:11,048 INFO o.s.b.StartupInfoLogger [main] Started LearncoreApplication in 14.687 seconds (process running for 15.543)
+2026-12-27 12:31:11,528 INFO c.d.l.c.DataSeeder [main] Assigned 56 permissions to role SUPER_ADMIN
+2026-12-27 12:31:11,630 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role PLATFORM_MANAGER
+2026-12-27 12:31:11,651 INFO c.d.l.c.DataSeeder [main] Assigned 36 permissions to role TENANT_ADMIN
+2026-12-27 12:31:11,687 INFO c.d.l.c.DataSeeder [main] Assigned 20 permissions to role COURSE_EDITOR
+2026-12-27 12:31:11,714 INFO c.d.l.c.DataSeeder [main] Assigned 6 permissions to role QUESTION_EDITOR
+2026-12-27 12:31:11,728 INFO c.d.l.c.DataSeeder [main] Assigned 9 permissions to role STUDENT
+2026-12-27 12:31:11,762 INFO c.d.l.c.DataSeeder [main] Data seeding complete. Tenant 'objectif600' uuid=tn_f04a09c972de49a989362c3e0972a6e4
+2026-12-27 12:31:33,608 INFO o.a.j.l.DirectJDKLog [http-nio-8088-exec-1] Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-27 12:31:33,608 INFO o.s.w.s.FrameworkServlet [http-nio-8088-exec-1] Initializing Servlet 'dispatcherServlet'
+2026-12-27 12:31:33,614 INFO o.s.w.s.FrameworkServlet [http-nio-8088-exec-1] Completed initialization in 1 ms
