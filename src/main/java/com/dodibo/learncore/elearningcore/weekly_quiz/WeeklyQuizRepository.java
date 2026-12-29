@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -22,6 +23,8 @@ public interface WeeklyQuizRepository extends JpaRepository<WeeklyQuiz, Long>, J
 
     Optional<WeeklyQuiz> findFirstByTenant_IdAndIsDeletedFalseAndWeekStartBetweenOrderByWeekStartDesc(
             Long tenantId, LocalDate from, LocalDate to);
+
+    List<WeeklyQuiz> findByWeekStartAndIsDeletedFalseAndTenant_ActiveTrue(LocalDate weekStart);
 
     Optional<WeeklyQuiz> findByUuidAndTenant_IdAndIsDeletedFalse(String uuid, Long tenantId);
 

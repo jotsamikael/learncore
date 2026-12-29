@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -19,6 +20,8 @@ public interface DailyQuizRepository extends JpaRepository<DailyQuiz, Long>, Jpa
     Optional<DailyQuiz> findByUuidAndTenant_Id(String uuid, Long tenantId);
 
     Optional<DailyQuiz> findByTenant_IdAndQuizDateAndUuidNot(Long tenantId, LocalDate quizDate, String uuid);
+
+    List<DailyQuiz> findByQuizDateAndIsDeletedFalseAndTenant_ActiveTrue(LocalDate quizDate);
 
     Optional<DailyQuiz> findByUuidAndTenant_IdAndIsDeletedFalse(String uuid, Long tenantId);
 

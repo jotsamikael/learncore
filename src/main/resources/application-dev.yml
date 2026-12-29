@@ -39,9 +39,13 @@ application:
       lastname: Admin
       password: ${SUPER_ADMIN_PASSWORD}
   mailing:
+    from: no-reply@learncore.local
     frontend:
       activation-url: http://localhost:4200/activate-account
       reset-password-url: http://localhost:4200/reset-password
+  firebase:
+    # Relative to the folder the app is launched in (learncore/). Without the file, notifications go to the log.
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:../../secret/learncore-firebase.json}
   cors:
     origins: http://localhost:4200,http://localhost:8080 
   file:

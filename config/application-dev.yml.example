@@ -7,6 +7,8 @@
 #   DB_USERNAME, DB_PASSWORD, JWT_SECRET_KEY, STAFF_DEFAULT_PASSWORD,
 #   SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD,
 #   CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+#   MAIL_FROM (required in production)
+#   FIREBASE_CREDENTIALS_PATH (required in production; in dev the default is ../../secret/learncore-firebase.json)
 spring:
   datasource:
     username: root

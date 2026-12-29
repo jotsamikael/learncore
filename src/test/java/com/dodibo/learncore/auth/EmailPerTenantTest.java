@@ -1,6 +1,7 @@
 package com.dodibo.learncore.auth;
 
 import com.dodibo.learncore.config.ApiPaths;
+import com.dodibo.learncore.email.EmailSender;
 import com.dodibo.learncore.email.EmailService;
 import com.dodibo.learncore.staff.Staff;
 import com.dodibo.learncore.tenant.Tenant;
@@ -144,7 +145,8 @@ class EmailPerTenantTest {
 
     private void verifyResetEmails(Tenant tenant, int count) throws Exception {
         verify(emailService, times(count)).sendEmail(eq(EMAIL), any(), any(),
-                contains("?tenant=" + tenant.getSlug()), any(), contains(tenant.getName()));
+                contains("?tenant=" + tenant.getSlug()), any(), contains(tenant.getName()),
+                eq(EmailSender.of(tenant)));
     }
 
     private ResultActions register(Tenant tenant, String username) throws Exception {

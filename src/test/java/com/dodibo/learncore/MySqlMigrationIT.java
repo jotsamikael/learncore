@@ -1,5 +1,10 @@
 package com.dodibo.learncore;
 
+import com.dodibo.learncore.notification.DevicePlatform;
+import com.dodibo.learncore.notification.NotificationService;
+import com.dodibo.learncore.notification.StudentDevice;
+import com.dodibo.learncore.notification.StudentDeviceRepository;
+import java.time.LocalDateTime;
 import com.dodibo.learncore.elearningcore.category.Category;
 import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuiz;
@@ -174,11 +179,13 @@ class MySqlMigrationIT {
     @Autowired UserService userService;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MiniGameRepository miniGameRepository;
+    @Autowired StudentDeviceRepository studentDeviceRepository;
+    @Autowired NotificationService notificationService;
 
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("13");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -431,6 +438,31 @@ class MySqlMigrationIT {
                 staying.getId())).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM bookmark WHERE user_id = ?", Integer.class,
                 staying.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void notifiesEachStudentOnceEvenFromTwoServers() throws Exception {
+        Category category = newCategory();
+        DailyQuiz quiz = newDailyQuiz(category);
+        Student student = newStudent(category.getTenant());
+        // Two different phones: Firebase tokens are case-sensitive
+        for (String token : List.of("Token-" + student.getUuid(), "token-" + student.getUuid())) {
+            studentDeviceRepository.saveAndFlush(StudentDevice.builder().student(student).token(token)
+                    .platform(DevicePlatform.ANDROID).registeredAt(LocalDateTime.now()).build());
+        }
+        assertThat(studentDeviceRepository.findForDailyQuiz(quiz.getId())).hasSize(1);
+
+        try (ExecutorService servers = Executors.newFixedThreadPool(2)) {
+            for (Future<?> run : List.of(servers.submit(notificationService::remindOfDailyQuiz),
+                    servers.submit(notificationService::remindOfDailyQuiz))) {
+                run.get(20, TimeUnit.SECONDS);
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sent_notifications WHERE student_id = ?",
+                Integer.class, student.getId())).isEqualTo(1);
+        assertThat(studentDeviceRepository.findForDailyQuiz(quiz.getId())).isEmpty();
+        assertThat(studentDeviceRepository.findForExamOpening(0L)).isEmpty();
+        assertThat(studentDeviceRepository.findForExamResults(0L)).isEmpty();
     }
 
     /** Fails when a new table points to a student and StudentDataEraser does not empty it. */

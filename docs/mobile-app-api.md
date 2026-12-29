@@ -44,6 +44,7 @@ Do not simply add those permissions. The admin responses contain the answers (`Q
 | Se déconnecter popup | `POST /auth/logout` | exists |
 | Abonnement | `GET /student/profile` (`subscriptionType`); buying Pro | purchase **not built** |
 | Réglages, notifications | `PUT /student/notifications` | exists |
+| After sign-in, before sign-out | `PUT /student/devices`, `DELETE /student/devices` | exists |
 | Réglages, delete account | `DELETE /users/me` | exists |
 
 Total: 14 new endpoints and 2 to change.
@@ -228,7 +229,25 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 ```
 
 - Send the three values each time: they replace the saved ones, and come back in the answer. A missing one gives `400`.
-- This only saves the choices. Nothing sends push notifications yet.
+- These choices decide which push notifications are sent.
+
+**`PUT /student/devices`** `{ "token": "<Firebase token>", "platform": "ANDROID" }` (or `IOS`): `204`
+
+- Call it after each sign-in, at each start of the app, and when Firebase gives the app a new token. Repeating it is safe.
+- A phone belongs to the last student who signed in on it.
+- **`DELETE /student/devices`** `{ "token": "..." }`: call it just before `POST /auth/logout`, while the student is still signed in.
+
+**Notifications received**
+
+| `type` | Sent | To | `targetUuid` |
+|---|---|---|---|
+| `DAILY_QUIZ_REMINDER` | every day from 18:00 | students who have not finished the daily quiz | the daily quiz |
+| `WEEKLY_QUIZ_OPENING` | the day the exam opens, from 9:00 | students who have not started it | the exam |
+| `RESULTS_AVAILABLE` | the day the review opens, from 9:00 | students whose exam is graded | their session: open `GET /quiz-sessions/{uuid}/review` |
+
+- `type` and `targetUuid` are in the notification's `data`. Open the matching screen when it is tapped, and only open the app for an unknown `type`.
+- The server checks every 15 minutes until 20:45, so a quiz published late or a restart is caught up. Nobody is notified twice.
+- The hours are those of the server's time zone.
 
 **`PATCH /users/me`** with a new `avatar`: the previous picture is deleted from Cloudinary, so always show the `avatarUrl` of the answer.
 
@@ -353,7 +372,8 @@ Not used by the mobile app. `TENANT_ADMIN` and `COURSE_EDITOR` have the four `te
 | `mini_games` | added (V11): tenant, name, type, duration, order, category (`SPEED_QUIZ`), operations and largest number (`CALCULATION`) | each academy's games |
 | `mini_game_results` | added (V10, V11): student, game, score, right answers, total, duration, date, client id (unique per student) | mini-game statistics |
 | `students` | notification choices added (V12): daily test, exam opening, results | Réglages |
-| `student_devices` | later, with push notifications: push token, platform | sending notifications |
+| `student_devices` | added (V13): student, Firebase token (unique), platform | sending notifications |
+| `sent_notifications` | added (V13): student, type, target (unique together), date | never notifying twice |
 | `question` | `explanation` from `VARCHAR(512)` to `TEXT` | step-by-step corrections |
 
 `user_question_stats` is updated by each submission: "Mes erreurs" and the mastery bars depend on it.

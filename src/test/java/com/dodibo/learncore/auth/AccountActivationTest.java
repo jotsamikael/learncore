@@ -174,7 +174,7 @@ class AccountActivationTest {
     private String lastCode(int emailsSent) throws Exception {
         ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
         verify(emailService, times(emailsSent)).sendEmail(
-                eq(EMAIL), any(), eq(EmailTemplateName.ACTIVATE_ACCOUNT), any(), code.capture(), any());
+                eq(EMAIL), any(), eq(EmailTemplateName.ACTIVATE_ACCOUNT), any(), code.capture(), any(), any());
         return code.getValue();
     }
 

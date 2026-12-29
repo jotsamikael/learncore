@@ -30,9 +30,12 @@ application:
       lastname: Admin
       password: test-admin-password
   mailing:
+    from: no-reply@test.local
     frontend:
       activation-url: http://localhost:4200/activate-account
       reset-password-url: http://localhost:4200/reset-password
+  notifications:
+    scheduled: false # the tests decide when to send
   cors:
     origins: http://localhost:4200
   file:

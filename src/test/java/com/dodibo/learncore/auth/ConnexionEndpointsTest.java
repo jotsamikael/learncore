@@ -99,7 +99,7 @@ class ConnexionEndpointsTest {
     @Test
     void unknownEmailLooksLikeAKnownOne() throws Exception {
         forgot(tenant, "nobody@test.local").andExpect(status().isOk());
-        verify(emailService, never()).sendEmail(eq("nobody@test.local"), any(), any(), any(), any(), any());
+        verify(emailService, never()).sendEmail(eq("nobody@test.local"), any(), any(), any(), any(), any(), any());
 
         String code = requestCode(tenant, email);
         String unknown = reset("nobody@test.local", code).andExpect(status().isNotFound())
@@ -193,7 +193,7 @@ class ConnexionEndpointsTest {
         forgot(owner, address).andExpect(status().isOk());
         ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
         verify(emailService, atLeastOnce()).sendEmail(eq(address), any(), eq(EmailTemplateName.RESET_PASSWORD),
-                contains(owner.getSlug()), code.capture(), any());
+                contains(owner.getSlug()), code.capture(), any(), any());
         return code.getValue();
     }
 

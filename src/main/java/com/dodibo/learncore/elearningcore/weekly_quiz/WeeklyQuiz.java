@@ -44,6 +44,11 @@ public class WeeklyQuiz extends BaseEntity {
         return today.minusDays(7);
     }
 
+    /** The exam whose answers can be reviewed from this day on: see submissionDeadline. */
+    public static LocalDate weekStartReviewableSince(LocalDate day) {
+        return day.minusDays(8);
+    }
+
     public LocalDateTime closesAt() {
         return weekStart.plusDays(7).atStartOfDay();
     }

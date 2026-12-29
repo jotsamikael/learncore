@@ -40,9 +40,13 @@ application:
       lastname: Admin
       password: ${SUPER_ADMIN_PASSWORD}
   mailing:
+    from: ${MAIL_FROM} # on a domain declared at the sending service; tenants only change the displayed name
     frontend:
       activation-url: http://localhost:8080/activate-account
       reset-password-url: http://localhost:8080/reset-password
+  firebase:
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH}
+    required: true # without the key, the app does not start
   cors:
     origins: http://localhost:4200,http://localhost:8080,http://localhost:8088
   file:

@@ -67,7 +67,7 @@ class RegistrationEndpointsTest {
 
         // The email greets the student by username, not "null null"
         verify(emailService).sendEmail(eq(email), eq("Ines_600"), eq(EmailTemplateName.ACTIVATE_ACCOUNT),
-                any(), any(), any());
+                any(), any(), any(), any());
 
         activate(email, lastCode(email)).andExpect(status().isOk());
         login().andExpect(status().isOk())
@@ -161,7 +161,7 @@ class RegistrationEndpointsTest {
     private String lastCode(String address) throws Exception {
         ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
         verify(emailService, atLeastOnce()).sendEmail(
-                eq(address), any(), eq(EmailTemplateName.ACTIVATE_ACCOUNT), any(), code.capture(), any());
+                eq(address), any(), eq(EmailTemplateName.ACTIVATE_ACCOUNT), any(), code.capture(), any(), any());
         return code.getValue();
     }
 

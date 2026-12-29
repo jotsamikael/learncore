@@ -16,6 +16,7 @@ import com.dodibo.learncore.auth.dto.StudentRegistrationRequest;
 import com.dodibo.learncore.common.EmailUtils;
 import com.dodibo.learncore.common.tenant.AuthScope;
 import com.dodibo.learncore.common.tenant.TenantContext;
+import com.dodibo.learncore.email.EmailSender;
 import com.dodibo.learncore.email.EmailService;
 import com.dodibo.learncore.email.EmailTemplateName;
 import com.dodibo.learncore.exception.OperationNotPermittedException;
@@ -439,7 +440,8 @@ public class AuthenticationService {
                 EmailTemplateName.ACTIVATE_ACCOUNT,
                 activationUrl + "?tenant=" + tenant.getSlug(),
                 token,
-                "Activate your " + tenant.getName() + " account"
+                "Activate your " + tenant.getName() + " account",
+                EmailSender.of(tenant)
         );
     }
 
@@ -455,7 +457,8 @@ public class AuthenticationService {
                 EmailTemplateName.RESET_PASSWORD,
                 confirmationUrl,
                 token,
-                "Reset your " + (user.getTenant() != null ? user.getTenant().getName() : "LearnCore") + " password"
+                "Reset your " + (user.getTenant() != null ? user.getTenant().getName() : "LearnCore") + " password",
+                EmailSender.of(user.getTenant())
         );
     }
 
