@@ -9,10 +9,15 @@ import com.dodibo.learncore.permission.dto.PermissionResponse;
 import com.dodibo.learncore.role.Role;
 import com.dodibo.learncore.security.SecurityUtils;
 import com.dodibo.learncore.student.Student;
+import com.dodibo.learncore.student.StudentDataEraser;
 import com.dodibo.learncore.student.StudentRepository;
+import com.dodibo.learncore.user.dto.DeleteAccountRequest;
 import com.dodibo.learncore.user.dto.UpdateProfileRequest;
 import com.dodibo.learncore.user.dto.UserProfileResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -21,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -32,6 +38,9 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final FileUploadService fileUploadService;
     private final PermissionMapper permissionMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final StudentDataEraser studentDataEraser;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -73,7 +82,9 @@ public class UserServiceImpl implements UserService {
         }
 
         if (hasAvatar) {
+            String previousAvatarUrl = user.getAvatarUrl();
             user.setAvatarUrl(fileUploadService.uploadImage(avatar, FilePurpose.PROFILE_PICTURE).url());
+            eventPublisher.publishEvent(new AvatarRemovedEvent(previousAvatarUrl));
         }
 
         return userMapper.toProfileResponse(userRepository.save(user));
@@ -103,6 +114,25 @@ public class UserServiceImpl implements UserService {
             }
         }
         return permissions;
+    }
+
+    @Override
+    @Transactional
+    public void deleteMyAccount(DeleteAccountRequest request) {
+        if (!(SecurityUtils.getCurrentUser() instanceof Student caller)) {
+            throw new OperationNotPermittedException("Staff accounts are managed by an administrator");
+        }
+        // Waits for a quiz being submitted, so that nothing new is saved while the data is deleted
+        Optional<Student> student = studentRepository.findByIdForUpdate(caller.getId());
+        if (student.isEmpty()) {
+            return; // a second tap: the first one has just deleted the account
+        }
+        if (!passwordEncoder.matches(request.password(), student.get().getPassword())) {
+            throw new BadCredentialsException("Password is incorrect");
+        }
+        String avatarUrl = student.get().getAvatarUrl();
+        studentDataEraser.erase(caller.getId());
+        eventPublisher.publishEvent(new AvatarRemovedEvent(avatarUrl));
     }
 
     private boolean hasProfileTextUpdate(UpdateProfileRequest request) {

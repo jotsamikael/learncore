@@ -1,7 +1,8 @@
 # Test profile: in-memory H2, no Flyway, dummy secrets. Never touches the MySQL dev database.
 spring:
   datasource:
-    url: jdbc:h2:mem:learncore;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    # One database per application context: with a shared one, a new context recreates the tables under the others
+    url: jdbc:h2:mem:${random.uuid};MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
     driver-class-name: org.h2.Driver

@@ -136,6 +136,10 @@ public class DataSeeder implements ApplicationRunner {
                 Map.entry(PermissionCodes.TENANT_WEEKLY_QUIZ_CREATE, new PermissionSeed("Create weekly quizzes", RoleLevel.TENANT)),
                 Map.entry(PermissionCodes.TENANT_WEEKLY_QUIZ_UPDATE, new PermissionSeed("Update weekly quizzes", RoleLevel.TENANT)),
                 Map.entry(PermissionCodes.TENANT_WEEKLY_QUIZ_DELETE, new PermissionSeed("Delete weekly quizzes", RoleLevel.TENANT)),
+                Map.entry(PermissionCodes.TENANT_MINI_GAME_READ, new PermissionSeed("List mini-games", RoleLevel.TENANT)),
+                Map.entry(PermissionCodes.TENANT_MINI_GAME_CREATE, new PermissionSeed("Create mini-games", RoleLevel.TENANT)),
+                Map.entry(PermissionCodes.TENANT_MINI_GAME_UPDATE, new PermissionSeed("Update mini-games", RoleLevel.TENANT)),
+                Map.entry(PermissionCodes.TENANT_MINI_GAME_DELETE, new PermissionSeed("Delete mini-games", RoleLevel.TENANT)),
                 Map.entry(PermissionCodes.TENANT_LEADERBOARD_READ, new PermissionSeed("List leaderboard entries", RoleLevel.TENANT)),
                 Map.entry(PermissionCodes.TENANT_LEADERBOARD_CREATE, new PermissionSeed("Create leaderboard entries", RoleLevel.TENANT)),
                 Map.entry(PermissionCodes.TENANT_BOOKMARK_READ, new PermissionSeed("List bookmarks", RoleLevel.TENANT)),
@@ -237,6 +241,10 @@ public class DataSeeder implements ApplicationRunner {
                 PermissionCodes.TENANT_WEEKLY_QUIZ_CREATE,
                 PermissionCodes.TENANT_WEEKLY_QUIZ_UPDATE,
                 PermissionCodes.TENANT_WEEKLY_QUIZ_DELETE,
+                PermissionCodes.TENANT_MINI_GAME_READ,
+                PermissionCodes.TENANT_MINI_GAME_CREATE,
+                PermissionCodes.TENANT_MINI_GAME_UPDATE,
+                PermissionCodes.TENANT_MINI_GAME_DELETE,
                 PermissionCodes.TENANT_LEADERBOARD_READ,
                 PermissionCodes.TENANT_LEADERBOARD_CREATE
         ));
@@ -260,7 +268,11 @@ public class DataSeeder implements ApplicationRunner {
                 PermissionCodes.TENANT_WEEKLY_QUIZ_READ,
                 PermissionCodes.TENANT_WEEKLY_QUIZ_CREATE,
                 PermissionCodes.TENANT_WEEKLY_QUIZ_UPDATE,
-                PermissionCodes.TENANT_WEEKLY_QUIZ_DELETE
+                PermissionCodes.TENANT_WEEKLY_QUIZ_DELETE,
+                PermissionCodes.TENANT_MINI_GAME_READ,
+                PermissionCodes.TENANT_MINI_GAME_CREATE,
+                PermissionCodes.TENANT_MINI_GAME_UPDATE,
+                PermissionCodes.TENANT_MINI_GAME_DELETE
         ));
         assignPermissions(RoleNames.QUESTION_EDITOR, Set.of(
                 PermissionCodes.TENANT_QUESTION_READ,

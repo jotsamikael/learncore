@@ -52,8 +52,11 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -184,5 +187,46 @@ abstract class QuizTestSupport {
         lessonQuestionRepository.save(LessonQuestion.builder()
                 .lesson(lesson).question(exercise).displayOrder(1).build());
         return lesson;
+    }
+
+    ResultActions submit(String uuid, String... answers) throws Exception {
+        return submit(student, uuid, body(answers));
+    }
+
+    ResultActions submit(User user, String uuid, String json) throws Exception {
+        return mockMvc.perform(post(ApiPaths.BASE + "/quiz-sessions/" + uuid + "/submission")
+                .with(authentication(new UsernamePasswordAuthenticationToken(user, null,
+                        AuthorityUtils.createAuthorityList(PermissionCodes.TENANT_SESSION_CREATE))))
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    static String body(String... answers) {
+        return "{\"answers\":[" + String.join(",", answers) + "]}";
+    }
+
+    /** @param chosen positions of the chosen options; the right ones come first */
+    String choice(Question question, int... chosen) {
+        List<QuestionOption> options = optionsOf(question);
+        String uuids = Arrays.stream(chosen)
+                .mapToObj(i -> "\"" + options.get(i).getUuid() + "\"").collect(Collectors.joining(","));
+        return "{\"questionUuid\":\"%s\",\"selectedOptionUuids\":[%s],\"timeSpentSeconds\":0}"
+                .formatted(question.getUuid(), uuids);
+    }
+
+    static String text(Question question, String answer) {
+        return "{\"questionUuid\":\"%s\",\"answerText\":\"%s\"}".formatted(question.getUuid(), answer);
+    }
+
+    List<QuestionOption> optionsOf(Question question) {
+        return optionRepository.findByQuestion_IdIn(List.of(question.getId())).stream()
+                .sorted(Comparator.comparing(QuestionOption::getId)).toList();
+    }
+
+    Question written(String reference, int points, GradingStrategy strategy) {
+        Question question = newWritten(category);
+        question.getWrittenAnswerConfig().setReferenceAnswer(reference);
+        question.getWrittenAnswerConfig().setMaxScore(BigDecimal.valueOf(points));
+        question.getWrittenAnswerConfig().setGradingStrategy(strategy);
+        return questionRepository.save(question);
     }
 }

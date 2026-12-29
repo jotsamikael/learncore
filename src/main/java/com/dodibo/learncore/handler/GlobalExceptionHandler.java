@@ -12,12 +12,15 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
 import static com.dodibo.learncore.handler.BusinessErrorCode.*;
 import static org.springframework.http.HttpStatus.*;
@@ -49,12 +52,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ExceptionResponse> handleException(MethodArgumentNotValidException exp) {
-        Set<String> errors = new HashSet<>();
-        exp.getBindingResult().getAllErrors()
-                .forEach(error -> errors.add(error.getDefaultMessage()));
+        Set<String> errors = new TreeSet<>();
+        exp.getBindingResult().getAllErrors().forEach(error -> errors.add(describe(error)));
 
         return ResponseEntity.status(BAD_REQUEST)
                 .body(ExceptionResponse.builder().validationErrors(errors).build());
+    }
+
+    /** "categoryUuid: must not be blank", or only the message when the rule covers the whole request. */
+    private static String describe(ObjectError error) {
+        return error instanceof FieldError fieldError
+                ? fieldError.getField() + ": " + error.getDefaultMessage()
+                : String.valueOf(error.getDefaultMessage());
     }
 
     /** Invalid JSON or a value of the wrong type, such as an unknown enum or a badly written date. */
@@ -62,6 +71,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ExceptionResponse> handleException(HttpMessageNotReadableException exp) {
         return ResponseEntity.status(BAD_REQUEST)
                 .body(ExceptionResponse.builder().error("The request body is missing or badly formatted").build());
+    }
+
+    /** A path or query value of the wrong type, such as an unknown enum. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ExceptionResponse> handleException(MethodArgumentTypeMismatchException exp) {
+        return ResponseEntity.status(BAD_REQUEST)
+                .body(ExceptionResponse.builder()
+                        .error("Invalid value for " + exp.getName() + ": " + exp.getValue()).build());
     }
 
     @ExceptionHandler(LockedException.class)

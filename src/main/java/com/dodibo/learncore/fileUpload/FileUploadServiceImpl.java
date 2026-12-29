@@ -4,6 +4,7 @@ import com.cloudinary.Cloudinary;
 import com.dodibo.learncore.exception.FileUploadFailedException;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -11,10 +12,16 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FileUploadServiceImpl implements FileUploadService {
+
+    /** .../image/upload/v123/folder/name.png: the id is what follows the version, without the extension. */
+    private static final Pattern PUBLIC_ID = Pattern.compile("/image/upload/(?:v\\d+/)?(.+?)(?:\\.\\w+)?$");
 
     @Resource
     private Cloudinary cloudinary;
@@ -48,5 +55,28 @@ public class FileUploadServiceImpl implements FileUploadService {
         } catch (IOException ex) {
             throw new FileUploadFailedException("Failed to upload image to Cloudinary", ex);
         }
+    }
+
+    @Override
+    public void deleteImage(String url) {
+        String publicId = publicIdOf(url);
+        if (publicId == null || !publicId.startsWith(properties.getRootFolder())) {
+            log.warn("Not an image of this application, so it was not deleted: {}", url);
+            return;
+        }
+        try {
+            // invalidate also removes the copies kept by Cloudinary's delivery network
+            Map<?, ?> answer = cloudinary.uploader().destroy(publicId, Map.of("invalidate", true));
+            if (!"ok".equals(answer.get("result"))) {
+                log.warn("Cloudinary did not delete the image {}: {}", publicId, answer.get("result"));
+            }
+        } catch (IOException | RuntimeException ex) {
+            log.error("Failed to delete the image {} from Cloudinary", publicId, ex);
+        }
+    }
+
+    static String publicIdOf(String url) {
+        Matcher matcher = PUBLIC_ID.matcher(url);
+        return matcher.find() ? matcher.group(1) : null;
     }
 }

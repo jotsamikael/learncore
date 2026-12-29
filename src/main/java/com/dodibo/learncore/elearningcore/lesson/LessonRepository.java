@@ -1,5 +1,7 @@
 package com.dodibo.learncore.elearningcore.lesson;
 
+import com.dodibo.learncore.elearningcore.lesson.dto.CategoryLessonCount;
+import com.dodibo.learncore.elearningcore.lesson.dto.LessonOutline;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -94,4 +96,22 @@ public interface LessonRepository extends JpaRepository<Lesson, Long>, JpaSpecif
             @Param("categoryId") Long categoryId,
             @Param("deletedPosition") int deletedPosition
     );
+
+    @Query("""
+            SELECT new com.dodibo.learncore.elearningcore.lesson.dto.LessonOutline(
+                l.id, l.uuid, l.title, l.position, l.completionTime, l.isPremium, c.id, c.uuid, c.name)
+            FROM Lesson l JOIN l.category c
+            WHERE l.tenant.id = :tenantId AND l.isDeleted = false AND c.isDeleted = false
+            ORDER BY c.name, c.id, l.position
+            """)
+    List<LessonOutline> findOutlines(@Param("tenantId") Long tenantId);
+
+    /** Lessons of each category, and how many of them the student has completed. */
+    @Query("""
+            SELECT new com.dodibo.learncore.elearningcore.lesson.dto.CategoryLessonCount(l.category.id, COUNT(l), COUNT(p))
+            FROM Lesson l LEFT JOIN UserLessonProgress p ON p.lesson = l AND p.user.id = :userId
+            WHERE l.tenant.id = :tenantId AND l.isDeleted = false
+            GROUP BY l.category.id
+            """)
+    List<CategoryLessonCount> countByCategory(@Param("tenantId") Long tenantId, @Param("userId") Long userId);
 }

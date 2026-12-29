@@ -1,11 +1,14 @@
 package com.dodibo.learncore.elearningcore.session;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
 import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
 import com.dodibo.learncore.elearningcore.session.enums.SessionType;
 import com.dodibo.learncore.elearningcore.session.dto.SubmittedQuizResponse;
+import com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse;
+import com.dodibo.learncore.elearningcore.session.dto.QuizReviewResponse;
 import com.dodibo.learncore.elearningcore.session.dto.StartedQuizResponse;
 import com.dodibo.learncore.elearningcore.session.dto.QuizQuestionResponse;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
@@ -57,6 +60,69 @@ public class QuizSessionMapper {
         );
     }
 
+    public QuizResultResponse toResultResponse(
+            QuizSession session,
+            Long rank,
+            Long participants,
+            LocalDateTime reviewAvailableAt,
+            List<QuizResultResponse.CategoryResult> byCategory
+    ) {
+        boolean graded = session.getStatus() == SessionStatus.GRADED;
+        return new QuizResultResponse(
+                session.getUuid(),
+                session.getSessionType(),
+                session.getStatus(),
+                session.getCompletedAt(),
+                session.getTotalQuestions(),
+                graded ? session.getCorrectAnswers() : null,
+                session.getScorePercentage(),
+                session.getDurationSeconds(),
+                session.getXpEarned(),
+                rank,
+                participants,
+                reviewAvailableAt,
+                byCategory
+        );
+    }
+
+    /**
+     * @param options   question id to its options, deleted ones included
+     * @param bookmarks question id to bookmark uuid
+     */
+    public QuizReviewResponse toReviewResponse(
+            QuizSession session,
+            List<QuizSessionAnswer> answers,
+            Map<Long, List<QuestionOption>> options,
+            Map<Long, String> bookmarks
+    ) {
+        List<QuizReviewResponse.Item> items = new ArrayList<>();
+        for (QuizSessionAnswer answer : answers) {
+            Question question = answer.getQuestion();
+            // A deleted option is shown only to the student who chose it
+            List<QuestionOption> shown = options.getOrDefault(question.getId(), List.of()).stream()
+                    .filter(option -> !option.isDeleted() || answer.getSelectedOptions().contains(option))
+                    .toList();
+            WrittenAnswerConfig written = question.getWrittenAnswerConfig();
+            items.add(new QuizReviewResponse.Item(
+                    toQuizQuestion(question, answer.getPosition(), shown, bookmarks.get(question.getId()), true),
+                    toMyAnswer(answer, shown),
+                    written == null ? null : written.getReferenceAnswer()));
+        }
+        return new QuizReviewResponse(session.getUuid(), session.getSessionType(), session.getStatus(), items);
+    }
+
+    private static QuizReviewResponse.MyAnswer toMyAnswer(QuizSessionAnswer answer, List<QuestionOption> options) {
+        return new QuizReviewResponse.MyAnswer(
+                answer.isAnswered(),
+                options.stream().filter(answer.getSelectedOptions()::contains).map(QuestionOption::getUuid).toList(),
+                answer.getAnswerText(),
+                answer.getTimeSpentSeconds(),
+                answer.getCorrect(),
+                answer.getScore(),
+                answer.getMaxScore()
+        );
+    }
+
     /** @param bookmarks question id to bookmark uuid */
     public StartedQuizResponse toStartedResponse(
             QuizSession session,
@@ -65,6 +131,26 @@ public class QuizSessionMapper {
             Map<Long, String> bookmarks
     ) {
         boolean exam = session.getSessionType() == SessionType.WEEKLY;
+        return new StartedQuizResponse(
+                session.getUuid(),
+                session.getSessionType(),
+                session.getStatus(),
+                session.getStartedAt(),
+                exam ? session.getWeeklyQuiz().getDurationMinutes() * 60 : null,
+                toQuizQuestions(questions, options, bookmarks, !exam)
+        );
+    }
+
+    /**
+     * @param options   question id to its options
+     * @param bookmarks question id to bookmark uuid
+     */
+    public List<QuizQuestionResponse> toQuizQuestions(
+            List<Question> questions,
+            Map<Long, List<QuestionOption>> options,
+            Map<Long, String> bookmarks,
+            boolean withCorrection
+    ) {
         List<QuizQuestionResponse> items = new ArrayList<>();
         for (Question question : questions) {
             items.add(toQuizQuestion(
@@ -72,16 +158,9 @@ public class QuizSessionMapper {
                     items.size() + 1,
                     options.getOrDefault(question.getId(), List.of()),
                     bookmarks.get(question.getId()),
-                    !exam));
+                    withCorrection));
         }
-        return new StartedQuizResponse(
-                session.getUuid(),
-                session.getSessionType(),
-                session.getStatus(),
-                session.getStartedAt(),
-                exam ? session.getWeeklyQuiz().getDurationMinutes() * 60 : null,
-                items
-        );
+        return items;
     }
 
     private QuizQuestionResponse toQuizQuestion(
@@ -92,7 +171,7 @@ public class QuizSessionMapper {
             boolean withCorrection
     ) {
         List<String> correctUuids = options.stream()
-                .filter(QuestionOption::isCorrect)
+                .filter(option -> option.isCorrect() && !option.isDeleted())
                 .map(QuestionOption::getUuid)
                 .toList();
         WrittenAnswerConfig written = question.getWrittenAnswerConfig();

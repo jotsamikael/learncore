@@ -6,6 +6,7 @@ import com.dodibo.learncore.elearningcore.lesson.dto.AssignLessonQuestionRequest
 import com.dodibo.learncore.elearningcore.lesson.dto.FindLessonQuestionQuery;
 import com.dodibo.learncore.elearningcore.lesson.dto.LessonQuestionResponse;
 import com.dodibo.learncore.elearningcore.lesson.dto.UpdateLessonQuestionRequest;
+import com.dodibo.learncore.elearningcore.question.AssignableQuestionGuard;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
 import com.dodibo.learncore.exception.ResourceAlreadyExistsException;
@@ -26,6 +27,7 @@ public class LessonQuestionServiceImpl implements LessonQuestionService {
     private final QuestionRepository questionRepository;
     private final LessonQuestionMapper lessonQuestionMapper;
     private final TenantStaffResolver tenantStaffResolver;
+    private final AssignableQuestionGuard assignableQuestionGuard;
 
     @Override
     @Transactional
@@ -36,6 +38,7 @@ public class LessonQuestionServiceImpl implements LessonQuestionService {
         if (lessonQuestionRepository.findByLesson_IdAndQuestion_Id(lesson.getId(), question.getId()).isPresent()) {
             throw new ResourceAlreadyExistsException("Question is already assigned to this lesson");
         }
+        assignableQuestionGuard.requireCorrectOption(question);
 
         long currentCount = lessonQuestionRepository.countByLesson_Id(lesson.getId());
         int displayOrder = DisplayOrderHelper.resolveOrderForCreate(request.displayOrder(), currentCount);

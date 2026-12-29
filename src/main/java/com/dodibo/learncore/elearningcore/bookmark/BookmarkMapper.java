@@ -16,8 +16,10 @@ public class BookmarkMapper {
         Question question = bookmark.getQuestion();
         return new BookmarkResponse(
                 bookmark.getUuid(),
-                question != null ? question.getUuid() : null,
-                question != null ? question.getQuestionText() : null
+                question.getUuid(),
+                question.getQuestionText(),
+                question.getCategory().getUuid(),
+                question.getCategory().getName().strip()
         );
     }
 

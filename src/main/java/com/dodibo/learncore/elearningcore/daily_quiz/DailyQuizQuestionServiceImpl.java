@@ -6,8 +6,10 @@ import com.dodibo.learncore.elearningcore.daily_quiz.dto.AssignDailyQuizQuestion
 import com.dodibo.learncore.elearningcore.daily_quiz.dto.DailyQuizQuestionResponse;
 import com.dodibo.learncore.elearningcore.daily_quiz.dto.FindDailyQuizQuestionQuery;
 import com.dodibo.learncore.elearningcore.daily_quiz.dto.UpdateDailyQuizQuestionRequest;
+import com.dodibo.learncore.elearningcore.question.AssignableQuestionGuard;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
+import com.dodibo.learncore.elearningcore.session.StartedQuizGuard;
 import com.dodibo.learncore.exception.ResourceAlreadyExistsException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.tenant.Tenant;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -26,16 +29,20 @@ public class DailyQuizQuestionServiceImpl implements DailyQuizQuestionService {
     private final QuestionRepository questionRepository;
     private final DailyQuizQuestionMapper dailyQuizQuestionMapper;
     private final TenantStaffResolver tenantStaffResolver;
+    private final AssignableQuestionGuard assignableQuestionGuard;
+    private final StartedQuizGuard startedQuizGuard;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public DailyQuizQuestionResponse assignQuestion(AssignDailyQuizQuestionRequest request) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         DailyQuiz dailyQuiz = requireDailyQuiz(request.dailyQuizUuid(), tenant.getId());
+        startedQuizGuard.requireNotStarted(dailyQuiz);
         Question question = requireQuestion(request.questionUuid(), tenant.getId());
         if (dailyQuizQuestionRepository.findByDailyQuiz_IdAndQuestion_Id(dailyQuiz.getId(), question.getId()).isPresent()) {
             throw new ResourceAlreadyExistsException("Question is already assigned to this daily quiz");
         }
+        assignableQuestionGuard.requireCorrectOption(question);
 
         long currentCount = dailyQuizQuestionRepository.countByDailyQuiz_Id(dailyQuiz.getId());
         int displayOrder = DisplayOrderHelper.resolveOrderForCreate(request.displayOrder(), currentCount);
@@ -61,11 +68,12 @@ public class DailyQuizQuestionServiceImpl implements DailyQuizQuestionService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public DailyQuizQuestionResponse updateAssignment(Long id, UpdateDailyQuizQuestionRequest request) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         DailyQuizQuestion assignment = requireAssignment(id, tenant.getId());
         Long dailyQuizId = assignment.getDailyQuiz().getId();
+        startedQuizGuard.requireNotStarted(assignment.getDailyQuiz());
         long currentCount = dailyQuizQuestionRepository.countByDailyQuiz_Id(dailyQuizId);
         int newOrder = DisplayOrderHelper.requireOrderForUpdate(request.displayOrder(), currentCount);
         Integer oldOrder = assignment.getDisplayOrder();
@@ -90,11 +98,12 @@ public class DailyQuizQuestionServiceImpl implements DailyQuizQuestionService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void removeAssignment(Long id) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         DailyQuizQuestion assignment = requireAssignment(id, tenant.getId());
         Long dailyQuizId = assignment.getDailyQuiz().getId();
+        startedQuizGuard.requireNotStarted(assignment.getDailyQuiz());
         Integer deletedOrder = assignment.getDisplayOrder();
         dailyQuizQuestionRepository.delete(assignment);
         if (deletedOrder != null) {

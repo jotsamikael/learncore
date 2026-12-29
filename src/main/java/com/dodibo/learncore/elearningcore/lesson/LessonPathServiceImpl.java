@@ -7,9 +7,12 @@ import com.dodibo.learncore.elearningcore.lesson.dto.LessonPathItemResponse;
 import com.dodibo.learncore.elearningcore.lesson.dto.LessonPathResponse;
 import com.dodibo.learncore.elearningcore.lesson.dto.LessonPathStatus;
 import com.dodibo.learncore.elearningcore.lesson.dto.StudentLessonDetailResponse;
+import com.dodibo.learncore.elearningcore.xp.XpService;
+import com.dodibo.learncore.elearningcore.xp.XpSource;
 import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.student.Student;
+import com.dodibo.learncore.student.StudentRepository;
 import com.dodibo.learncore.subscription.SubscriptionType;
 import com.dodibo.learncore.tenant.Tenant;
 import com.dodibo.learncore.user.User;
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,11 +31,16 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class LessonPathServiceImpl implements LessonPathService {
 
+    private static final int XP_PER_LESSON = 10;
+
     private final LessonRepository lessonRepository;
     private final LessonQuestionRepository lessonQuestionRepository;
     private final UserLessonProgressRepository userLessonProgressRepository;
     private final CategoryRepository categoryRepository;
+    private final StudentRepository studentRepository;
+    private final XpService xpService;
     private final TenantMemberResolver tenantMemberResolver;
+    private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
@@ -83,24 +92,16 @@ public class LessonPathServiceImpl implements LessonPathService {
             );
         }
 
-        List<String> exerciseUuids = lessonQuestionRepository.findQuestionUuidsByLessonId(lesson.getId());
-        return new StudentLessonDetailResponse(
-                lesson.getUuid(),
-                lesson.getTitle(),
-                lesson.getContent(),
-                lesson.getPosition(),
-                lesson.getCompletionTime(),
-                Boolean.TRUE.equals(lesson.getIsPremium()),
-                status,
-                exerciseUuids
-        );
+        return toDetail(lesson, status, student);
     }
 
     @Override
     @Transactional
     public StudentLessonDetailResponse completeLesson(String lessonUuid) {
+        // First query on purpose: a second tap waits here, then finds the lesson already completed
+        Student student = studentRepository.findByIdForUpdate(requireStudent().getId())
+                .orElseThrow(() -> new OperationNotPermittedException("Only students can access the lesson path."));
         Tenant tenant = tenantMemberResolver.requireCallerTenant();
-        Student student = requireStudent();
         Lesson lesson = requireLesson(lessonUuid, tenant.getId());
 
         Set<Long> completedLessonIds = userLessonProgressRepository.findCompletedLessonIdsByUserAndCategory(
@@ -114,15 +115,19 @@ public class LessonPathServiceImpl implements LessonPathService {
             );
         }
 
-        if (!userLessonProgressRepository.existsByUser_IdAndLesson_Id(student.getId(), lesson.getId())) {
+        if (status != LessonPathStatus.COMPLETED) {
             userLessonProgressRepository.save(UserLessonProgress.builder()
                     .user(student)
                     .lesson(lesson)
-                    .completedAt(LocalDateTime.now())
+                    .completedAt(LocalDateTime.now(clock))
                     .build());
+            xpService.award(student, XP_PER_LESSON, XpSource.LESSON, lesson.getUuid());
         }
 
-        List<String> exerciseUuids = lessonQuestionRepository.findQuestionUuidsByLessonId(lesson.getId());
+        return toDetail(lesson, LessonPathStatus.COMPLETED, student);
+    }
+
+    private StudentLessonDetailResponse toDetail(Lesson lesson, LessonPathStatus status, Student student) {
         return new StudentLessonDetailResponse(
                 lesson.getUuid(),
                 lesson.getTitle(),
@@ -130,8 +135,9 @@ public class LessonPathServiceImpl implements LessonPathService {
                 lesson.getPosition(),
                 lesson.getCompletionTime(),
                 Boolean.TRUE.equals(lesson.getIsPremium()),
-                LessonPathStatus.COMPLETED,
-                exerciseUuids
+                status,
+                lessonQuestionRepository.findQuestionUuidsByLessonId(lesson.getId()),
+                xpService.earnedFrom(student, XpSource.LESSON, lesson.getUuid())
         );
     }
 
@@ -140,23 +146,14 @@ public class LessonPathServiceImpl implements LessonPathService {
             Set<Long> completedLessonIds,
             Student student
     ) {
-        if (completedLessonIds.contains(lesson.getId())) {
-            return LessonPathStatus.COMPLETED;
-        }
-        if (Boolean.TRUE.equals(lesson.getIsPremium())
-                && student.getSubscriptionType() == SubscriptionType.FREE) {
-            return LessonPathStatus.LOCKED;
-        }
-        if (lesson.getPosition() <= 1) {
-            return LessonPathStatus.AVAILABLE;
-        }
-        Long categoryId = lesson.getCategory().getId();
-        return lessonRepository
-                .findByCategory_IdAndPositionAndIsDeletedFalse(categoryId, lesson.getPosition() - 1)
-                .map(previous -> completedLessonIds.contains(previous.getId())
-                        ? LessonPathStatus.AVAILABLE
-                        : LessonPathStatus.LOCKED)
-                .orElse(LessonPathStatus.AVAILABLE);
+        return LessonPathStatus.of(
+                completedLessonIds.contains(lesson.getId()),
+                Boolean.TRUE.equals(lesson.getIsPremium()) && student.getSubscriptionType() == SubscriptionType.FREE,
+                () -> lesson.getPosition() <= 1 || lessonRepository
+                        .findByCategory_IdAndPositionAndIsDeletedFalse(
+                                lesson.getCategory().getId(), lesson.getPosition() - 1)
+                        .map(previous -> completedLessonIds.contains(previous.getId()))
+                        .orElse(true));
     }
 
     private Student requireStudent() {

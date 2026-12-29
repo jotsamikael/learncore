@@ -5,6 +5,7 @@ import com.dodibo.learncore.elearningcore.weekly_quiz.dto.CreateWeeklyQuizReques
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.FindWeeklyQuizQuery;
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.UpdateWeeklyQuizRequest;
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.WeeklyQuizResponse;
+import com.dodibo.learncore.elearningcore.session.StartedQuizGuard;
 import com.dodibo.learncore.exception.ResourceAlreadyExistsException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.tenant.Tenant;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -21,6 +23,7 @@ public class WeeklyQuizServiceImpl implements WeeklyQuizService {
     private final WeeklyQuizRepository weeklyQuizRepository;
     private final WeeklyQuizMapper weeklyQuizMapper;
     private final TenantStaffResolver tenantStaffResolver;
+    private final StartedQuizGuard startedQuizGuard;
 
     @Override
     @Transactional
@@ -50,12 +53,16 @@ public class WeeklyQuizServiceImpl implements WeeklyQuizService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public WeeklyQuizResponse updateWeeklyQuiz(String uuid, UpdateWeeklyQuizRequest request) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         WeeklyQuiz weeklyQuiz = requireWeeklyQuiz(uuid);
         if (weeklyQuizRepository.findByTenant_IdAndWeekStartAndUuidNot(tenant.getId(), request.weekStart(), uuid).isPresent()) {
             throw new ResourceAlreadyExistsException("Weekly quiz already exists for week starting " + request.weekStart());
+        }
+        // Saving the form without changing the date stays allowed
+        if (!weeklyQuiz.getWeekStart().equals(request.weekStart())) {
+            startedQuizGuard.requireNotStarted(weeklyQuiz);
         }
         weeklyQuiz.setWeekStart(request.weekStart());
         return weeklyQuizMapper.toResponse(weeklyQuizRepository.save(weeklyQuiz));

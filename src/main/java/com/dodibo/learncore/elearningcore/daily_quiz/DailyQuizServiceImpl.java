@@ -5,6 +5,7 @@ import com.dodibo.learncore.elearningcore.daily_quiz.dto.CreateDailyQuizRequest;
 import com.dodibo.learncore.elearningcore.daily_quiz.dto.DailyQuizResponse;
 import com.dodibo.learncore.elearningcore.daily_quiz.dto.FindDailyQuizQuery;
 import com.dodibo.learncore.elearningcore.daily_quiz.dto.UpdateDailyQuizRequest;
+import com.dodibo.learncore.elearningcore.session.StartedQuizGuard;
 import com.dodibo.learncore.exception.ResourceAlreadyExistsException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.tenant.Tenant;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -21,6 +23,7 @@ public class DailyQuizServiceImpl implements DailyQuizService {
     private final DailyQuizRepository dailyQuizRepository;
     private final DailyQuizMapper dailyQuizMapper;
     private final TenantStaffResolver tenantStaffResolver;
+    private final StartedQuizGuard startedQuizGuard;
 
     @Override
     @Transactional
@@ -50,12 +53,16 @@ public class DailyQuizServiceImpl implements DailyQuizService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public DailyQuizResponse updateDailyQuiz(String uuid, UpdateDailyQuizRequest request) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         DailyQuiz dailyQuiz = requireDailyQuiz(uuid);
         if (dailyQuizRepository.findByTenant_IdAndQuizDateAndUuidNot(tenant.getId(), request.quizDate(), uuid).isPresent()) {
             throw new ResourceAlreadyExistsException("Daily quiz already exists for date " + request.quizDate());
+        }
+        // Saving the form without changing the date stays allowed
+        if (!dailyQuiz.getQuizDate().equals(request.quizDate())) {
+            startedQuizGuard.requireNotStarted(dailyQuiz);
         }
         dailyQuiz.setQuizDate(request.quizDate());
         return dailyQuizMapper.toResponse(dailyQuizRepository.save(dailyQuiz));

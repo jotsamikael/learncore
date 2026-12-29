@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.session;
 
+import com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,4 +24,26 @@ public interface QuizSessionAnswerRepository extends JpaRepository<QuizSessionAn
             ORDER BY a.position
             """)
     List<QuizSessionAnswer> findAllForGrading(@Param("sessionId") Long sessionId);
+
+    /** Loads everything the review displays, except the options, in one query. */
+    @Query("""
+            SELECT a FROM QuizSessionAnswer a
+            JOIN FETCH a.question q
+            JOIN FETCH q.category
+            LEFT JOIN FETCH q.writtenAnswerConfig
+            LEFT JOIN FETCH a.selectedOptions
+            WHERE a.quizSession.id = :sessionId
+            ORDER BY a.position
+            """)
+    List<QuizSessionAnswer> findAllForReview(@Param("sessionId") Long sessionId);
+
+    @Query("""
+            SELECT new com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse$CategoryResult(
+                c.uuid, c.name, COUNT(a), SUM(CASE WHEN a.correct = true THEN 1L ELSE 0L END))
+            FROM QuizSessionAnswer a JOIN a.question q JOIN q.category c
+            WHERE a.quizSession.id = :sessionId
+            GROUP BY c.id, c.uuid, c.name
+            ORDER BY c.name
+            """)
+    List<QuizResultResponse.CategoryResult> countByCategory(@Param("sessionId") Long sessionId);
 }

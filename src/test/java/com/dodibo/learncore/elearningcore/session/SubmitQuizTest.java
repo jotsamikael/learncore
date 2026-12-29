@@ -1,45 +1,33 @@
 package com.dodibo.learncore.elearningcore.session;
 
-import com.dodibo.learncore.config.ApiPaths;
 import com.dodibo.learncore.elearningcore.ai.UserQuestionStatistics;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.enums.GradingStrategy;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
 import com.dodibo.learncore.elearningcore.xp.XpEvent;
 import com.dodibo.learncore.elearningcore.xp.XpEventRepository;
-import com.dodibo.learncore.permission.PermissionCodes;
 import com.dodibo.learncore.student.Student;
 import com.dodibo.learncore.student.StudentRepository;
-import com.dodibo.learncore.user.User;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -307,49 +295,8 @@ class SubmitQuizTest extends QuizTestSupport {
 
     // ---- Helpers ----
 
-    private ResultActions submit(String uuid, String... answers) throws Exception {
-        return submit(student, uuid, body(answers));
-    }
-
     private ResultActions send(String uuid, String fields, Question question) throws Exception {
         return submit(student, uuid, "{%s,\"answers\":[%s]}".formatted(fields, choice(question, 0)));
-    }
-
-    private ResultActions submit(User user, String uuid, String json) throws Exception {
-        return mockMvc.perform(post(ApiPaths.BASE + "/quiz-sessions/" + uuid + "/submission")
-                .with(authentication(new UsernamePasswordAuthenticationToken(user, null,
-                        AuthorityUtils.createAuthorityList(PermissionCodes.TENANT_SESSION_CREATE))))
-                .contentType(MediaType.APPLICATION_JSON).content(json));
-    }
-
-    private static String body(String... answers) {
-        return "{\"answers\":[" + String.join(",", answers) + "]}";
-    }
-
-    /** @param chosen positions of the chosen options; the right ones come first */
-    private String choice(Question question, int... chosen) {
-        List<QuestionOption> options = optionsOf(question);
-        String uuids = Arrays.stream(chosen)
-                .mapToObj(i -> "\"" + options.get(i).getUuid() + "\"").collect(Collectors.joining(","));
-        return "{\"questionUuid\":\"%s\",\"selectedOptionUuids\":[%s],\"timeSpentSeconds\":0}"
-                .formatted(question.getUuid(), uuids);
-    }
-
-    private static String text(Question question, String answer) {
-        return "{\"questionUuid\":\"%s\",\"answerText\":\"%s\"}".formatted(question.getUuid(), answer);
-    }
-
-    private List<QuestionOption> optionsOf(Question question) {
-        return optionRepository.findByQuestion_IdIn(List.of(question.getId())).stream()
-                .sorted(Comparator.comparing(QuestionOption::getId)).toList();
-    }
-
-    private Question written(String reference, int points, GradingStrategy strategy) {
-        Question question = newWritten(category);
-        question.getWrittenAnswerConfig().setReferenceAnswer(reference);
-        question.getWrittenAnswerConfig().setMaxScore(BigDecimal.valueOf(points));
-        question.getWrittenAnswerConfig().setGradingStrategy(strategy);
-        return questionRepository.save(question);
     }
 
     private Student reload(Student owner) {

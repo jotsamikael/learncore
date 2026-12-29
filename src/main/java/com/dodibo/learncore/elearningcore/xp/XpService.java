@@ -34,4 +34,12 @@ public class XpService {
                 .build());
         student.addXp(amount);
     }
+
+    /** XP the student earned from this source, 0 if none. */
+    @Transactional(readOnly = true)
+    public int earnedFrom(Student student, XpSource source, String sourceUuid) {
+        return xpEventRepository.findByStudent_IdAndSourceAndSourceUuid(student.getId(), source, sourceUuid)
+                .map(XpEvent::getAmount)
+                .orElse(0);
+    }
 }

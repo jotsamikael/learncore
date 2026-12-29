@@ -2,6 +2,7 @@ package com.dodibo.learncore.elearningcore.session;
 
 import com.dodibo.learncore.elearningcore.category.Category;
 import com.dodibo.learncore.elearningcore.category.CategoryRepository;
+import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
 import com.dodibo.learncore.elearningcore.session.dto.StartQuizSessionRequest;
 import com.dodibo.learncore.elearningcore.session.enums.TrainingMode;
 import com.dodibo.learncore.elearningcore.weekly_quiz.WeeklyQuiz;
@@ -15,7 +16,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Draws the questions of a training session. */
+/** Draws the questions of a training session or a mini-game. */
 @Component
 @RequiredArgsConstructor
 public class QuizQuestionPicker {
@@ -28,19 +29,29 @@ public class QuizQuestionPicker {
 
     /** @param category null for every category; otherwise its sub-categories are included */
     public List<Long> drawTrainingQuestions(Student student, Category category, StartQuizSessionRequest request) {
+        int wanted = request.questionCount() == null ? DEFAULT_QUESTION_COUNT : request.questionCount();
+        return draw(student, category, request.difficulty(), request.mode(), wanted);
+    }
+
+    /** Same questions as a training session in RANDOM mode. */
+    public List<Long> drawRandomQuestions(Student student, Category category, int wanted) {
+        return draw(student, category, null, TrainingMode.RANDOM, wanted);
+    }
+
+    private List<Long> draw(
+            Student student, Category category, DifficultyLevel difficulty, TrainingMode mode, int wanted) {
         List<Long> candidates = new ArrayList<>(quizQuestionRepository.findTrainingQuestionIds(
                 student.getTenantId(),
                 student.getId(),
                 category == null,
                 category == null ? List.of() : withSubCategories(category, student.getTenantId()),
-                request.difficulty(),
-                WeeklyQuiz.oldestOpenWeekStart(LocalDate.now(clock)),
-                request.mode() == TrainingMode.MISTAKES,
-                request.mode() == TrainingMode.BOOKMARKS));
+                difficulty,
+                WeeklyQuiz.oldestSecretWeekStart(LocalDate.now(clock)),
+                mode == TrainingMode.MISTAKES,
+                mode == TrainingMode.BOOKMARKS));
 
         // Shuffled here rather than with ORDER BY RAND(), which only exists in MySQL and sorts full rows
         Collections.shuffle(candidates);
-        int wanted = request.questionCount() == null ? DEFAULT_QUESTION_COUNT : request.questionCount();
         return candidates.subList(0, Math.min(wanted, candidates.size()));
     }
 

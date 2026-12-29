@@ -5,6 +5,8 @@ import org.springdoc.core.annotations.ParameterObject;
 import com.dodibo.learncore.elearningcore.session.dto.FindQuizSessionQuery;
 import com.dodibo.learncore.elearningcore.session.dto.QuizSessionResponse;
 import com.dodibo.learncore.elearningcore.session.dto.StartQuizSessionRequest;
+import com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse;
+import com.dodibo.learncore.elearningcore.session.dto.QuizReviewResponse;
 import com.dodibo.learncore.elearningcore.session.dto.SubmitQuizRequest;
 import com.dodibo.learncore.elearningcore.session.dto.SubmittedQuizResponse;
 import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
@@ -29,6 +31,7 @@ public class QuizSessionController {
 
     private final QuizSessionService quizSessionService;
     private final QuizSubmissionService quizSubmissionService;
+    private final QuizResultService quizResultService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -48,6 +51,18 @@ public class QuizSessionController {
         return ResponseEntity
                 .status(response.status() == SessionStatus.GRADED ? HttpStatus.OK : HttpStatus.ACCEPTED)
                 .body(response);
+    }
+
+    @GetMapping("{uuid}/result")
+    @PreAuthorize("@authz.can('" + TENANT_SESSION_READ + "')")
+    public ResponseEntity<QuizResultResponse> getResult(@PathVariable String uuid) {
+        return ResponseEntity.ok(quizResultService.getResult(uuid));
+    }
+
+    @GetMapping("{uuid}/review")
+    @PreAuthorize("@authz.can('" + TENANT_SESSION_READ + "')")
+    public ResponseEntity<QuizReviewResponse> getReview(@PathVariable String uuid) {
+        return ResponseEntity.ok(quizResultService.getReview(uuid));
     }
 
     @GetMapping

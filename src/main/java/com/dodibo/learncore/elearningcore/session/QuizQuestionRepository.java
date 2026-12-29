@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.session;
 
+import com.dodibo.learncore.elearningcore.category.dto.CategoryCount;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
 import org.springframework.data.jpa.repository.Query;
@@ -17,27 +18,33 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
     /**
      * Questions a student can train on: only the types the phone can correct, and only if they have a right option.
      * Questions of the current exam or a later one are left out, because training shows the answers.
-     *
-     * @param examsFrom first week_start whose questions must stay secret
      */
-    @Query("""
-            SELECT q.id FROM Question q
+    String TRAINING_QUESTIONS = """
             WHERE q.tenant.id = :tenantId
               AND q.isDeleted = false
               AND q.questionType IN (QuestionType.MCQ, QuestionType.TRUE_OR_FALSE)
-              AND (:difficulty IS NULL OR q.difficultyLevel = :difficulty)
-              AND (:anyCategory = true OR q.category.id IN :categoryIds)
               AND EXISTS (SELECT 1 FROM QuestionOption o
                           WHERE o.question = q AND o.correct = true AND o.isDeleted = false)
               AND NOT EXISTS (SELECT 1 FROM WeeklyQuizQuestion w
                               WHERE w.question = q AND w.weeklyQuiz.isDeleted = false
                                 AND w.weeklyQuiz.weekStart >= :examsFrom)
-              AND (:onlyMistakes = false OR EXISTS (
+            """;
+
+    /** The student's last answer to the question was wrong. */
+    String IS_A_MISTAKE = """
+              EXISTS (
                       SELECT 1 FROM UserQuestionStatistics s
-                      WHERE s.question = q AND s.user.id = :userId AND s.attempts > 0 AND s.sm2Repetitions = 0))
+                      WHERE s.question = q AND s.user.id = :userId AND s.attempts > 0 AND s.sm2Repetitions = 0)
+            """;
+
+    /** @param examsFrom first week_start whose questions must stay secret */
+    @Query("SELECT q.id FROM Question q " + TRAINING_QUESTIONS + """
+              AND (:difficulty IS NULL OR q.difficultyLevel = :difficulty)
+              AND (:anyCategory = true OR q.category.id IN :categoryIds)
               AND (:onlyBookmarks = false OR EXISTS (
                       SELECT 1 FROM Bookmark b WHERE b.question = q AND b.user.id = :userId))
-            """)
+              AND (:onlyMistakes = false OR
+            """ + IS_A_MISTAKE + ")")
     List<Long> findTrainingQuestionIds(
             @Param("tenantId") Long tenantId,
             @Param("userId") Long userId,
@@ -65,4 +72,32 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
             WHERE q.id IN :ids
             """)
     List<Question> findAllForQuiz(@Param("ids") Collection<Long> ids);
+
+    /** How many questions the daily quiz would ask: the same rule as when a session starts. */
+    @Query("""
+            SELECT COUNT(q) FROM DailyQuizQuestion d JOIN d.question q
+            WHERE d.dailyQuiz.id = :quizId AND q.isDeleted = false
+              AND q.questionType IN (QuestionType.MCQ, QuestionType.TRUE_OR_FALSE)
+              AND EXISTS (SELECT 1 FROM QuestionOption o
+                          WHERE o.question = q AND o.correct = true AND o.isDeleted = false)
+            """)
+    long countUsableDailyQuestions(@Param("quizId") Long quizId);
+
+    /** Same for the exam, which also accepts written questions. */
+    @Query("""
+            SELECT COUNT(q) FROM WeeklyQuizQuestion w JOIN w.question q
+            WHERE w.weeklyQuiz.id = :quizId AND q.isDeleted = false
+              AND (q.questionType NOT IN (QuestionType.MCQ, QuestionType.TRUE_OR_FALSE)
+                   OR EXISTS (SELECT 1 FROM QuestionOption o
+                              WHERE o.question = q AND o.correct = true AND o.isDeleted = false))
+            """)
+    long countUsableWeeklyQuestions(@Param("quizId") Long quizId);
+
+    /** The student's mistakes in each category: what a MISTAKES training can draw. */
+    @Query("SELECT new com.dodibo.learncore.elearningcore.category.dto.CategoryCount(q.category.id, COUNT(q)) "
+            + "FROM Question q " + TRAINING_QUESTIONS + " AND " + IS_A_MISTAKE + " GROUP BY q.category.id")
+    List<CategoryCount> countMistakesByCategory(
+            @Param("tenantId") Long tenantId,
+            @Param("userId") Long userId,
+            @Param("examsFrom") LocalDate examsFrom);
 }

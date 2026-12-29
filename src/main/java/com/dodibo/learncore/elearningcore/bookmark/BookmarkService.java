@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 
 public interface BookmarkService {
 
+    /** Safe to send again: returns the existing bookmark. */
     BookmarkResponse createBookmark(CreateBookmarkRequest request);
 
     Page<BookmarkResponse> getBookmarks(FindBookmarkQuery query);

@@ -1,7 +1,10 @@
 package com.dodibo.learncore.elearningcore.ai;
 
+import com.dodibo.learncore.elearningcore.profile.dto.CategoryMastery;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -12,4 +15,14 @@ public interface UserQuestionStatisticsRepository extends JpaRepository<UserQues
         JpaSpecificationExecutor<UserQuestionStatistics> {
 
     List<UserQuestionStatistics> findByUser_IdAndQuestion_IdIn(Long userId, Collection<Long> questionIds);
+
+    /** sm2Repetitions is 0 when the last answer was wrong: see UserQuestionStatistics.recordAnswer. */
+    @Query("""
+            SELECT new com.dodibo.learncore.elearningcore.profile.dto.CategoryMastery(
+                c.uuid, c.name, COUNT(s), SUM(CASE WHEN s.sm2Repetitions > 0 THEN 1 ELSE 0 END))
+            FROM UserQuestionStatistics s JOIN s.question q JOIN q.category c
+            WHERE s.user.id = :userId AND s.attempts > 0 AND q.isDeleted = false AND c.isDeleted = false
+            GROUP BY c.id, c.uuid, c.name
+            """)
+    List<CategoryMastery> findMasteryByCategory(@Param("userId") Long userId);
 }

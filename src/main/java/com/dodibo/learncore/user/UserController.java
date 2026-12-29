@@ -1,11 +1,13 @@
 package com.dodibo.learncore.user;
 
 import com.dodibo.learncore.permission.dto.PermissionResponse;
+import com.dodibo.learncore.user.dto.DeleteAccountRequest;
 import com.dodibo.learncore.user.dto.UpdateProfileRequest;
 import com.dodibo.learncore.user.dto.UserProfileResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,6 +40,12 @@ public class UserController {
     @GetMapping("/permissions")
     public List<PermissionResponse> viewPermissions() {
         return userService.viewPermissions();
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMyAccount(@RequestBody @Valid DeleteAccountRequest request) {
+        userService.deleteMyAccount(request);
     }
 
 

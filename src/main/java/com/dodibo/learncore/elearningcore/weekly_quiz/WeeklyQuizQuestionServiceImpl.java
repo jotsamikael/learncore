@@ -2,12 +2,14 @@ package com.dodibo.learncore.elearningcore.weekly_quiz;
 
 import com.dodibo.learncore.common.tenant.TenantStaffResolver;
 import com.dodibo.learncore.elearningcore.common.DisplayOrderHelper;
+import com.dodibo.learncore.elearningcore.question.AssignableQuestionGuard;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.AssignWeeklyQuizQuestionRequest;
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.FindWeeklyQuizQuestionQuery;
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.UpdateWeeklyQuizQuestionRequest;
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.WeeklyQuizQuestionResponse;
+import com.dodibo.learncore.elearningcore.session.StartedQuizGuard;
 import com.dodibo.learncore.exception.ResourceAlreadyExistsException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.tenant.Tenant;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -26,16 +29,20 @@ public class WeeklyQuizQuestionServiceImpl implements WeeklyQuizQuestionService 
     private final QuestionRepository questionRepository;
     private final WeeklyQuizQuestionMapper weeklyQuizQuestionMapper;
     private final TenantStaffResolver tenantStaffResolver;
+    private final AssignableQuestionGuard assignableQuestionGuard;
+    private final StartedQuizGuard startedQuizGuard;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public WeeklyQuizQuestionResponse assignQuestion(AssignWeeklyQuizQuestionRequest request) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         WeeklyQuiz weeklyQuiz = requireWeeklyQuiz(request.weeklyQuizUuid(), tenant.getId());
+        startedQuizGuard.requireNotStarted(weeklyQuiz);
         Question question = requireQuestion(request.questionUuid(), tenant.getId());
         if (weeklyQuizQuestionRepository.findByWeeklyQuiz_IdAndQuestion_Id(weeklyQuiz.getId(), question.getId()).isPresent()) {
             throw new ResourceAlreadyExistsException("Question is already assigned to this weekly quiz");
         }
+        assignableQuestionGuard.requireCorrectOption(question);
 
         long currentCount = weeklyQuizQuestionRepository.countByWeeklyQuiz_Id(weeklyQuiz.getId());
         int displayOrder = DisplayOrderHelper.resolveOrderForCreate(request.displayOrder(), currentCount);
@@ -61,11 +68,12 @@ public class WeeklyQuizQuestionServiceImpl implements WeeklyQuizQuestionService 
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public WeeklyQuizQuestionResponse updateAssignment(Long id, UpdateWeeklyQuizQuestionRequest request) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         WeeklyQuizQuestion assignment = requireAssignment(id, tenant.getId());
         Long weeklyQuizId = assignment.getWeeklyQuiz().getId();
+        startedQuizGuard.requireNotStarted(assignment.getWeeklyQuiz());
         long currentCount = weeklyQuizQuestionRepository.countByWeeklyQuiz_Id(weeklyQuizId);
         int newOrder = DisplayOrderHelper.requireOrderForUpdate(request.displayOrder(), currentCount);
         Integer oldOrder = assignment.getDisplayOrder();
@@ -90,11 +98,12 @@ public class WeeklyQuizQuestionServiceImpl implements WeeklyQuizQuestionService 
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void removeAssignment(Long id) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         WeeklyQuizQuestion assignment = requireAssignment(id, tenant.getId());
         Long weeklyQuizId = assignment.getWeeklyQuiz().getId();
+        startedQuizGuard.requireNotStarted(assignment.getWeeklyQuiz());
         Integer deletedOrder = assignment.getDisplayOrder();
         weeklyQuizQuestionRepository.delete(assignment);
         if (deletedOrder != null) {

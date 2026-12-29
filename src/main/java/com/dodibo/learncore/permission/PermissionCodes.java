@@ -82,6 +82,12 @@ public final class PermissionCodes {
     public static final String TENANT_WEEKLY_QUIZ_UPDATE = "tenant.weekly-quiz.update";
     public static final String TENANT_WEEKLY_QUIZ_DELETE = "tenant.weekly-quiz.delete";
 
+    //mini-game permissions (students use the session permissions)
+    public static final String TENANT_MINI_GAME_READ = "tenant.mini-game.read";
+    public static final String TENANT_MINI_GAME_CREATE = "tenant.mini-game.create";
+    public static final String TENANT_MINI_GAME_UPDATE = "tenant.mini-game.update";
+    public static final String TENANT_MINI_GAME_DELETE = "tenant.mini-game.delete";
+
     //leaderboard permissions
     public static final String TENANT_LEADERBOARD_READ = "tenant.leaderboard.read";
     public static final String TENANT_LEADERBOARD_CREATE = "tenant.leaderboard.create";
@@ -146,6 +152,10 @@ public final class PermissionCodes {
             TENANT_WEEKLY_QUIZ_CREATE,
             TENANT_WEEKLY_QUIZ_UPDATE,
             TENANT_WEEKLY_QUIZ_DELETE,
+            TENANT_MINI_GAME_READ,
+            TENANT_MINI_GAME_CREATE,
+            TENANT_MINI_GAME_UPDATE,
+            TENANT_MINI_GAME_DELETE,
             TENANT_LEADERBOARD_READ,
             TENANT_LEADERBOARD_CREATE,
             TENANT_BOOKMARK_READ,
@@ -205,6 +215,10 @@ public final class PermissionCodes {
             TENANT_WEEKLY_QUIZ_CREATE,
             TENANT_WEEKLY_QUIZ_UPDATE,
             TENANT_WEEKLY_QUIZ_DELETE,
+            TENANT_MINI_GAME_READ,
+            TENANT_MINI_GAME_CREATE,
+            TENANT_MINI_GAME_UPDATE,
+            TENANT_MINI_GAME_DELETE,
             TENANT_LEADERBOARD_READ,
             TENANT_LEADERBOARD_CREATE,
             TENANT_BOOKMARK_READ,

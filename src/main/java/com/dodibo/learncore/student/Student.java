@@ -42,11 +42,28 @@ public class Student extends User {
     @Builder.Default
     private SubscriptionType subscriptionType = SubscriptionType.FREE;
 
+    // Notifications the student wants
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean dailyQuizReminder = true;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean weeklyQuizOpening = true;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean resultsAvailable = true;
+
     private static final int XP_PER_LEVEL = 1000;
 
     public void addXp(int amount) {
         xp += amount;
         level = xp / XP_PER_LEVEL + 1;
+    }
+
+    public int xpToNextLevel() {
+        return XP_PER_LEVEL - xp % XP_PER_LEVEL;
     }
 
     /** Names are optional for students, so the username stands in when they are missing. */

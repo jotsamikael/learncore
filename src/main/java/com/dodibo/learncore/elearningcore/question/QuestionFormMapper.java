@@ -64,7 +64,8 @@ public class QuestionFormMapper {
         Set<ConstraintViolation<WrittenAnswerConfigRequest>> violations = validator.validate(config);
         if (!violations.isEmpty()) {
             String message = violations.stream()
-                    .map(ConstraintViolation::getMessage)
+                    .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+                    .sorted()
                     .collect(Collectors.joining(", "));
             throw new OperationNotPermittedException(message);
         }

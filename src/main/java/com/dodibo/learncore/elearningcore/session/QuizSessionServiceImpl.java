@@ -1,8 +1,6 @@
 package com.dodibo.learncore.elearningcore.session;
 
 import com.dodibo.learncore.common.tenant.TenantMemberResolver;
-import com.dodibo.learncore.elearningcore.bookmark.Bookmark;
-import com.dodibo.learncore.elearningcore.bookmark.BookmarkRepository;
 import com.dodibo.learncore.elearningcore.category.Category;
 import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuiz;
@@ -13,7 +11,6 @@ import com.dodibo.learncore.elearningcore.lesson.LessonRepository;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
-import com.dodibo.learncore.elearningcore.question_option.QuestionOptionRepository;
 import com.dodibo.learncore.elearningcore.session.dto.FindQuizSessionQuery;
 import com.dodibo.learncore.elearningcore.session.dto.QuizSessionResponse;
 import com.dodibo.learncore.elearningcore.session.dto.StartQuizSessionRequest;
@@ -31,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
@@ -38,13 +36,9 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -54,8 +48,7 @@ public class QuizSessionServiceImpl implements QuizSessionService {
     private final QuizSessionAnswerRepository quizSessionAnswerRepository;
     private final QuizQuestionRepository quizQuestionRepository;
     private final QuizQuestionPicker quizQuestionPicker;
-    private final QuestionOptionRepository questionOptionRepository;
-    private final BookmarkRepository bookmarkRepository;
+    private final QuizQuestionLoader quizQuestionLoader;
     private final CategoryRepository categoryRepository;
     private final DailyQuizRepository dailyQuizRepository;
     private final WeeklyQuizRepository weeklyQuizRepository;
@@ -67,7 +60,8 @@ public class QuizSessionServiceImpl implements QuizSessionService {
     private final Clock clock;
 
     @Override
-    @Transactional
+    // READ_COMMITTED: after waiting for staff to finish changing the quiz, its new questions must be visible
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public StartedQuizResponse startSession(StartQuizSessionRequest request) {
         // First query on purpose: a second tap waits here, then finds the session the first one created
         Student student = studentRepository.findByIdForUpdate(tenantMemberResolver.requireCurrentUser().getId())
@@ -101,6 +95,8 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         if (existing.isPresent()) {
             return reopen(existing.get());
         }
+        dailyQuizRepository.lockForStart(quiz.getId(), quiz.getQuizDate())
+                .orElseThrow(() -> new ResourceNotFoundException("There is no daily quiz today"));
         return create(newSession(student, SessionType.DAILY).dailyQuiz(quiz).build(),
                 quizQuestionRepository.findDailyQuestionIds(quiz.getId()));
     }
@@ -117,6 +113,8 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         if (existing.isPresent()) {
             return reopen(existing.get());
         }
+        weeklyQuizRepository.lockForStart(quiz.getId(), quiz.getWeekStart())
+                .orElseThrow(() -> new ResourceNotFoundException("There is no exam this week"));
         return create(newSession(student, SessionType.WEEKLY).weeklyQuiz(quiz).build(),
                 quizQuestionRepository.findWeeklyQuestionIds(quiz.getId()));
     }
@@ -153,8 +151,8 @@ public class QuizSessionServiceImpl implements QuizSessionService {
     }
 
     private StartedQuizResponse create(QuizSession session, List<Long> questionIds) {
-        List<Question> questions = loadInOrder(questionIds);
-        Map<Long, List<QuestionOption>> options = loadOptions(questionIds);
+        List<Question> questions = quizQuestionLoader.loadInOrder(questionIds);
+        Map<Long, List<QuestionOption>> options = quizQuestionLoader.loadOptions(questionIds);
         questions = questions.stream()
                 .filter(question -> canBeAsked(question, options, session.getSessionType()))
                 .toList();
@@ -179,15 +177,12 @@ public class QuizSessionServiceImpl implements QuizSessionService {
 
     private StartedQuizResponse reopen(QuizSession session) {
         List<Long> questionIds = quizSessionAnswerRepository.findQuestionIds(session.getId());
-        return toResponse(session, loadInOrder(questionIds), loadOptions(questionIds));
+        return toResponse(session, quizQuestionLoader.loadInOrder(questionIds), quizQuestionLoader.loadOptions(questionIds));
     }
 
     private StartedQuizResponse toResponse(
             QuizSession session, List<Question> questions, Map<Long, List<QuestionOption>> options) {
-        Map<Long, String> bookmarks = bookmarkRepository
-                .findByUser_IdAndQuestion_IdIn(session.getUser().getId(), questions.stream().map(Question::getId).toList())
-                .stream()
-                .collect(Collectors.toMap(bookmark -> bookmark.getQuestion().getId(), Bookmark::getUuid));
+        Map<Long, String> bookmarks = quizQuestionLoader.loadBookmarks(session.getUser().getId(), questions);
         return quizSessionMapper.toStartedResponse(session, questions, options, bookmarks);
     }
 
@@ -203,18 +198,5 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         }
         // Outside the exam the phone corrects the answers, and it cannot correct written ones
         return type == SessionType.WEEKLY;
-    }
-
-    /** SQL returns rows of an IN (...) in any order, so the wanted order is restored here. */
-    private List<Question> loadInOrder(List<Long> questionIds) {
-        Map<Long, Question> byId = quizQuestionRepository.findAllForQuiz(questionIds).stream()
-                .collect(Collectors.toMap(Question::getId, Function.identity()));
-        return questionIds.stream().distinct().map(byId::get).filter(Objects::nonNull).toList();
-    }
-
-    private Map<Long, List<QuestionOption>> loadOptions(List<Long> questionIds) {
-        return questionOptionRepository.findByQuestion_IdInAndIsDeletedFalse(questionIds).stream()
-                .sorted(Comparator.comparing(QuestionOption::getId))
-                .collect(Collectors.groupingBy(option -> option.getQuestion().getId()));
     }
 }

@@ -18,6 +18,8 @@ public interface QuestionOptionRepository extends JpaRepository<QuestionOption, 
     /** Deleted options included. */
     List<QuestionOption> findByQuestion_IdIn(Collection<Long> questionIds);
 
+    boolean existsByQuestion_IdAndCorrectTrueAndIsDeletedFalse(Long questionId);
+
     @Query("SELECT o FROM QuestionOption o JOIN o.question q WHERE o.uuid = :uuid AND q.tenant.id = :tenantId AND o.isDeleted = false")
     Optional<QuestionOption> findByUuidAndTenantId(@Param("uuid") String uuid, @Param("tenantId") Long tenantId);
 }

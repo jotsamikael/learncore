@@ -6,8 +6,8 @@ import com.dodibo.learncore.elearningcore.bookmark.dto.CreateBookmarkRequest;
 import com.dodibo.learncore.elearningcore.bookmark.dto.FindBookmarkQuery;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
-import com.dodibo.learncore.exception.ResourceAlreadyExistsException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
+import com.dodibo.learncore.student.StudentRepository;
 import com.dodibo.learncore.tenant.Tenant;
 import com.dodibo.learncore.user.User;
 import lombok.RequiredArgsConstructor;
@@ -22,21 +22,23 @@ public class BookmarkServiceImpl implements BookmarkService {
 
     private final BookmarkRepository bookmarkRepository;
     private final QuestionRepository questionRepository;
+    private final StudentRepository studentRepository;
     private final BookmarkMapper bookmarkMapper;
     private final TenantMemberResolver tenantMemberResolver;
 
     @Override
     @Transactional
     public BookmarkResponse createBookmark(CreateBookmarkRequest request) {
-        Tenant tenant = tenantMemberResolver.requireCallerTenant();
         User user = tenantMemberResolver.requireCurrentUser();
+        // First query on purpose: a second tap waits here, then finds the bookmark the first one created
+        studentRepository.lockRow(user.getId());
+        Tenant tenant = tenantMemberResolver.requireCallerTenant();
         Question question = questionRepository.findByUuidAndTenantIdAndIsDeletedFalse(request.questionUuid(), tenant.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + request.questionUuid()));
-        if (bookmarkRepository.findByTenant_IdAndUser_IdAndQuestion_Id(tenant.getId(), user.getId(), question.getId()).isPresent()) {
-            throw new ResourceAlreadyExistsException("Question is already bookmarked");
-        }
-        Bookmark bookmark = bookmarkMapper.toEntity(tenant, user, question);
-        return bookmarkMapper.toResponse(bookmarkRepository.save(bookmark));
+        Bookmark bookmark = bookmarkRepository
+                .findByTenant_IdAndUser_IdAndQuestion_Id(tenant.getId(), user.getId(), question.getId())
+                .orElseGet(() -> bookmarkRepository.save(bookmarkMapper.toEntity(tenant, user, question)));
+        return bookmarkMapper.toResponse(bookmark);
     }
 
     @Override

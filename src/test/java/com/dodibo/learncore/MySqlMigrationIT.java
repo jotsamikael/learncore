@@ -6,13 +6,32 @@ import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuiz;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizRepository;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizQuestion;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizQuestionRepository;
+import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizQuestionService;
+import com.dodibo.learncore.elearningcore.daily_quiz.dto.AssignDailyQuizQuestionRequest;
+import com.dodibo.learncore.elearningcore.category.StudentCategoryService;
+import com.dodibo.learncore.elearningcore.category.dto.StudentCategoryResponse;
+import com.dodibo.learncore.elearningcore.home.StudentHomeService;
+import com.dodibo.learncore.elearningcore.lesson.LessonPathService;
+import com.dodibo.learncore.elearningcore.weekly_quiz.CurrentExamService;
+import com.dodibo.learncore.elearningcore.weekly_quiz.WeeklyQuiz;
+import com.dodibo.learncore.elearningcore.weekly_quiz.WeeklyQuizQuestion;
+import com.dodibo.learncore.elearningcore.weekly_quiz.WeeklyQuizQuestionRepository;
+import com.dodibo.learncore.elearningcore.weekly_quiz.WeeklyQuizRepository;
+import com.dodibo.learncore.elearningcore.weekly_quiz.dto.ExamStatus;
+import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse;
+import com.dodibo.learncore.exception.OperationNotPermittedException;
+import com.dodibo.learncore.user.User;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
 import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
 import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOptionRepository;
+import com.dodibo.learncore.elearningcore.session.QuizResultService;
 import com.dodibo.learncore.elearningcore.session.QuizSessionService;
+import com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse;
 import com.dodibo.learncore.elearningcore.session.QuizSubmissionService;
 import com.dodibo.learncore.elearningcore.session.dto.SubmitQuizRequest;
 import com.dodibo.learncore.elearningcore.session.dto.StartQuizSessionRequest;
@@ -28,10 +47,30 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 import com.dodibo.learncore.elearningcore.lesson.Lesson;
 import com.dodibo.learncore.elearningcore.lesson.LessonRepository;
+import com.dodibo.learncore.elearningcore.leaderboard.StudentLeaderboardService;
+import com.dodibo.learncore.elearningcore.leaderboard.enums.LeaderboardPeriod;
+import com.dodibo.learncore.elearningcore.profile.StudentProfileService;
+import com.dodibo.learncore.elearningcore.bookmark.BookmarkService;
+import com.dodibo.learncore.elearningcore.bookmark.dto.CreateBookmarkRequest;
+import com.dodibo.learncore.elearningcore.bookmark.dto.FindBookmarkQuery;
+import com.dodibo.learncore.elearningcore.mini_game.MiniGame;
+import com.dodibo.learncore.elearningcore.mini_game.MiniGameRepository;
+import com.dodibo.learncore.elearningcore.mini_game.MiniGameService;
+import com.dodibo.learncore.elearningcore.mini_game.dto.MiniGameStatsResponse;
+import com.dodibo.learncore.elearningcore.mini_game.dto.SaveMiniGameResultRequest;
+import com.dodibo.learncore.elearningcore.mini_game.enums.MiniGameType;
+import com.dodibo.learncore.elearningcore.mini_game.enums.Operation;
 import com.dodibo.learncore.staff.Staff;
 import com.dodibo.learncore.student.Student;
+import com.dodibo.learncore.student.StudentDataEraser;
+import com.dodibo.learncore.user.UserService;
+import com.dodibo.learncore.user.dto.DeleteAccountRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.dodibo.learncore.tenant.Tenant;
 import com.dodibo.learncore.tenant.TenantRepository;
 import com.dodibo.learncore.user.UserRepository;
@@ -52,12 +91,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * Runs the Flyway migrations and MySQL-specific behaviour against a real MySQL server.
@@ -115,13 +156,29 @@ class MySqlMigrationIT {
     @Autowired QuestionRepository questionRepository;
     @Autowired QuestionOptionRepository questionOptionRepository;
     @Autowired DailyQuizQuestionRepository dailyQuizQuestionRepository;
+    @Autowired DailyQuizQuestionService dailyQuizQuestionService;
+    @Autowired PlatformTransactionManager transactionManager;
     @Autowired QuizSessionService quizSessionService;
     @Autowired QuizSubmissionService quizSubmissionService;
+    @Autowired QuizResultService quizResultService;
+    @Autowired StudentHomeService studentHomeService;
+    @Autowired LessonPathService lessonPathService;
+    @Autowired WeeklyQuizRepository weeklyQuizRepository;
+    @Autowired WeeklyQuizQuestionRepository weeklyQuizQuestionRepository;
+    @Autowired CurrentExamService currentExamService;
+    @Autowired StudentCategoryService studentCategoryService;
+    @Autowired MiniGameService miniGameService;
+    @Autowired StudentLeaderboardService studentLeaderboardService;
+    @Autowired StudentProfileService studentProfileService;
+    @Autowired BookmarkService bookmarkService;
+    @Autowired UserService userService;
+    @Autowired PasswordEncoder passwordEncoder;
+    @Autowired MiniGameRepository miniGameRepository;
 
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("12");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -236,6 +293,31 @@ class MySqlMigrationIT {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM xp_events WHERE student_id = ?", Integer.class,
                 student.getId())).isEqualTo(1);
 
+        var profile = as(student, studentProfileService::getProfile);
+        assertThat(profile.sessionsToday()).isEqualTo(1);
+        assertThat(profile.studySeconds()).isBetween(0L, 5L); // never more than what really passed
+        assertThat(profile.mastery()).hasSize(1);
+        assertThat(profile.mastery().getFirst().percentage()).isEqualByComparingTo("100");
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(student, null, List.of()));
+        QuizResultResponse quizResult = quizResultService.getResult(sessionUuid);
+        assertThat(quizResult.rank()).isEqualTo(1);
+        assertThat(quizResult.participants()).isEqualTo(1);
+        assertThat(quizResult.byCategory()).containsExactly(
+                new QuizResultResponse.CategoryResult(category.getUuid(), category.getName(), 1, 1));
+        assertThat(quizResultService.getReview(sessionUuid).items().get(0).myAnswer().correct()).isTrue();
+
+        StudentHomeResponse home = studentHomeService.getHome();
+        assertThat(home.xp()).isEqualTo(12);
+        assertThat(home.streak().days()).isEqualTo(1);
+        assertThat(home.streak().activeDates()).containsExactly(LocalDate.now());
+        assertThat(home.dailyQuiz().completed()).isTrue();
+        assertThat(home.lastActivity().sessionUuid()).isEqualTo(sessionUuid);
+
+        assertThat(studentCategoryService.getCategories()).containsExactly(new StudentCategoryResponse(
+                category.getUuid(), category.getName(), category.getSlug(), null, null, 0, 0, 0));
+
         // Training goes through the drawing query, whose SQL differs between H2 and MySQL
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(student, null, List.of()));
@@ -253,6 +335,289 @@ class MySqlMigrationIT {
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    @Test
+    void currentExamCountsItsQuestions() {
+        Category category = newCategory();
+        WeeklyQuiz exam = weeklyQuizRepository.save(
+                WeeklyQuiz.builder().tenant(category.getTenant()).weekStart(LocalDate.now()).build());
+        weeklyQuizQuestionRepository.save(WeeklyQuizQuestion.builder()
+                .weeklyQuiz(exam).question(newMcq(category)).displayOrder(1).build());
+        try {
+            var current = as(newStudent(category.getTenant()), currentExamService::getCurrentExam);
+            assertThat(current.questionCount()).isEqualTo(1);
+            assertThat(current.myStatus()).isEqualTo(ExamStatus.NOT_STARTED);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void simultaneousLessonCompletionsEarnXpOnce() throws Exception {
+        Category category = newCategory();
+        Student student = newStudent(category.getTenant());
+        String uuid = lessonRepository.save(lesson(category, 1)).getUuid();
+        Callable<Integer> complete = () -> as(student, () -> lessonPathService.completeLesson(uuid).xpEarned());
+
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<Integer> result : pool.invokeAll(Collections.nCopies(6, complete))) {
+                assertThat(result.get()).isEqualTo(10);
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT xp FROM students WHERE id = ?", Integer.class, student.getId()))
+                .isEqualTo(10);
+    }
+
+    /** Two students complete the same lesson, one of them a second lesson too. */
+    @Test
+    void leaderboardRanksByXp() {
+        Category category = newCategory();
+        Student first = newStudent(category.getTenant());
+        Student second = newStudent(category.getTenant());
+        String lesson = lessonRepository.save(lesson(category, 1)).getUuid();
+        String nextLesson = lessonRepository.save(lesson(category, 2)).getUuid();
+        try {
+            as(second, () -> lessonPathService.completeLesson(lesson));
+            as(first, () -> lessonPathService.completeLesson(lesson));
+            as(first, () -> lessonPathService.completeLesson(nextLesson));
+            for (LeaderboardPeriod period : LeaderboardPeriod.values()) {
+                var leaderboard = as(second, () -> studentLeaderboardService.getLeaderboard(period));
+                assertThat(leaderboard.top()).extracting("username", "rank", "xp").containsExactly(
+                        tuple(first.getUsername(), 1L, 20L), tuple(second.getUsername(), 2L, 10L));
+                assertThat(leaderboard.me().rank()).isEqualTo(2);
+                assertThat(leaderboard.me().xpToNextRank()).isEqualTo(10);
+            }
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void simultaneousDeletionsRemoveTheAccountAndItsDataOnly() throws Exception {
+        Category category = newCategory();
+        Tenant tenant = category.getTenant();
+        Question question = newMcq(category);
+        QuestionOption right = questionOptionRepository.save(
+                QuestionOption.builder().question(question).optionText("A").correct(true).build());
+        DailyQuiz quiz = dailyQuizRepository.save(DailyQuiz.builder().tenant(tenant).quizDate(LocalDate.now()).build());
+        dailyQuizQuestionRepository.save(DailyQuizQuestion.builder()
+                .dailyQuiz(quiz).question(question).displayOrder(1).build());
+        Student leaving = newStudent(tenant);
+        leaving.setPassword(passwordEncoder.encode("password1"));
+        leaving = userRepository.saveAndFlush(leaving);
+        Student staying = newStudent(tenant);
+        for (Student student : List.of(leaving, staying)) {
+            as(student, () -> bookmarkService.createBookmark(new CreateBookmarkRequest(question.getUuid())));
+            String session = as(student, () -> quizSessionService.startSession(
+                    new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null)).uuid());
+            as(student, () -> quizSubmissionService.submit(session, new SubmitQuizRequest(null, 5, null, List.of(
+                    new SubmitQuizRequest.Answer(question.getUuid(), Set.of(right.getUuid()), null, 5)))));
+        }
+        SecurityContextHolder.clearContext();
+
+        Student caller = leaving;
+        Callable<Boolean> delete = () -> as(caller, () -> {
+            userService.deleteMyAccount(new DeleteAccountRequest("password1"));
+            return true;
+        });
+        try (ExecutorService pool = Executors.newFixedThreadPool(4)) {
+            for (Future<Boolean> result : pool.invokeAll(Collections.nCopies(4, delete))) {
+                assertThat(result.get()).isTrue();
+            }
+        }
+        assertThat(userRepository.existsById(leaving.getId())).isFalse();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM quiz_session WHERE user_id = ?", Integer.class,
+                staying.getId())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM bookmark WHERE user_id = ?", Integer.class,
+                staying.getId())).isEqualTo(1);
+    }
+
+    /** Fails when a new table points to a student and StudentDataEraser does not empty it. */
+    @Test
+    void accountDeletionCoversEveryTableOfAStudent() {
+        List<String> tables = jdbc.queryForList("""
+                SELECT DISTINCT CONCAT('DELETE FROM ', table_name, ' WHERE ') FROM information_schema.key_column_usage
+                WHERE table_schema = DATABASE() AND table_name <> 'staff' AND referenced_table_name IN
+                      ('users', 'students', 'quiz_session', 'quiz_session_answers')""", String.class);
+        assertThat(tables).hasSizeGreaterThan(10).allSatisfy(start ->
+                assertThat(StudentDataEraser.DELETES).anyMatch(delete -> delete.startsWith(start)));
+    }
+
+    @Test
+    void simultaneousBookmarksSaveTheQuestionOnce() throws Exception {
+        Category category = newCategory();
+        Student student = newStudent(category.getTenant());
+        CreateBookmarkRequest request = new CreateBookmarkRequest(newMcq(category).getUuid());
+        Callable<String> save = () -> as(student, () -> bookmarkService.createBookmark(request).uuid());
+
+        Set<String> uuids = new HashSet<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<String> result : pool.invokeAll(Collections.nCopies(6, save))) {
+                uuids.add(result.get());
+            }
+        }
+        assertThat(uuids).hasSize(1);
+        var page = as(student, () -> bookmarkService.getBookmarks(new FindBookmarkQuery()));
+        SecurityContextHolder.clearContext();
+        assertThat(page.getContent()).extracting("uuid", "categoryUuid")
+                .containsExactly(tuple(uuids.iterator().next(), category.getUuid()));
+    }
+
+    @Test
+    void simultaneousMiniGameResultsCountOnce() throws Exception {
+        Tenant tenant = newCategory().getTenant();
+        Student student = newStudent(tenant);
+        String game = miniGameRepository.saveAndFlush(calculation(tenant).build()).getUuid();
+        SaveMiniGameResultRequest request =
+                new SaveMiniGameResultRequest(UUID.randomUUID().toString(), 12, 12, 15, 60, null);
+        Callable<Boolean> save = () -> as(student,
+                () -> miniGameService.saveResult(game, request).newRecord());
+
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<Boolean> result : pool.invokeAll(Collections.nCopies(6, save))) {
+                assertThat(result.get()).isTrue();
+            }
+        }
+        MiniGameStatsResponse stats = as(student, miniGameService::getStats);
+        SecurityContextHolder.clearContext();
+        assertThat(stats.gamesPlayed()).isEqualTo(1);
+        assertThat(stats.totalDurationSeconds()).isEqualTo(60);
+        assertThat(stats.games().getFirst().accuracyPercentage()).isEqualByComparingTo("80");
+    }
+
+    @Test
+    void impossibleMiniGamesAreRejectedByTheDatabase() {
+        Category category = newCategory();
+        Tenant tenant = category.getTenant();
+        for (MiniGame game : List.of(
+                calculation(tenant).operations(null).build(),
+                calculation(tenant).maxNumber(null).build(),
+                calculation(tenant).category(category).build(),
+                calculation(tenant).durationSeconds(0).build(),
+                calculation(tenant).type(MiniGameType.SPEED_QUIZ).build())) {
+            assertThatThrownBy(() -> miniGameRepository.saveAndFlush(game))
+                    .hasStackTraceContaining("ck_mini_game_");
+        }
+        String uuid = miniGameRepository.saveAndFlush(calculation(tenant).build()).getUuid();
+        assertThatThrownBy(() -> jdbc.update("UPDATE mini_games SET operations = 'ADDITION,POWER' WHERE uuid = ?", uuid))
+                .hasStackTraceContaining("ck_mini_game_");
+    }
+
+    private static MiniGame.MiniGameBuilder calculation(Tenant tenant) {
+        return MiniGame.builder().tenant(tenant).name("Calcul mental").type(MiniGameType.CALCULATION)
+                .durationSeconds(60).operations(List.of(Operation.values())).maxNumber(20);
+    }
+
+    /** The student waits for the change to finish, then gets the added question. */
+    @Test
+    void studentStartingDuringAChangeGetsTheNewQuestions() throws Exception {
+        Category category = newCategory();
+        DailyQuiz quiz = newDailyQuiz(category);
+        Staff staff = userRepository.saveAndFlush(staff(category.getTenant(), UUID.randomUUID() + "@test.local"));
+        Student student = newStudent(category.getTenant());
+        String added = newMcq(category).getUuid();
+
+        try (ExecutorService pool = Executors.newSingleThreadExecutor()) {
+            Future<Integer> start = readCommitted().execute(status -> {
+                as(staff, () -> assign(quiz, added));
+                Future<Integer> waiting = pool.submit(() -> as(student, this::startDaily));
+                assertWaiting(waiting);
+                return waiting;
+            });
+            assertThat(start.get(10, TimeUnit.SECONDS)).isEqualTo(2);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    /** Staff wait for the first student's start to finish, then are refused. Other students do not wait. */
+    @Test
+    void quizCannotChangeWhileItsFirstStudentStartsIt() throws Exception {
+        Category category = newCategory();
+        DailyQuiz quiz = newDailyQuiz(category);
+        Staff staff = userRepository.saveAndFlush(staff(category.getTenant(), UUID.randomUUID() + "@test.local"));
+        Student first = newStudent(category.getTenant());
+        Student second = newStudent(category.getTenant());
+        String added = newMcq(category).getUuid();
+
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            Future<Object> change = readCommitted().execute(status -> {
+                as(first, this::startDaily);
+                assertThat(pool.submit(() -> as(second, this::startDaily))).succeedsWithin(Duration.ofSeconds(5));
+                return pool.submit(() -> as(staff, () -> assign(quiz, added)));
+            });
+            assertThatThrownBy(() -> change.get(10, TimeUnit.SECONDS))
+                    .hasCauseInstanceOf(OperationNotPermittedException.class);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        // Without a second student, whose finished start would be enough to refuse the change
+        Category alone = newCategory();
+        DailyQuiz unstarted = newDailyQuiz(alone);
+        Staff otherStaff = userRepository.saveAndFlush(staff(alone.getTenant(), UUID.randomUUID() + "@test.local"));
+        Student onlyStudent = newStudent(alone.getTenant());
+        String late = newMcq(alone).getUuid();
+        try (ExecutorService pool = Executors.newSingleThreadExecutor()) {
+            Future<Object> change = readCommitted().execute(status -> {
+                as(onlyStudent, this::startDaily);
+                Future<Object> waiting = pool.submit(() -> as(otherStaff, () -> assign(unstarted, late)));
+                assertWaiting(waiting);
+                return waiting;
+            });
+            assertThatThrownBy(() -> change.get(10, TimeUnit.SECONDS))
+                    .hasCauseInstanceOf(OperationNotPermittedException.class);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private TransactionTemplate readCommitted() {
+        TransactionTemplate template = new TransactionTemplate(transactionManager);
+        template.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        return template;
+    }
+
+    private DailyQuiz newDailyQuiz(Category category) {
+        DailyQuiz quiz = dailyQuizRepository.save(
+                DailyQuiz.builder().tenant(category.getTenant()).quizDate(LocalDate.now()).build());
+        dailyQuizQuestionRepository.save(DailyQuizQuestion.builder()
+                .dailyQuiz(quiz).question(newMcq(category)).displayOrder(1).build());
+        return quiz;
+    }
+
+    private Student newStudent(Tenant tenant) {
+        String name = UUID.randomUUID().toString();
+        return userRepository.saveAndFlush(Student.builder().tenant(tenant).username(name)
+                .email(name + "@test.local").password("x").roles(List.of()).activated(true).build());
+    }
+
+    private int startDaily() {
+        return quizSessionService.startSession(
+                new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null)).questions().size();
+    }
+
+    private Object assign(DailyQuiz quiz, String questionUuid) {
+        return dailyQuizQuestionService.assignQuestion(
+                new AssignDailyQuizQuestionRequest(quiz.getUuid(), questionUuid, null));
+    }
+
+    private static <T> T as(User user, Supplier<T> action) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user, null, List.of()));
+        return action.get();
+    }
+
+    private static void assertWaiting(Future<?> future) {
+        assertThatThrownBy(() -> future.get(700, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+    }
+
+    private Question newMcq(Category category) {
+        Question question = questionRepository.save(Question.builder().tenant(category.getTenant()).category(category)
+                .questionType(QuestionType.MCQ).difficultyLevel(DifficultyLevel.EASY).questionText("?").build());
+        questionOptionRepository.save(QuestionOption.builder().question(question).optionText("A").correct(true).build());
+        return question;
     }
 
     private static Staff staff(Tenant tenant, String email) {

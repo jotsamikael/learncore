@@ -39,8 +39,17 @@ public class WeeklyQuiz extends BaseEntity {
         return today.minusDays(6);
     }
 
+    /** Exams that started on this date or later still accept answers, late ones included: keep their answers secret. */
+    public static LocalDate oldestSecretWeekStart(LocalDate today) {
+        return today.minusDays(7);
+    }
+
+    public LocalDateTime closesAt() {
+        return weekStart.plusDays(7).atStartOfDay();
+    }
+
     /** One day after the exam closes, for students who finished in time but were offline. */
     public LocalDateTime submissionDeadline() {
-        return weekStart.plusDays(8).atStartOfDay();
+        return closesAt().plusDays(1);
     }
 }

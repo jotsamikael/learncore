@@ -87,7 +87,8 @@ class StartQuizSessionTest extends QuizTestSupport {
         Question past = newMcq(category, 1);
         newWeeklyQuiz(MONDAY, current);
         newWeeklyQuiz(MONDAY.plusWeeks(1), next);
-        newWeeklyQuiz(MONDAY.minusWeeks(1), past);
+        newWeeklyQuiz(MONDAY.minusDays(8), past);
+        newWeeklyQuiz(MONDAY.minusDays(7), newMcq(category, 1)); // closed, but late answers are still accepted
 
         start("\"sessionType\":\"TRAINING\"").andExpect(jsonPath("$.questions[*].uuid", contains(past.getUuid())));
     }
