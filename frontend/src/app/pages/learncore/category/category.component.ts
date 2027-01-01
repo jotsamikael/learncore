@@ -13,6 +13,8 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 
+import { ActivatedRoute, Router } from '@angular/router';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -155,6 +157,7 @@ export class CategoryComponent
     'name',
     'slug',
     'parent',
+    'questions',
     'language',
     'description',
     'actions',
@@ -169,10 +172,6 @@ export class CategoryComponent
 
   /*
    * Parent category list used by create/update forms.
-   *
-   * For MVP this loads up to 500 categories.
-   * If the category tree becomes large, replace this with
-   * an autocomplete/search endpoint.
    */
   parentCategories: CategoryResponse[] = [];
   parentCategoriesLoading = false;
@@ -235,6 +234,9 @@ export class CategoryComponent
   @ViewChild(MatSort)
   sort!: MatSort;
 
+  @ViewChild('createCategoryModal')
+  createCategoryModalTpl!: TemplateRef<unknown>;
+
   @ViewChild('categoryDetailModal')
   categoryDetailModalTpl!: TemplateRef<unknown>;
 
@@ -252,7 +254,13 @@ export class CategoryComponent
       PermissionService,
 
     private readonly common:
-      CommonService
+      CommonService,
+
+    private readonly route:
+      ActivatedRoute,
+
+    private readonly router:
+      Router
   ) {}
 
   /*
@@ -307,6 +315,21 @@ export class CategoryComponent
       .subscribe(() => {
         this.loadCategories();
       });
+
+    this.openFromLink();
+  }
+
+  /** ?competencyOf= comes from "Add a competency" on the page that sorts the questions. */
+  private openFromLink(): void {
+    const parentUuid =
+      this.route.snapshot.queryParamMap.get('competencyOf');
+    if (!parentUuid || !this.canCreateCategory) {
+      return;
+    }
+    // Removed from the URL, so that reloading the page does not open it again
+    this.router
+      .navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true })
+      .then(() => this.openCreateModal(this.createCategoryModalTpl, parentUuid));
   }
 
   ngOnDestroy(): void {
@@ -450,7 +473,8 @@ export class CategoryComponent
    */
 
   openCreateModal(
-    content: TemplateRef<unknown>
+    content: TemplateRef<unknown>,
+    parentUuid: string | null = null
   ): void {
     this.createFormError = '';
     this.createFormSubmitted = false;
@@ -471,7 +495,8 @@ export class CategoryComponent
         name: '',
         slug: '',
         description: '',
-        parentUuid: null,
+        parentUuid,
+        competency: !!parentUuid,
         languageUuid: null,
       }
     );
@@ -503,6 +528,10 @@ export class CategoryComponent
 
       parentUuid:
         raw.parentUuid || undefined,
+
+      competency:
+        !!raw.parentUuid &&
+        raw.competency === true,
 
       languageUuid:
         raw.languageUuid || undefined,
@@ -704,6 +733,10 @@ export class CategoryComponent
 
       parentUuid:
         raw.parentUuid || undefined,
+
+      competency:
+        !!raw.parentUuid &&
+        raw.competency === true,
 
       languageUuid:
         raw.languageUuid || undefined,
@@ -986,6 +1019,12 @@ export class CategoryComponent
         row.parentUuid ?? '—',
       ],
       [
+        'Competency',
+        row.competency
+          ? 'Yes'
+          : 'No',
+      ],
+      [
         'Language',
         row.languageCode ?? '—',
       ],
@@ -1074,12 +1113,7 @@ export class CategoryComponent
       true;
 
     this.categoriesApi
-      .getCategories({
-        page: 0,
-        size: 500,
-        sortBy: 'name',
-        sortDirection: 'ASC',
-      })
+      .getAllCategories()
       .pipe(
         finalize(
           () =>
@@ -1088,9 +1122,13 @@ export class CategoryComponent
         )
       )
       .subscribe({
-        next: (page) => {
+        next: (categories) => {
+          // A competency cannot have sub-categories
           this.parentCategories =
-            page.content ?? [];
+            categories.filter(
+              (category) =>
+                !category.competency
+            );
         },
 
         error: () => {
@@ -1174,6 +1212,9 @@ export class CategoryComponent
         parentUuid:
           row.parentUuid ?? null,
 
+        competency:
+          row.competency ?? false,
+
         languageUuid:
           row.languageUuid ?? null,
       },
@@ -1197,6 +1238,8 @@ export class CategoryComponent
       'Description',
       'Parent',
       'Parent UUID',
+      'Competency',
+      'Questions',
       'Language',
       'Language UUID',
       'Image URL',
@@ -1210,6 +1253,8 @@ export class CategoryComponent
         row.description ?? '',
         row.parentName ?? '',
         row.parentUuid ?? '',
+        row.competency ? 'Yes' : 'No',
+        String(row.questionCount ?? 0),
         row.languageCode ?? '',
         row.languageUuid ?? '',
         row.imageUrl ?? '',

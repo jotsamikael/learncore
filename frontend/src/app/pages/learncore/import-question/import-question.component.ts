@@ -7,11 +7,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  EMPTY,
   Subject,
-  expand,
   finalize,
-  reduce,
   takeUntil,
 } from 'rxjs';
 
@@ -28,7 +25,6 @@ interface ColumnHelp {
   description: string;
 }
 
-const CATEGORY_PAGE_SIZE = 100;
 
 @Component({
   selector: 'app-import-question',
@@ -174,25 +170,9 @@ export class ImportQuestionComponent implements OnInit, OnDestroy {
   }
 
   private loadCategories(): void {
-    const page = (number: number) =>
-      this.categoriesApi.getCategories({
-        page: number,
-        size: CATEGORY_PAGE_SIZE,
-        sortBy: 'name',
-        sortDirection: 'ASC',
-      });
-
-    page(0)
-      .pipe(
-        expand((response, index) =>
-          index + 1 < (response.totalPages ?? 0) ? page(index + 1) : EMPTY
-        ),
-        reduce(
-          (all, response) => all.concat(response.content ?? []),
-          [] as CategoryResponse[]
-        ),
-        takeUntil(this.destroy$)
-      )
+    this.categoriesApi
+      .getAllCategories()
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: categories => (this.categories = categories),
         error: error => {

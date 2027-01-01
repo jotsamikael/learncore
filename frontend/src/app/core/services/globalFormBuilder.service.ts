@@ -91,6 +91,7 @@ export class GlobalFormBuilderService {
       slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)]],
       description: ['', [Validators.required, Validators.minLength(1)]],
       parentUuid: [null],
+      competency: [false],
       languageUuid: [null],
     });
   }

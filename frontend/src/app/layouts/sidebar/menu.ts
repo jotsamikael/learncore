@@ -39,6 +39,14 @@ export const MENU: MenuItem[] = [
         link: '/learncore/questions',
         parentId: 97
       },
+      {
+        id: 205,
+        label: 'Sort by competency',
+        link: '/learncore/sort-questions',
+        parentId: 97,
+        permissions: [PermissionCodes.TENANT_QUESTION_UPDATE],
+        scope: 'tenant'
+      },
    
       {
         id: 107,

@@ -1,0 +1,225 @@
+<app-breadcrumbs title="Sort questions by competency" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<div class="row">
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-1">Sort questions by competency</h5>
+        <p class="text-muted small mb-0">
+          Competencies are sub-categories of a subject. Select questions, then move them together.
+        </p>
+      </div>
+      <div class="card-body">
+        @if (categoriesError) {
+          <div class="alert alert-danger py-2">{{ categoriesError }}</div>
+        }
+
+        <div class="row g-2 mb-3 align-items-end">
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="subject">Subject</label>
+            <select
+              id="subject"
+              class="form-select"
+              [ngModel]="subjectUuid"
+              (ngModelChange)="showSubject($event)"
+              [disabled]="moving || !subjects.length"
+            >
+              @for (item of subjects; track item.uuid) {
+                <option [value]="item.uuid">{{ item.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="source">Questions shown</label>
+            <select
+              id="source"
+              class="form-select"
+              [ngModel]="sourceUuid"
+              (ngModelChange)="showSource($event)"
+              [disabled]="moving || !subject"
+            >
+              <option [value]="subjectUuid">Without a competency</option>
+              @for (item of competencies; track item.uuid) {
+                <option [value]="item.uuid">{{ item.name }}</option>
+              }
+            </select>
+          </div>
+          <form class="col-lg-4" (ngSubmit)="showFirstPage()">
+            <label class="form-label" for="search">Text of the question</label>
+            <div class="input-group">
+              <input
+                id="search"
+                name="search"
+                type="search"
+                class="form-control"
+                [(ngModel)]="search"
+                [disabled]="moving"
+              />
+              <button type="submit" class="btn btn-light border" [disabled]="moving || !subject">Search</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="move-bar d-flex flex-wrap align-items-center gap-2 mb-3 p-2 rounded border">
+          <span class="fw-medium">{{ selected.size }} selected</span>
+          <label class="ms-auto mb-0" for="target">Move to</label>
+          <select
+            id="target"
+            class="form-select w-auto mw-100"
+            [(ngModel)]="targetUuid"
+            [disabled]="moving || !competencies.length"
+          >
+            <option value="">Choose…</option>
+            @for (item of competencies; track item.uuid) {
+              @if (item.uuid !== sourceUuid) {
+                <option [value]="item.uuid">{{ item.name }}</option>
+              }
+            }
+            @if (sourceUuid !== subjectUuid) {
+              <option [value]="subjectUuid">{{ subject?.name }} (no competency)</option>
+            }
+          </select>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="move()"
+            [disabled]="moving || loading || !selected.size || !targetUuid"
+          >
+            {{ moving ? 'Moving…' : 'Move' }}
+          </button>
+          <div class="w-100 move-message" role="status">
+            @if (moved) {
+              <span class="text-success">{{ moved }}</span>
+            }
+            @if (moveError) {
+              <span class="text-danger">{{ moveError }}</span>
+            }
+          </div>
+        </div>
+
+        @if (loadError) {
+          <div class="alert alert-danger py-2">{{ loadError }}</div>
+        }
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="select-column">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    aria-label="Select all the questions of this page"
+                    [checked]="allSelected"
+                    [indeterminate]="selected.size > 0 && !allSelected"
+                    [disabled]="moving || !rows.length"
+                    (change)="toggleAll()"
+                  />
+                </th>
+                <th>Question</th>
+                <th>Difficulty</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows; track row.uuid) {
+                <tr [class.table-active]="selected.has(row.uuid)">
+                  <td>
+                    <input
+                      type="checkbox"
+                      class="form-check-input"
+                      [id]="'select-' + row.uuid"
+                      [checked]="selected.has(row.uuid)"
+                      [disabled]="moving"
+                      (change)="toggle(row.uuid)"
+                    />
+                  </td>
+                  <td>
+                    <label class="question-text" [for]="'select-' + row.uuid" [innerHTML]="row.text"></label>
+                  </td>
+                  <td>{{ row.difficulty | titlecase }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-4">
+                    @if (loading || (categoriesLoading && !subject)) {
+                      Loading…
+                    } @else if (loadError || categoriesError) {
+                      —
+                    } @else if (!subjects.length) {
+                      Create a category first.
+                    } @else if (search.trim()) {
+                      No question found.
+                    } @else if (sourceUuid === subjectUuid && competencies.length) {
+                      Every question of this subject has a competency.
+                    } @else {
+                      No question here yet.
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <mat-paginator
+          [length]="total"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[25, 50, 100]"
+          [disabled]="moving"
+          (page)="onPage($event)"
+        ></mat-paginator>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2">
+        <h5 class="card-title mb-0">
+          {{ subject ? 'Competencies of ' + subject.name : 'Competencies' }}
+        </h5>
+        <button type="button" class="btn btn-sm btn-light border" (click)="refresh()" [disabled]="moving || loading">
+          Refresh
+        </button>
+      </div>
+      <div class="card-body">
+        @if (subject) {
+          <ul class="list-group list-group-flush mb-3">
+            @for (item of competencies; track item.uuid) {
+              <li class="list-group-item px-0">
+                <div class="d-flex justify-content-between gap-2">
+                  <span class="text-break">{{ item.name }}</span>
+                  <span class="text-muted text-nowrap">
+                    {{ item.questionCount ?? 0 }} {{ item.questionCount === 1 ? 'question' : 'questions' }}
+                  </span>
+                </div>
+                @if ((item.questionCount ?? 0) < minQuestions) {
+                  <div class="small text-warning">Fewer than {{ minQuestions }} questions</div>
+                }
+              </li>
+            } @empty {
+              <li class="list-group-item px-0 text-muted">This subject has no competency yet.</li>
+            }
+            <li class="list-group-item px-0 d-flex justify-content-between gap-2 text-muted">
+              <span>Without a competency</span>
+              <span class="text-nowrap">{{ subject.questionCount ?? 0 }}</span>
+            </li>
+          </ul>
+          <p class="text-muted small">
+            With fewer than {{ minQuestions }} questions, students soon see the same ones again.
+          </p>
+          @if (canCreateCompetency) {
+            <a
+              class="btn btn-light border w-100"
+              routerLink="/learncore/categories"
+              [queryParams]="{ competencyOf: subjectUuid }"
+            >
+              Add a competency
+            </a>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>

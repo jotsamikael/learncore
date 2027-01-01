@@ -141,8 +141,8 @@ export class QuizQuestionsPanelComponent implements OnChanges {
     this.search = {};
     if (!this.categories.length && this.permissionService.can(PermissionCodes.TENANT_CATEGORY_READ)) {
       this.categoriesApi
-        .getCategories({ page: 0, size: 100, sortBy: 'name', sortDirection: 'ASC' })
-        .subscribe({ next: (page) => (this.categories = page.content ?? []), error: () => {} });
+        .getAllCategories()
+        .subscribe({ next: (categories) => (this.categories = categories), error: () => {} });
     }
     this.searchBank();
     this.common.openModal(this.modalService, content);

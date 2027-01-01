@@ -377,6 +377,9 @@
                   <div>
                     <div class="fw-medium">
                       {{ row.name || '—' }}
+                      @if (row.competency) {
+                        <span class="badge bg-info-subtle text-info ms-1">Competency</span>
+                      }
                     </div>
 
                     @if (row.uuid) {
@@ -442,6 +445,13 @@
                   }
                 </mat-cell>
 
+              </ng-container>
+
+              <!-- Questions: its own, not those of its sub-categories -->
+
+              <ng-container matColumnDef="questions">
+                <mat-header-cell *matHeaderCellDef>Questions</mat-header-cell>
+                <mat-cell *matCellDef="let row">{{ row.questionCount ?? 0 }}</mat-cell>
               </ng-container>
 
               <!-- Language -->
@@ -869,6 +879,24 @@
 
         </mat-form-field>
 
+        @if (cf['parentUuid'].value) {
+          <div class="form-check">
+            <input
+              id="categoryCompetency"
+              type="checkbox"
+              class="form-check-input"
+              formControlName="competency"
+            />
+            <label class="form-check-label" for="categoryCompetency">
+              This is a competency of the parent
+            </label>
+            <div class="form-text">
+              Students see their level in each competency. It has questions,
+              but no lessons or sub-categories.
+            </div>
+          </div>
+        }
+
       </div>
 
       <!-- Language -->
@@ -1274,6 +1302,24 @@
             </mat-select>
 
           </mat-form-field>
+
+        @if (df['parentUuid'].value) {
+          <div class="form-check">
+            <input
+              id="detailCategoryCompetency"
+              type="checkbox"
+              class="form-check-input"
+              formControlName="competency"
+            />
+            <label class="form-check-label" for="detailCategoryCompetency">
+              This is a competency of the parent
+            </label>
+            <div class="form-text">
+              Students see their level in each competency. It has questions,
+              but no lessons or sub-categories.
+            </div>
+          </div>
+        }
 
         </div>
 

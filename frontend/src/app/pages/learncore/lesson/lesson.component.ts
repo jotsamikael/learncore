@@ -522,16 +522,12 @@ export class LessonComponent implements OnInit, AfterViewInit, OnDestroy {
   private loadCategories(): void {
     this.categoriesLoading = true;
     this.categoriesApi
-      .getCategories({
-        page: 0,
-        size: 500,
-        sortBy: 'name',
-        sortDirection: 'ASC',
-      })
+      .getAllCategories()
       .pipe(finalize(() => (this.categoriesLoading = false)))
       .subscribe({
-        next: (page) => {
-          this.categories = page.content ?? [];
+        next: (categories) => {
+          // The server refuses lessons in a competency
+          this.categories = categories.filter((category) => !category.competency);
         },
         error: () => {
           this.categories = [];

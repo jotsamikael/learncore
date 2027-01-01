@@ -1,0 +1,44 @@
+.select-column {
+  width: 40px;
+}
+
+.move-bar {
+  // Stays under the fixed top bar while the list scrolls
+  position: sticky;
+  top: 75px;
+  z-index: 2;
+  background: var(--vz-tertiary-bg);
+}
+
+.question-text {
+  display: block;
+  min-width: 220px;
+  max-height: 7.5rem;
+  margin: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  cursor: pointer;
+
+  // The question comes from the editor, so its tags are outside this component
+  ::ng-deep {
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--vz-border-color);
+      padding: 0.25rem 0.4rem;
+    }
+  }
+}
+
+.move-message:empty {
+  display: none;
+}

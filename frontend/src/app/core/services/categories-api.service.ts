@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { EMPTY, expand, Observable, reduce } from 'rxjs';
 import { ApiConfiguration } from '../../learncoreservices/api-configuration';
 import { CategoryResponse } from '../../learncoreservices/models/category-response';
 import { CreateCategoryForm } from '../../learncoreservices/models/create-category-form';
@@ -20,6 +20,19 @@ export class CategoriesApiService {
     return this.http.get<PageCategoryResponse>(`${this.apiConfig.rootUrl}/categories`, {
       params: this.toParams(query),
     });
+  }
+
+  /** Every category by name. The server returns 100 at most in one page. */
+  getAllCategories(): Observable<CategoryResponse[]> {
+    const page = (number: number) =>
+      this.getCategories({ page: number, size: 100, sortBy: 'name', sortDirection: 'ASC' });
+
+    return page(0).pipe(
+      expand((response, index) =>
+        index + 1 < (response.totalPages ?? 0) ? page(index + 1) : EMPTY
+      ),
+      reduce((all, response) => all.concat(response.content ?? []), [] as CategoryResponse[])
+    );
   }
 
   getCategory(uuid: string): Observable<CategoryResponse> {
@@ -57,6 +70,9 @@ export class CategoriesApiService {
     }
     if (body.languageUuid) {
       formData.append('languageUuid', body.languageUuid);
+    }
+    if (body.competency !== undefined) {
+      formData.append('competency', String(body.competency));
     }
     if (image) {
       formData.append('image', image, image.name);

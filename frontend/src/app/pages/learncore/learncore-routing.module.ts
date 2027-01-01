@@ -11,6 +11,7 @@ import { ProfileComponent } from './profile/profile.component';
 import { QuestionComponent } from './question/question.component';
 import { ImportQuestionComponent } from './import-question/import-question.component';
 import { QuestionReportComponent } from './question-report/question-report.component';
+import { QuestionSortingComponent } from './question-sorting/question-sorting.component';
 import { CategoryComponent } from './category/category.component';
 import { LanguagesComponent } from './language/language.component';
 import { LessonComponent } from './lesson/lesson.component';
@@ -59,6 +60,15 @@ const routes: Routes = [
         data: {
           title: 'Questions',
           permissions: [PermissionCodes.TENANT_QUESTION_READ],
+          scope: 'tenant',
+        },
+      },
+      {
+        path: 'sort-questions',
+        component: QuestionSortingComponent,
+        data: {
+          title: 'Sort questions by competency',
+          permissions: [PermissionCodes.TENANT_QUESTION_UPDATE],
           scope: 'tenant',
         },
       },

@@ -2081,12 +2081,7 @@ export class QuestionComponent
       true;
 
     this.categoriesApi
-      .getCategories({
-        page: 0,
-        size: 500,
-        sortBy: 'name',
-        sortDirection: 'ASC',
-      })
+      .getAllCategories()
       .pipe(
         finalize(
           () =>
@@ -2095,10 +2090,8 @@ export class QuestionComponent
         )
       )
       .subscribe({
-        next: page => {
-          this.categories =
-            page.content ??
-            [];
+        next: categories => {
+          this.categories = categories;
         },
 
         error: () => {

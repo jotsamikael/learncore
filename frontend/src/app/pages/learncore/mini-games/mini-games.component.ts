@@ -83,8 +83,8 @@ export class MiniGamesComponent implements OnInit {
     this.loadGames();
     if (this.permissionService.can(PermissionCodes.TENANT_CATEGORY_READ)) {
       this.categoriesApi
-        .getCategories({ page: 0, size: 100, sortBy: 'name', sortDirection: 'ASC' })
-        .subscribe({ next: (page) => (this.categories = page.content ?? []), error: () => {} });
+        .getAllCategories()
+        .subscribe({ next: (categories) => (this.categories = categories), error: () => {} });
     }
   }
 

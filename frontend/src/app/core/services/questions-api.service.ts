@@ -5,6 +5,7 @@ import { ApiConfiguration } from '../../learncoreservices/api-configuration';
 import { CreateQuestionForm } from '../../learncoreservices/models/create-question-form';
 import { FindQuestionsQuery } from '../../learncoreservices/models/find-questions-query';
 import { GetQuestionResponse } from '../../learncoreservices/models/get-question-response';
+import { MoveQuestionsRequest } from '../../learncoreservices/models/move-questions-request';
 import { PageGetQuestionResponse } from '../../learncoreservices/models/page-get-question-response';
 import { UpdateQuestionForm } from '../../learncoreservices/models/update-question-form';
 
@@ -46,6 +47,12 @@ export class QuestionsApiService {
 
   deleteQuestion(uuid: string): Observable<void> {
     return this.http.delete<void>(`${this.apiConfig.rootUrl}/questions/${uuid}`);
+  }
+
+  /** Moves 100 questions at most, all or none. */
+  moveQuestions(questionUuids: string[], categoryUuid: string): Observable<void> {
+    const body: MoveQuestionsRequest = { questionUuids, categoryUuid };
+    return this.http.patch<void>(`${this.apiConfig.rootUrl}/questions/category`, body);
   }
 
   private toQuestionFormData(
