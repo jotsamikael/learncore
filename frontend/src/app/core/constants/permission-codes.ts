@@ -31,6 +31,8 @@ export const PermissionCodes = {
   TENANT_QUESTION_CREATE: 'tenant.question.create',
   TENANT_QUESTION_UPDATE: 'tenant.question.update',
   TENANT_QUESTION_DELETE: 'tenant.question.delete',
+  TENANT_QUESTION_REPORT_READ: 'tenant.question-report.read',
+  TENANT_QUESTION_REPORT_UPDATE: 'tenant.question-report.update',
   TENANT_LESSON_READ: 'tenant.lesson.read',
   TENANT_LESSON_CREATE: 'tenant.lesson.create',
   TENANT_LESSON_UPDATE: 'tenant.lesson.update',

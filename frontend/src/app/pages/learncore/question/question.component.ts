@@ -10,6 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 
 import {
@@ -81,6 +82,7 @@ import { QuestionOptionApiService } from '../../../core/services/question-option
 import { QuestionsApiService } from '../../../core/services/questions-api.service';
 
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
+import { renderMath } from '../../../core/utils/math.utils';
 
 import { CategoryResponse } from '../../../learncoreservices/models/category-response';
 import { CreateQuestionForm } from '../../../learncoreservices/models/create-question-form';
@@ -100,7 +102,6 @@ import { UpdateQuestionOptionForm } from '../../../learncoreservices/models/upda
 import { SharedModule } from '../../../shared/shared.module';
 import { PermissionCodes } from 'src/app/core/constants/permission-codes';
 
-import katex from 'katex';
 
 
 type QuestionType =
@@ -510,7 +511,13 @@ export class QuestionComponent
       DomSanitizer,
 
     private readonly cdr:
-      ChangeDetectorRef
+      ChangeDetectorRef,
+
+    private readonly route:
+      ActivatedRoute,
+
+    private readonly router:
+      Router
   ) {}
 
   /*
@@ -574,6 +581,20 @@ export class QuestionComponent
       .subscribe(() => {
         this.loadQuestions();
       });
+
+    this.openQuestionOfUrl();
+  }
+
+  /** ?edit=<uuid> opens a question directly. The question reports page uses it. */
+  private openQuestionOfUrl(): void {
+    const uuid = this.route.snapshot.queryParamMap.get('edit');
+    if (!uuid) {
+      return;
+    }
+    // Removed from the URL, so that reloading the page does not open it again
+    this.router
+      .navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true })
+      .then(() => this.openQuestionDetailModal({ uuid }, true));
   }
 
   ngOnDestroy(): void {
@@ -1919,56 +1940,8 @@ export class QuestionComponent
     }
 
     return this.sanitizer.bypassSecurityTrustHtml(
-      this.typesetMathInQuestionHtml(String(text))
+      renderMath(String(text))
     );
-  }
-
-  private typesetMathInQuestionHtml(html: string): string {
-    if (
-      !html.includes('math-tex') &&
-      !html.includes('mathtex')
-    ) {
-      return html;
-    }
-
-    const doc = new DOMParser().parseFromString(
-      html,
-      'text/html'
-    );
-
-    doc
-      .querySelectorAll('span.math-tex')
-      .forEach(span => {
-        const raw = span.textContent?.trim() ?? '';
-        if (!raw) {
-          return;
-        }
-
-        const display =
-          raw.startsWith('\\[') && raw.endsWith('\\]');
-        let equation = raw;
-
-        if (
-          (raw.startsWith('\\(') && raw.endsWith('\\)')) ||
-          display
-        ) {
-          equation = raw.slice(2, -2).trim();
-        }
-
-        try {
-          span.innerHTML = katex.renderToString(
-            equation,
-            {
-              displayMode: display,
-              throwOnError: false,
-            }
-          );
-        } catch {
-          /* keep original text */
-        }
-      });
-
-    return doc.body.innerHTML;
   }
 
   hasRichTextContent(
@@ -2846,6 +2819,7 @@ export class QuestionComponent
             if (
               strategy !== 'EXACT_MATCH' &&
               strategy !== 'KEYWORD_MATCH' &&
+              strategy !== 'RUBRIC' &&
               strategy !== 'SEMANTIC_SIMILARITY'
             ) {
               form
@@ -3371,11 +3345,12 @@ export class QuestionComponent
       type === 'STRUCTURAL' &&
       strategy !== 'EXACT_MATCH' &&
       strategy !== 'KEYWORD_MATCH' &&
+      strategy !== 'RUBRIC' &&
       strategy !== 'SEMANTIC_SIMILARITY'
     ) {
       this.setFormError(
         form,
-        'Structural questions require Exact Match, Keyword Match, or Semantic Similarity.'
+        'Structural questions require Exact Match, Keyword Match, Rubric, or Semantic Similarity.'
       );
 
       return false;

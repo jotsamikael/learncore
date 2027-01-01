@@ -113,8 +113,8 @@ const routes: Routes = [
         path: 'question-report',
         component: QuestionReportComponent,
         data: {
-          title: 'Question Report',
-          permissions: [PermissionCodes.TENANT_QUESTION_READ],
+          title: 'Question reports',
+          permissions: [PermissionCodes.TENANT_QUESTION_REPORT_READ],
           scope: 'tenant',
         },
       },

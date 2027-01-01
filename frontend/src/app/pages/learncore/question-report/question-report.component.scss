@@ -1,0 +1,49 @@
+.question-html {
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+
+  // The question comes from the editor, so its tags are outside this component
+  ::ng-deep {
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--vz-border-color);
+      padding: 0.25rem 0.4rem;
+    }
+  }
+}
+
+.question-column {
+  min-width: 200px;
+}
+
+// Below the fixed top bar after scrolling to it
+.panel {
+  scroll-margin-top: 90px;
+}
+
+.option-image {
+  max-height: 80px;
+  max-width: 100%;
+}
+
+.reference-answer {
+  white-space: pre-line;
+}
+
+.reports {
+  max-height: 360px;
+  overflow-y: auto;
+}

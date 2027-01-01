@@ -48,9 +48,11 @@ export const MENU: MenuItem[] = [
       },
       {
         id: 107,
-        label: 'Question Report',
+        label: 'Question reports',
         link: '/learncore/question-report',
-        parentId: 97
+        parentId: 97,
+        permissions: [PermissionCodes.TENANT_QUESTION_REPORT_READ],
+        scope: 'tenant'
       }
     
     ]
