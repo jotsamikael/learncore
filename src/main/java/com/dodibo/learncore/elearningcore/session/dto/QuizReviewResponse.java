@@ -22,6 +22,8 @@ public record QuizReviewResponse(
     /**
      * @param answered false when the question was skipped
      * @param correct  null, like score and maxScore, until the answer is corrected
+     * @param feedback the AI's comment on a written answer, null for the others
+     * @param excluded true when the answer could not be graded: it does not count in the score
      */
     public record MyAnswer(
             boolean answered,
@@ -30,7 +32,9 @@ public record QuizReviewResponse(
             Integer timeSpentSeconds,
             Boolean correct,
             BigDecimal score,
-            BigDecimal maxScore
+            BigDecimal maxScore,
+            String feedback,
+            boolean excluded
     ) {
     }
 }

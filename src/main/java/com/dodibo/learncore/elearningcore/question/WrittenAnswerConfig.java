@@ -5,6 +5,7 @@ import com.dodibo.learncore.elearningcore.question.enums.AnswerFormat;
 import com.dodibo.learncore.elearningcore.question.enums.GradingStrategy;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
@@ -88,6 +89,7 @@ public class WrittenAnswerConfig extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String gradingInstructions;
 
+    @BatchSize(size = 100)
     @OneToMany(
             mappedBy = "writtenAnswerConfig",
             cascade = CascadeType.ALL,

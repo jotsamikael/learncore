@@ -1,11 +1,13 @@
 package com.dodibo.learncore.elearningcore.session;
 
 import com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -24,6 +26,10 @@ public interface QuizSessionAnswerRepository extends JpaRepository<QuizSessionAn
             ORDER BY a.position
             """)
     List<QuizSessionAnswer> findAllForGrading(@Param("sessionId") Long sessionId);
+
+    /** The answers whose turn it is to be graded by the AI, the oldest first. */
+    @Query("SELECT a.id FROM QuizSessionAnswer a WHERE a.nextGradingAt <= :now ORDER BY a.nextGradingAt, a.id")
+    List<Long> findIdsToGrade(@Param("now") LocalDateTime now, Limit limit);
 
     /** Loads everything the review displays, except the options, in one query. */
     @Query("""

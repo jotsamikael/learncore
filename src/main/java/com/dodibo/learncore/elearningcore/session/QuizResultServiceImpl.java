@@ -47,7 +47,7 @@ public class QuizResultServiceImpl implements QuizResultService {
             Long dailyId = session.getDailyQuiz() == null ? null : session.getDailyQuiz().getId();
             Long weeklyId = session.getWeeklyQuiz() == null ? null : session.getWeeklyQuiz().getId();
             participants = quizSessionRepository.countGraded(dailyId, weeklyId);
-            if (graded) {
+            if (graded && session.getScorePercentage() != null) {
                 rank = 1 + quizSessionRepository.countBetterScores(dailyId, weeklyId, session.getScorePercentage());
             }
         }

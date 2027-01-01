@@ -49,6 +49,7 @@ class QuestionTypeValidatorTest {
             validator.validateWrittenAnswerConfig(STRUCTURAL, numeric);
             validator.validateWrittenAnswerConfig(STRUCTURAL, keyword);
             validator.validateWrittenAnswerConfig(STRUCTURAL, semantic);
+            validator.validateWrittenAnswerConfig(STRUCTURAL, rubric);
             validator.validateWrittenAnswerConfig(ESSAY, rubric);
             validator.validateWrittenAnswerConfig(ESSAY, ai);
         }).doesNotThrowAnyException();

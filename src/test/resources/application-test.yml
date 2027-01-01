@@ -34,6 +34,9 @@ application:
     frontend:
       activation-url: http://localhost:4200/activate-account
       reset-password-url: http://localhost:4200/reset-password
+  grading:
+    automatic: false # the tests decide when to grade
+    mistral-api-key: "" # never the real one
   notifications:
     scheduled: false # the tests decide when to send
   cors:

@@ -28,7 +28,19 @@ import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.user.User;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import com.dodibo.learncore.elearningcore.grading.Grade;
+import com.dodibo.learncore.elearningcore.grading.ai.AiGrade;
+import com.dodibo.learncore.elearningcore.grading.ai.AiGrader;
 import com.dodibo.learncore.elearningcore.question.Question;
+import com.dodibo.learncore.elearningcore.question.WrittenAnswerConfig;
+import com.dodibo.learncore.elearningcore.question.enums.GradingStrategy;
+import com.dodibo.learncore.elearningcore.session.AiAnswerGradingService;
+import com.dodibo.learncore.elearningcore.session.QuizSessionAnswerRepository;
+import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
+import org.springframework.data.domain.Limit;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
 import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
 import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
@@ -104,6 +116,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 /**
  * Runs the Flyway migrations and MySQL-specific behaviour against a real MySQL server.
@@ -181,11 +195,14 @@ class MySqlMigrationIT {
     @Autowired MiniGameRepository miniGameRepository;
     @Autowired StudentDeviceRepository studentDeviceRepository;
     @Autowired NotificationService notificationService;
+    @Autowired AiAnswerGradingService aiAnswerGradingService;
+    @Autowired QuizSessionAnswerRepository quizSessionAnswerRepository;
+    @MockitoBean AiGrader aiGrader;
 
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("13");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("14");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -463,6 +480,52 @@ class MySqlMigrationIT {
         assertThat(studentDeviceRepository.findForDailyQuiz(quiz.getId())).isEmpty();
         assertThat(studentDeviceRepository.findForExamOpening(0L)).isEmpty();
         assertThat(studentDeviceRepository.findForExamResults(0L)).isEmpty();
+    }
+
+    /** Whichever answer is saved last must see the others, or the quiz would never be finished. */
+    @Test
+    void answersGradedAtTheSameTimeFinishTheQuizOnce() throws Exception {
+        when(aiGrader.grade(any())).thenReturn(new AiGrade(Grade.allOrNothing(true, BigDecimal.ONE), "Très bien"));
+        Category category = newCategory();
+        Student student = newStudent(category.getTenant());
+        WeeklyQuiz exam = weeklyQuizRepository.save(
+                WeeklyQuiz.builder().tenant(category.getTenant()).weekStart(LocalDate.now()).build());
+        List<SubmitQuizRequest.Answer> answers = new ArrayList<>();
+        for (int i = 1; i <= 4; i++) {
+            Question essay = Question.builder().tenant(category.getTenant()).category(category)
+                    .questionType(QuestionType.ESSAY).difficultyLevel(DifficultyLevel.EASY).questionText("?").build();
+            essay.setWrittenAnswerConfig(WrittenAnswerConfig.builder().question(essay).referenceAnswer("r")
+                    .maxScore(BigDecimal.ONE).gradingStrategy(GradingStrategy.AI).build());
+            essay = questionRepository.save(essay);
+            weeklyQuizQuestionRepository.save(WeeklyQuizQuestion.builder()
+                    .weeklyQuiz(exam).question(essay).displayOrder(i).build());
+            answers.add(new SubmitQuizRequest.Answer(essay.getUuid(), null, "essay", 5));
+        }
+        String session = as(student, () -> quizSessionService.startSession(
+                new StartQuizSessionRequest(SessionType.WEEKLY, null, null, null, null, null)).uuid());
+        assertThat(as(student, () -> quizSubmissionService.submit(session,
+                new SubmitQuizRequest(null, 5, null, answers))).status()).isEqualTo(SessionStatus.GRADING);
+        SecurityContextHolder.clearContext();
+
+        List<Long> waiting = quizSessionAnswerRepository.findIdsToGrade(LocalDateTime.now().plusSeconds(1), Limit.of(100));
+        assertThat(waiting).hasSize(4);
+        try (ExecutorService pool = Executors.newFixedThreadPool(8)) {
+            List<Future<?>> runs = new ArrayList<>();
+            for (int i = 0; i < 8; i++) { // each answer twice
+                Long id = waiting.get(i % 4);
+                runs.add(pool.submit(() -> aiAnswerGradingService.grade(id)));
+            }
+            for (Future<?> run : runs) {
+                run.get(20, TimeUnit.SECONDS);
+            }
+        }
+        QuizResultResponse result = as(student, () -> quizResultService.getResult(session));
+        SecurityContextHolder.clearContext();
+        assertThat(result.status()).isEqualTo(SessionStatus.GRADED);
+        assertThat(result.scorePercentage()).isEqualByComparingTo("100");
+        assertThat(result.xpEarned()).isEqualTo(58);
+        assertThat(jdbc.queryForObject("SELECT xp FROM students WHERE id = ?", Integer.class, student.getId()))
+                .isEqualTo(58);
     }
 
     /** Fails when a new table points to a student and StudentDataEraser does not empty it. */

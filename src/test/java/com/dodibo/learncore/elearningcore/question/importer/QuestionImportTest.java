@@ -125,12 +125,12 @@ class QuestionImportTest {
     void gradingRulesOfTheFormAlsoApplyToTheImport() throws Exception {
         importCsv(WRITTEN_HEADER
                 + "calcul;STRUCTURAL;EASY;q1;r;Keyword Match;1;;t;4;d;k\n"
-                + "calcul;STRUCTURAL;EASY;q2;r;RUBRIC;1;;t;1;d;\n"
+                + "calcul;STRUCTURAL;EASY;q2;r;AI;1;;t;1;d;\n"
                 + "calcul;STRUCTURAL;EASY;q3;r;SEMANTIC_SIMILARITY;1;;;;;\n"
                 + "calcul;STRUCTURAL;EASY;q4;r;EXACT_MATCH;1,255;;;;;\n")
                 .andExpect(jsonPath("$.errors", hasSize(4)))
                 .andExpect(jsonPath("$.errors[0].message", containsString("must equal maximum_score")))
-                .andExpect(jsonPath("$.errors[1].message", containsString("not RUBRIC")))
+                .andExpect(jsonPath("$.errors[1].message", containsString("not AI")))
                 .andExpect(jsonPath("$.errors[2].message", containsString("similarity_threshold")))
                 .andExpect(jsonPath("$.errors[3].column").value("maximum_score"));
     }

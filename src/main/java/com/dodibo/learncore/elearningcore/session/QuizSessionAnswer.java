@@ -8,6 +8,7 @@ import lombok.*;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -16,7 +17,8 @@ import java.util.Set;
 @Table(
         name = "quiz_session_answers",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_quiz_session_answer_question", columnNames = {"quiz_session_id", "question_id"})
+                name = "uk_quiz_session_answer_question", columnNames = {"quiz_session_id", "question_id"}),
+        indexes = @Index(name = "idx_quiz_session_answer_next_grading", columnList = "next_grading_at")
 )
 @Getter
 @Setter
@@ -66,14 +68,44 @@ public class QuizSessionAnswer {
     @Column(name = "max_score")
     private BigDecimal maxScore;
 
+    /** The AI's comment for the student. Null for answers corrected without the AI. */
+    @Column(name = "grading_feedback", columnDefinition = "TEXT")
+    private String gradingFeedback;
+
+    /** How many times the AI failed to grade this answer. */
+    @Column(name = "grading_attempts", nullable = false)
+    private int gradingAttempts;
+
+    /** Set only while the answer waits for the AI: it is not graded before this moment. */
+    @Column(name = "next_grading_at")
+    private LocalDateTime nextGradingAt;
+
+    /** The AI never managed to grade it: it counts neither for nor against the student. */
+    @Column(name = "excluded", nullable = false)
+    private boolean excluded;
+
     public void applyGrade(Grade grade) {
         correct = grade.isCorrect();
         score = grade.score();
         maxScore = grade.maxScore();
+        nextGradingAt = null;
+    }
+
+    public void waitForGradingUntil(LocalDateTime moment) {
+        nextGradingAt = moment;
+    }
+
+    public void exclude() {
+        excluded = true;
+        nextGradingAt = null;
     }
 
     public boolean isGraded() {
         return correct != null;
+    }
+
+    public boolean isWaitingForGrading() {
+        return correct == null && !excluded;
     }
 
     /** False when the student skipped the question. */

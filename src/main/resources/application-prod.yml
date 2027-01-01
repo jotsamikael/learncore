@@ -47,6 +47,9 @@ application:
   firebase:
     credentials-path: ${FIREBASE_CREDENTIALS_PATH}
     required: true # without the key, the app does not start
+  grading:
+    mistral-api-key: ${MISTRAL_API_KEY}
+    required: true # without the key, the app does not start
   cors:
     origins: http://localhost:4200,http://localhost:8080,http://localhost:8088
   file:

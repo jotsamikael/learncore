@@ -119,7 +119,9 @@ public class QuizSessionMapper {
                 answer.getTimeSpentSeconds(),
                 answer.getCorrect(),
                 answer.getScore(),
-                answer.getMaxScore()
+                answer.getMaxScore(),
+                answer.getGradingFeedback(),
+                answer.isExcluded()
         );
     }
 

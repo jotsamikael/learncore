@@ -113,7 +113,7 @@ Response: `200` with `"status": "GRADED"` and the result, or `202` with `"status
   "scorePercentage": 80.00, "durationSeconds": 2180, "xpEarned": 24 }
 ```
 
-While `GRADING`, `correctAnswers` and `scorePercentage` are `null` and `xpEarned` is 0. This happens only if an answered question has no grader yet (anything except MCQ, true/false and `EXACT_MATCH`).
+While `GRADING`, `correctAnswers` and `scorePercentage` are `null` and `xpEarned` is 0. This happens when the AI has written answers to grade (`RUBRIC`, `AI` and `SEMANTIC_SIMILARITY`), usually for a few seconds. Ask `GET .../result` again until the status is `GRADED`. If the AI is unavailable, the server keeps trying for about a day.
 
 - **Required:** only `answers`. `finishedAt` needs a time zone (`Z` or `+01:00`). Impossible times are corrected by the server, not refused.
 - **Correction:** an MCQ needs every right option and no wrong one. MCQ and true/false are worth 1 point, a written question its `maxScore`. `scorePercentage` is based on points.
@@ -148,12 +148,15 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
   "items": [{
     "question": { "uuid": "qu-1", "position": 1, "...": "same shape as in Start, always with its correction" },
     "myAnswer": { "answered": true, "selectedOptionUuids": ["op-2"], "answerText": null,
-                  "timeSpentSeconds": 42, "correct": false, "score": 0.00, "maxScore": 1.00 },
+                  "timeSpentSeconds": 42, "correct": false, "score": 0.00, "maxScore": 1.00,
+                  "feedback": null, "excluded": false },
     "referenceAnswer": null
   }] }
 ```
 
 - `referenceAnswer`: written questions only.
+- `feedback`: the AI's comment, in the language of the student's answer. `null` for answers graded without the AI.
+- `excluded`: `true` when the AI never managed to grade the answer. It has no score and does not count in `scorePercentage`. If nothing could be graded, `scorePercentage` and `rank` stay `null` even though the status is `GRADED`.
 - **Weekly exam:** refused with `400` until `reviewAvailableAt`, 24 hours after the exam closes. Late answers are accepted until then, so an earlier review could be shared. Training leaves these questions out for the same period.
 
 ## 4. Other new responses
@@ -365,7 +368,7 @@ Not used by the mobile app. `TENANT_ADMIN` and `COURSE_EDITOR` have the four `te
 | Table | Change | Used for |
 |---|---|---|
 | `quiz_session` | `status` (`IN_PROGRESS`, `GRADING`, `GRADED`), `lesson_id` and the `LESSON` type added (V7); `submitted_at` and client details added (V8) | whole quiz flow |
-| `quiz_session_answers` | created with session, question, position (V7); answer text, time spent, correct, score, max score added (V8). Rows are created at the start, so the server knows which questions it drew | correction, review |
+| `quiz_session_answers` | created with session, question, position (V7); answer text, time spent, correct, score, max score added (V8); AI feedback, failed attempts, next attempt, excluded added (V14). Rows are created at the start, so the server knows which questions it drew | correction, review |
 | `quiz_session_answer_options` | added (V8): chosen options | MCQ with several right answers |
 | `xp_events` | added (V8): student, amount, source, source uuid (unique together), date | leaderboard by period, streak, no double XP |
 | `weekly_quiz` | `duration_minutes` added (V7); it closes 7 days after `week_start`, so no `closes_at` column | weekly exam |
@@ -391,7 +394,7 @@ XP rules, from the MVP spec: 2 per correct answer, +10 for the daily test, +50 f
 
 The app can already be built for access, the lesson path and lesson reading, because those endpoints exist.
 
-**Written answers:** only `EXACT_MATCH` has a grader today. Limit the first weekly exams to MCQ, true/false and `EXACT_MATCH`. They are corrected immediately, so no queue is needed yet. The `GRADING` status leaves room for one when keyword, rubric or AI correction arrives.
+**Written answers:** `EXACT_MATCH` and `KEYWORD_MATCH` are graded immediately by the server. `RUBRIC`, `AI` and `SEMANTIC_SIMILARITY` are graded by Mistral in the background, criterion by criterion; the server calculates the points. `SEMANTIC_SIMILARITY` ignores its threshold. The AI does not see images.
 
 **Formulas:** question and lesson texts are HTML with LaTeX. Choose a mobile component that displays both, and test it early with real questions.
 

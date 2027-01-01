@@ -4,6 +4,7 @@ import com.dodibo.learncore.common.BaseEntity;
 import com.dodibo.learncore.elearningcore.question.enums.KeywordMatchMode;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
@@ -44,6 +45,7 @@ public class GradingCriterion extends BaseEntity {
     /**
      * Optional concepts / keywords that can help automated grading.
      */
+    @BatchSize(size = 100)
     @ElementCollection
     @CollectionTable(
             name = "grading_criterion_keywords",
@@ -64,6 +66,7 @@ public class GradingCriterion extends BaseEntity {
     /**
      * Terms that signal a known misconception: if one appears, this criterion earns no points.
      */
+    @BatchSize(size = 100)
     @ElementCollection
     @CollectionTable(
             name = "grading_criterion_forbidden_keywords",

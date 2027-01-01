@@ -28,7 +28,7 @@ import static com.dodibo.learncore.elearningcore.question.enums.GradingStrategy.
  * EXACT_MATCH          STRUCTURAL            not allowed              answerFormat, numericTolerance (NUMBER), acceptedAnswers
  * KEYWORD_MATCH        STRUCTURAL            required, with keywords  forbidden keywords allowed
  * SEMANTIC_SIMILARITY  STRUCTURAL            not allowed              minimumScoreThreshold (required), acceptedAnswers
- * RUBRIC               ESSAY                 required                 gradingInstructions
+ * RUBRIC               STRUCTURAL, ESSAY     required                 gradingInstructions
  * AI                   ESSAY                 optional                 gradingInstructions
  * </pre>
  * Criterion scores must always add up to maxScore.
@@ -37,7 +37,7 @@ import static com.dodibo.learncore.elearningcore.question.enums.GradingStrategy.
 public class QuestionTypeValidator {
 
     private static final Map<QuestionType, Set<GradingStrategy>> ALLOWED_STRATEGIES = Map.of(
-            QuestionType.STRUCTURAL, Set.of(EXACT_MATCH, KEYWORD_MATCH, SEMANTIC_SIMILARITY),
+            QuestionType.STRUCTURAL, Set.of(EXACT_MATCH, KEYWORD_MATCH, SEMANTIC_SIMILARITY, RUBRIC),
             QuestionType.ESSAY, Set.of(RUBRIC, AI)
     );
 

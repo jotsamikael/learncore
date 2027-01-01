@@ -8,12 +8,15 @@
 #   SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD,
 #   CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 #   MAIL_FROM (required in production)
+#   MISTRAL_API_KEY (required in production; in dev, essays wait without it)
 #   FIREBASE_CREDENTIALS_PATH (required in production; in dev the default is ../../secret/learncore-firebase.json)
 spring:
   datasource:
     username: root
     password:
 application:
+  grading:
+    mistral-api-key: CHANGE_ME
   security:
     jwt:
       # Base64-encoded key of at least 256 bits. Generate one with:

@@ -11,18 +11,15 @@ import com.dodibo.learncore.elearningcore.session.dto.SubmitQuizRequest;
 import com.dodibo.learncore.elearningcore.session.dto.SubmittedQuizResponse;
 import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
 import com.dodibo.learncore.elearningcore.session.enums.SessionType;
-import com.dodibo.learncore.elearningcore.xp.XpService;
-import com.dodibo.learncore.elearningcore.xp.XpSource;
 import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.student.Student;
 import com.dodibo.learncore.student.StudentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -37,17 +34,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class QuizSubmissionServiceImpl implements QuizSubmissionService {
 
-    private static final int XP_PER_CORRECT_ANSWER = 2;
-    private static final int XP_DAILY_BONUS = 10;
-    private static final int XP_WEEKLY_BONUS = 50;
-
     private final QuizSessionRepository quizSessionRepository;
     private final QuizSessionAnswerRepository quizSessionAnswerRepository;
     private final QuestionOptionRepository questionOptionRepository;
     private final StudentRepository studentRepository;
     private final QuestionGrader questionGrader;
     private final QuestionStatisticsService questionStatisticsService;
-    private final XpService xpService;
+    private final QuizSessionFinisher quizSessionFinisher;
+    private final ApplicationEventPublisher eventPublisher;
     private final QuizSessionMapper quizSessionMapper;
     private final TenantMemberResolver tenantMemberResolver;
     private final Clock clock;
@@ -72,8 +66,18 @@ public class QuizSubmissionServiceImpl implements QuizSubmissionService {
         saveSubmission(session, request, now);
         saveAndGradeAnswers(answers, request.answers(), session.getDurationSeconds());
         questionStatisticsService.recordAnswers(student, answers);
-        finish(session, student, answers);
+        quizSessionFinisher.finishIfCorrected(session, student, answers);
+        queueForGrading(answers, now);
         return quizSessionMapper.toSubmittedResponse(session);
+    }
+
+    /** What no grader could correct on the spot is left to the AI, which starts once this transaction is saved. */
+    private void queueForGrading(List<QuizSessionAnswer> answers, LocalDateTime now) {
+        List<QuizSessionAnswer> waiting = answers.stream().filter(QuizSessionAnswer::isWaitingForGrading).toList();
+        if (!waiting.isEmpty()) {
+            waiting.forEach(answer -> answer.waitForGradingUntil(now));
+            eventPublisher.publishEvent(new AnswersToGrade(waiting.stream().map(QuizSessionAnswer::getId).toList()));
+        }
     }
 
     private static void requireStillAccepted(QuizSession session, LocalDateTime now) {
@@ -173,40 +177,5 @@ public class QuizSubmissionServiceImpl implements QuizSubmissionService {
                         .map(QuestionOption::getId)
                         .collect(Collectors.toSet()),
                 answer.getAnswerText());
-    }
-
-    /** The score and the XP are given only once every answer is corrected. */
-    private void finish(QuizSession session, Student student, List<QuizSessionAnswer> answers) {
-        if (!answers.stream().allMatch(QuizSessionAnswer::isGraded)) {
-            session.setStatus(SessionStatus.GRADING);
-            return;
-        }
-        int correct = (int) answers.stream().filter(QuizSessionAnswer::getCorrect).count();
-        int xp = correct * XP_PER_CORRECT_ANSWER;
-        if (answers.stream().anyMatch(QuizSessionAnswer::isAnswered)) { // an empty quiz earns no bonus
-            xp += bonus(session.getSessionType());
-        }
-        session.setStatus(SessionStatus.GRADED);
-        session.setCorrectAnswers(correct);
-        session.setScorePercentage(percentage(answers));
-        session.setXpEarned(xp);
-        xpService.award(student, xp, XpSource.QUIZ_SESSION, session.getUuid());
-    }
-
-    private static int bonus(SessionType type) {
-        return switch (type) {
-            case DAILY -> XP_DAILY_BONUS;
-            case WEEKLY -> XP_WEEKLY_BONUS;
-            case TRAINING, LESSON -> 0;
-        };
-    }
-
-    /** Based on points, because a written question can be worth more than one. */
-    private static BigDecimal percentage(List<QuizSessionAnswer> answers) {
-        BigDecimal score = answers.stream().map(QuizSessionAnswer::getScore).reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal max = answers.stream().map(QuizSessionAnswer::getMaxScore).reduce(BigDecimal.ZERO, BigDecimal::add);
-        return max.signum() == 0
-                ? BigDecimal.ZERO
-                : score.multiply(BigDecimal.valueOf(100)).divide(max, 2, RoundingMode.HALF_UP);
     }
 }

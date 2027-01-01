@@ -46,6 +46,9 @@ application:
   firebase:
     # Relative to the folder the app is launched in (learncore/). Without the file, notifications go to the log.
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:../../secret/learncore-firebase.json}
+  grading:
+    # Set it in config/application-dev.yml, never here. Without it, essays wait and the rest works.
+    mistral-api-key: ${MISTRAL_API_KEY:}
   cors:
     origins: http://localhost:4200,http://localhost:8080 
   file:
