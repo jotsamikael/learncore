@@ -12,6 +12,7 @@ import { PageCategoryResponse } from '../../models/page-category-response';
 export interface GetCategories$Params {
   name?: string;
   description?: string;
+  parentUuid?: string;
   page?: number;
   size?: number;
   sortBy?: string;
@@ -23,6 +24,7 @@ export function getCategories(http: HttpClient, rootUrl: string, params?: GetCat
   if (params) {
     rb.query('name', params.name, {});
     rb.query('description', params.description, {});
+    rb.query('parentUuid', params.parentUuid, {});
     rb.query('page', params.page, {});
     rb.query('size', params.size, {});
     rb.query('sortBy', params.sortBy, {});

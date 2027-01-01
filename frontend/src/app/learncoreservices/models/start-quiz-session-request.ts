@@ -3,7 +3,10 @@
 
 export interface StartQuizSessionRequest {
   categoryUuid?: string;
-  dailyQuizUuid?: string;
-  sessionType: 'TRAINING' | 'DAILY' | 'WEEKLY';
-  weeklyQuizUuid?: string;
+  difficulty?: 'EASY' | 'MEDIUM' | 'HARD' | 'EXPERT';
+  lessonUuid?: string;
+  mode?: 'RANDOM' | 'MISTAKES' | 'BOOKMARKS' | 'REVIEW';
+  programmeItemUuid?: string;
+  questionCount?: number;
+  sessionType: 'TRAINING' | 'DAILY' | 'WEEKLY' | 'LESSON' | 'DIAGNOSTIC';
 }

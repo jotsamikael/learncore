@@ -8,7 +8,7 @@ export interface QuizSessionResponse {
   dailyQuizUuid?: string;
   durationSeconds?: number;
   scorePercentage?: number;
-  sessionType?: 'TRAINING' | 'DAILY' | 'WEEKLY';
+  sessionType?: 'TRAINING' | 'DAILY' | 'WEEKLY' | 'LESSON' | 'DIAGNOSTIC';
   startedAt?: string;
   totalQuestions?: number;
   uuid?: string;

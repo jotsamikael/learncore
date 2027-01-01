@@ -10,12 +10,14 @@ import { RequestBuilder } from '../../request-builder';
 import { ResetPasswordRequest } from '../../models/reset-password-request';
 
 export interface ResetPassword$Params {
+  tenant?: string;
       body: ResetPasswordRequest
 }
 
 export function resetPassword(http: HttpClient, rootUrl: string, params: ResetPassword$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, resetPassword.PATH, 'post');
   if (params) {
+    rb.query('tenant', params.tenant, {});
     rb.body(params.body, 'application/json');
   }
 

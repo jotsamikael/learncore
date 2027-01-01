@@ -10,12 +10,14 @@ import { RequestBuilder } from '../../request-builder';
 import { ActivateAccountRequest } from '../../models/activate-account-request';
 
 export interface ActivateAccount$Params {
+  tenant?: string;
       body: ActivateAccountRequest
 }
 
 export function activateAccount(http: HttpClient, rootUrl: string, params: ActivateAccount$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, activateAccount.PATH, 'post');
   if (params) {
+    rb.query('tenant', params.tenant, {});
     rb.body(params.body, 'application/json');
   }
 

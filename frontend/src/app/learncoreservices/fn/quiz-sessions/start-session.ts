@@ -7,14 +7,14 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { QuizSessionResponse } from '../../models/quiz-session-response';
+import { StartedQuizResponse } from '../../models/started-quiz-response';
 import { StartQuizSessionRequest } from '../../models/start-quiz-session-request';
 
 export interface StartSession$Params {
       body: StartQuizSessionRequest
 }
 
-export function startSession(http: HttpClient, rootUrl: string, params: StartSession$Params, context?: HttpContext): Observable<StrictHttpResponse<QuizSessionResponse>> {
+export function startSession(http: HttpClient, rootUrl: string, params: StartSession$Params, context?: HttpContext): Observable<StrictHttpResponse<StartedQuizResponse>> {
   const rb = new RequestBuilder(rootUrl, startSession.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
@@ -25,7 +25,7 @@ export function startSession(http: HttpClient, rootUrl: string, params: StartSes
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<QuizSessionResponse>;
+      return r as StrictHttpResponse<StartedQuizResponse>;
     })
   );
 }

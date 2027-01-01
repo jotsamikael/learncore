@@ -31,6 +31,128 @@
     }
   ],
   "paths": {
+    "/student/notifications": {
+      "put": {
+        "tags": [
+          "Student Notifications"
+        ],
+        "operationId": "updateChoices",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChoices"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChoices"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/goal": {
+      "get": {
+        "tags": [
+          "Student Goal"
+        ],
+        "operationId": "getGoal",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Student Goal"
+        ],
+        "operationId": "saveGoal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/devices": {
+      "put": {
+        "tags": [
+          "Student Devices"
+        ],
+        "operationId": "registerDevice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Student Devices"
+        ],
+        "operationId": "removeDevice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/weekly-quizzes": {
       "get": {
         "tags": [
@@ -232,6 +354,29 @@
         }
       }
     },
+    "/student/official-scores": {
+      "post": {
+        "tags": [
+          "Student Goal"
+        ],
+        "operationId": "saveOfficialScore",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficialScoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
     "/roles": {
       "get": {
         "tags": [
@@ -360,7 +505,9 @@
               "enum": [
                 "TRAINING",
                 "DAILY",
-                "WEEKLY"
+                "WEEKLY",
+                "LESSON",
+                "DIAGNOSTIC"
               ]
             }
           },
@@ -445,7 +592,57 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QuizSessionResponse"
+                  "$ref": "#/components/schemas/StartedQuizResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quiz-sessions/{uuid}/submission": {
+      "post": {
+        "tags": [
+          "Quiz Sessions"
+        ],
+        "operationId": "submit",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitQuizRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Corrected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedQuizResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Saved, correction still in progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedQuizResponse"
                 }
               }
             }
@@ -620,6 +817,29 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/question-reports": {
+      "post": {
+        "tags": [
+          "Question Reports"
+        ],
+        "operationId": "reportQuestion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportQuestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
           }
         }
       }
@@ -989,6 +1209,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StaffResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mini-games/{uuid}/results": {
+      "post": {
+        "tags": [
+          "Mini Games"
+        ],
+        "operationId": "saveResult",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMiniGameResultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiniGameResultResponse"
                 }
               }
             }
@@ -1696,6 +1956,14 @@
             }
           },
           {
+            "name": "parentUuid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
@@ -1947,6 +2215,16 @@
           "Authentication"
         ],
         "operationId": "resetPassword",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2185,6 +2463,16 @@
           "Authentication"
         ],
         "operationId": "activateAccount",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2323,6 +2611,57 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StaffResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/mini-games": {
+      "get": {
+        "tags": [
+          "Mini Games Management"
+        ],
+        "operationId": "listMiniGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminMiniGameResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mini Games Management"
+        ],
+        "operationId": "createMiniGame",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMiniGameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMiniGameResponse"
                 }
               }
             }
@@ -2501,6 +2840,27 @@
           }
         }
       },
+      "delete": {
+        "tags": [
+          "User Profile"
+        ],
+        "operationId": "deleteMyAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
       "patch": {
         "tags": [
           "User Profile"
@@ -2674,6 +3034,29 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/questions/category": {
+      "patch": {
+        "tags": [
+          "Questions"
+        ],
+        "operationId": "moveQuestions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveQuestionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -3610,6 +3993,148 @@
         }
       }
     },
+    "/admin/question-reports/{questionUuid}": {
+      "patch": {
+        "tags": [
+          "Question Reports Management"
+        ],
+        "operationId": "closeReports",
+        "parameters": [
+          {
+            "name": "questionUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseReportsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/admin/mini-games/{uuid}": {
+      "get": {
+        "tags": [
+          "Mini Games Management"
+        ],
+        "operationId": "getMiniGame",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMiniGameResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mini Games Management"
+        ],
+        "operationId": "deleteMiniGame",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Mini Games Management"
+        ],
+        "operationId": "updateMiniGame",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMiniGameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMiniGameResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weekly-quizzes/current": {
+      "get": {
+        "tags": [
+          "Current Exam"
+        ],
+        "operationId": "getCurrentExam",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentExamResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/me/permissions": {
       "get": {
         "tags": [
@@ -3656,6 +4181,229 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/programme/today": {
+      "get": {
+        "tags": [
+          "Student Programme"
+        ],
+        "operationId": "getToday",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyProgrammeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/profile": {
+      "get": {
+        "tags": [
+          "Student Profile"
+        ],
+        "operationId": "getProfile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/leaderboard": {
+      "get": {
+        "tags": [
+          "Student Leaderboard"
+        ],
+        "operationId": "getLeaderboard",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "WEEK",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH",
+                "ALL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentLeaderboardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/home": {
+      "get": {
+        "tags": [
+          "Student Home"
+        ],
+        "operationId": "getHome",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentHomeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/competencies": {
+      "get": {
+        "tags": [
+          "Student Competencies"
+        ],
+        "operationId": "getCompetencies",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubjectCompetenciesResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/student/categories": {
+      "get": {
+        "tags": [
+          "Student Categories"
+        ],
+        "operationId": "getCategories_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudentCategoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats/mini-games": {
+      "get": {
+        "tags": [
+          "Mini Games"
+        ],
+        "operationId": "getStats",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiniGameStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quiz-sessions/{uuid}/review": {
+      "get": {
+        "tags": [
+          "Quiz Sessions"
+        ],
+        "operationId": "getReview",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizReviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quiz-sessions/{uuid}/result": {
+      "get": {
+        "tags": [
+          "Quiz Sessions"
+        ],
+        "operationId": "getResult",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizResultResponse"
                 }
               }
             }
@@ -3776,6 +4524,62 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/PermissionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mini-games": {
+      "get": {
+        "tags": [
+          "Mini Games"
+        ],
+        "operationId": "getGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MiniGameResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mini-games/{uuid}/questions": {
+      "get": {
+        "tags": [
+          "Mini Games"
+        ],
+        "operationId": "drawQuestions",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuizQuestionResponse"
                   }
                 }
               }
@@ -4001,6 +4805,183 @@
         }
       }
     },
+    "/admin/students/{uuid}/progress": {
+      "get": {
+        "tags": [
+          "Student Follow-up"
+        ],
+        "operationId": "getProgress",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentProgressResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/student-follow-up": {
+      "get": {
+        "tags": [
+          "Student Follow-up"
+        ],
+        "operationId": "getFollowUp",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INACTIVE",
+                "BEHIND",
+                "ON_TRACK",
+                "NO_GOAL"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentFollowUpResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/question-reports": {
+      "get": {
+        "tags": [
+          "Question Reports Management"
+        ],
+        "operationId": "getReportedQuestions",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "RESOLVED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageReportedQuestionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/bookmarks/{uuid}": {
       "delete": {
         "tags": [
@@ -4027,6 +5008,96 @@
   },
   "components": {
     "schemas": {
+      "NotificationChoices": {
+        "type": "object",
+        "properties": {
+          "dailyQuizReminder": {
+            "type": "boolean"
+          },
+          "weeklyQuizOpening": {
+            "type": "boolean"
+          },
+          "resultsAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dailyQuizReminder",
+          "resultsAvailable",
+          "weeklyQuizOpening"
+        ]
+      },
+      "GoalRequest": {
+        "type": "object",
+        "properties": {
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "targetScore": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 0
+          },
+          "dailyMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previousScore": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "dailyMinutes"
+        ]
+      },
+      "GoalResponse": {
+        "type": "object",
+        "properties": {
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "targetScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dailyMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previousScore": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RegisterDeviceRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 0,
+            "pattern": "[\\x21-\\x7E]*"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS"
+            ]
+          }
+        },
+        "required": [
+          "platform",
+          "token"
+        ]
+      },
       "CreateWeeklyQuizRequest": {
         "type": "object",
         "properties": {
@@ -4094,6 +5165,25 @@
             "format": "int32"
           }
         }
+      },
+      "OfficialScoreRequest": {
+        "type": "object",
+        "properties": {
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "examDate",
+          "score"
+        ]
       },
       "CreateRoleRequest": {
         "type": "object",
@@ -4167,16 +5257,42 @@
             "enum": [
               "TRAINING",
               "DAILY",
-              "WEEKLY"
+              "WEEKLY",
+              "LESSON",
+              "DIAGNOSTIC"
             ]
+          },
+          "lessonUuid": {
+            "type": "string"
           },
           "categoryUuid": {
             "type": "string"
           },
-          "dailyQuizUuid": {
-            "type": "string"
+          "mode": {
+            "type": "string",
+            "enum": [
+              "RANDOM",
+              "MISTAKES",
+              "BOOKMARKS",
+              "REVIEW"
+            ]
           },
-          "weeklyQuizUuid": {
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "EASY",
+              "MEDIUM",
+              "HARD",
+              "EXPERT"
+            ]
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 50,
+            "minimum": 1
+          },
+          "programmeItemUuid": {
             "type": "string"
           }
         },
@@ -4184,7 +5300,99 @@
           "sessionType"
         ]
       },
-      "QuizSessionResponse": {
+      "Correction": {
+        "type": "object",
+        "properties": {
+          "correctOptionUuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "explanation": {
+            "type": "string"
+          }
+        }
+      },
+      "Option": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "optionText": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "QuizQuestionResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "questionType": {
+            "type": "string",
+            "enum": [
+              "MCQ",
+              "TRUE_OR_FALSE",
+              "STRUCTURAL",
+              "ESSAY"
+            ]
+          },
+          "difficultyLevel": {
+            "type": "string",
+            "enum": [
+              "EASY",
+              "MEDIUM",
+              "HARD",
+              "EXPERT"
+            ]
+          },
+          "questionText": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "multipleAnswers": {
+            "type": "boolean"
+          },
+          "answerFormat": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "NUMBER"
+            ]
+          },
+          "bookmarkUuid": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "correction": {
+            "$ref": "#/components/schemas/Correction"
+          }
+        }
+      },
+      "StartedQuizResponse": {
         "type": "object",
         "properties": {
           "uuid": {
@@ -4195,25 +5403,123 @@
             "enum": [
               "TRAINING",
               "DAILY",
-              "WEEKLY"
+              "WEEKLY",
+              "LESSON",
+              "DIAGNOSTIC"
             ]
           },
-          "categoryUuid": {
-            "type": "string"
-          },
-          "dailyQuizUuid": {
-            "type": "string"
-          },
-          "weeklyQuizUuid": {
-            "type": "string"
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
           },
           "startedAt": {
             "type": "string",
             "format": "date-time"
           },
-          "completedAt": {
+          "timeLimitSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuizQuestionResponse"
+            }
+          }
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "questionUuid": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selectedOptionUuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "answerText": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 0
+          },
+          "timeSpentSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "questionUuid"
+        ]
+      },
+      "Client": {
+        "type": "object",
+        "properties": {
+          "appVersion": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          },
+          "platform": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          },
+          "wentOffline": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SubmitQuizRequest": {
+        "type": "object",
+        "properties": {
+          "finishedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "client": {
+            "$ref": "#/components/schemas/Client"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "maxItems": 200,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "answers"
+        ]
+      },
+      "SubmittedQuizResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
           },
           "totalQuestions": {
             "type": "integer",
@@ -4226,11 +5532,11 @@
           "scorePercentage": {
             "type": "number"
           },
-          "xpEarned": {
+          "durationSeconds": {
             "type": "integer",
             "format": "int32"
           },
-          "durationSeconds": {
+          "xpEarned": {
             "type": "integer",
             "format": "int32"
           }
@@ -4461,6 +5767,34 @@
             }
           }
         }
+      },
+      "ReportQuestionRequest": {
+        "type": "object",
+        "properties": {
+          "questionUuid": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "WRONG_ANSWER",
+              "UNCLEAR",
+              "UNREADABLE",
+              "UNFAIR_GRADE",
+              "OTHER"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "questionUuid",
+          "reason"
+        ]
       },
       "CreateQuestionOptionForm": {
         "type": "object",
@@ -4705,6 +6039,69 @@
           "roles"
         ]
       },
+      "SaveMiniGameResultRequest": {
+        "type": "object",
+        "properties": {
+          "clientResultId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 0
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100000,
+            "minimum": 0
+          },
+          "correct": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 0
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3600,
+            "minimum": 0
+          },
+          "playedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "clientResultId",
+          "correct",
+          "durationSeconds",
+          "score",
+          "total"
+        ]
+      },
+      "MiniGameResultResponse": {
+        "type": "object",
+        "properties": {
+          "gameUuid": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bestScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newRecord": {
+            "type": "boolean"
+          }
+        }
+      },
       "CreateLessonRequest": {
         "type": "object",
         "properties": {
@@ -4857,6 +6254,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "xpEarned": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -5052,6 +6453,10 @@
           "languageUuid": {
             "type": "string"
           },
+          "competency": {
+            "type": "boolean",
+            "description": "A competency of its parent subject; false by default"
+          },
           "image": {
             "type": "string",
             "format": "binary",
@@ -5093,6 +6498,13 @@
           },
           "languageCode": {
             "type": "string"
+          },
+          "competency": {
+            "type": "boolean"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -5118,6 +6530,12 @@
             "type": "string"
           },
           "questionText": {
+            "type": "string"
+          },
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
             "type": "string"
           }
         }
@@ -5176,6 +6594,11 @@
       "ResetPasswordRequest": {
         "type": "object",
         "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
           "token": {
             "type": "string",
             "minLength": 1
@@ -5187,6 +6610,7 @@
           }
         },
         "required": [
+          "email",
           "newPassword",
           "token"
         ]
@@ -5207,39 +6631,38 @@
       "StudentRegistrationRequest": {
         "type": "object",
         "properties": {
-          "firstname": {
-            "type": "string",
-            "minLength": 1
-          },
-          "lastname": {
-            "type": "string",
-            "minLength": 1
-          },
-          "dateOfBirth": {
-            "type": "string",
-            "format": "date"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "minLength": 1
-          },
           "username": {
             "type": "string",
             "maxLength": 50,
             "minLength": 0
           },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 150,
+            "minLength": 0
+          },
           "password": {
             "type": "string",
-            "maxLength": 2147483647,
-            "minLength": 8
+            "minLength": 1
+          },
+          "firstname": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "lastname": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
           }
         },
         "required": [
-          "dateOfBirth",
           "email",
-          "firstname",
-          "lastname",
           "password",
           "username"
         ]
@@ -5290,14 +6713,160 @@
       "ActivateAccountRequest": {
         "type": "object",
         "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
           "token": {
             "type": "string",
             "minLength": 1
           }
         },
         "required": [
+          "email",
           "token"
         ]
+      },
+      "CalculationSettings": {
+        "type": "object",
+        "properties": {
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADDITION",
+                "SUBTRACTION",
+                "MULTIPLICATION",
+                "DIVISION"
+              ]
+            },
+            "minItems": 1
+          },
+          "maxNumber": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 10000,
+            "minimum": 2
+          }
+        },
+        "required": [
+          "maxNumber",
+          "operations"
+        ]
+      },
+      "CreateMiniGameRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SPEED_QUIZ",
+              "CALCULATION"
+            ]
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3600,
+            "minimum": 10
+          },
+          "displayOrder": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 0
+          },
+          "speedQuiz": {
+            "$ref": "#/components/schemas/SpeedQuizSettings"
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/CalculationSettings"
+          }
+        },
+        "required": [
+          "durationSeconds",
+          "name",
+          "type"
+        ]
+      },
+      "SpeedQuizSettings": {
+        "type": "object",
+        "properties": {
+          "categoryUuid": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminMiniGameResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SPEED_QUIZ",
+              "CALCULATION"
+            ]
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "displayOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "speedQuiz": {
+            "$ref": "#/components/schemas/SpeedQuiz"
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/Calculation"
+          }
+        }
+      },
+      "Calculation": {
+        "type": "object",
+        "properties": {
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADDITION",
+                "SUBTRACTION",
+                "MULTIPLICATION",
+                "DIVISION"
+              ]
+            }
+          },
+          "maxNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SpeedQuiz": {
+        "type": "object",
+        "properties": {
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          }
+        }
       },
       "UpdateWeeklyQuizRequest": {
         "type": "object",
@@ -5468,6 +7037,29 @@
           "difficultyLevel",
           "questionText",
           "questionType"
+        ]
+      },
+      "MoveQuestionsRequest": {
+        "type": "object",
+        "properties": {
+          "questionUuids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "categoryUuid": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "categoryUuid",
+          "questionUuids"
         ]
       },
       "UpdateQuestionOptionForm": {
@@ -5675,6 +7267,10 @@
           "languageUuid": {
             "type": "string"
           },
+          "competency": {
+            "type": "boolean",
+            "description": "A competency of its parent subject; unchanged when missing"
+          },
           "image": {
             "type": "string",
             "format": "binary",
@@ -5755,6 +7351,54 @@
           }
         }
       },
+      "CloseReportsRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "RESOLVED",
+              "REJECTED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "UpdateMiniGameRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3600,
+            "minimum": 10
+          },
+          "displayOrder": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 1000,
+            "minimum": 0
+          },
+          "speedQuiz": {
+            "$ref": "#/components/schemas/SpeedQuizSettings"
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/CalculationSettings"
+          }
+        },
+        "required": [
+          "durationSeconds",
+          "name"
+        ]
+      },
       "PageWeeklyQuizResponse": {
         "type": "object",
         "properties": {
@@ -5780,9 +7424,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -5792,6 +7433,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -5811,17 +7455,17 @@
           "sort": {
             "$ref": "#/components/schemas/SortObject"
           },
-          "unpaged": {
-            "type": "boolean"
-          },
           "paged": {
             "type": "boolean"
           },
-          "pageNumber": {
+          "unpaged": {
+            "type": "boolean"
+          },
+          "pageSize": {
             "type": "integer",
             "format": "int32"
           },
-          "pageSize": {
+          "pageNumber": {
             "type": "integer",
             "format": "int32"
           }
@@ -5833,11 +7477,55 @@
           "empty": {
             "type": "boolean"
           },
-          "unsorted": {
-            "type": "boolean"
-          },
           "sorted": {
             "type": "boolean"
+          },
+          "unsorted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CurrentExamResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewAvailableAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "myStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sessionUuid": {
+            "type": "string"
           }
         }
       },
@@ -5866,9 +7554,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -5878,6 +7563,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -5908,6 +7596,547 @@
           }
         }
       },
+      "DailyProgrammeResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "targetScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "remainingMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "REVIEW",
+              "COMPETENCY",
+              "LESSON",
+              "DAILY_QUIZ"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "DUE",
+              "WEAKEST"
+            ]
+          },
+          "targetUuid": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Mastery": {
+        "type": "object",
+        "properties": {
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "answeredQuestions": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "StudentProfileResponse": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "xp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "xpToNextLevel": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "streakDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sessionsToday": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "studySeconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bestCategory": {
+            "$ref": "#/components/schemas/Mastery"
+          },
+          "mastery": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mastery"
+            }
+          },
+          "subscriptionType": {
+            "type": "string",
+            "enum": [
+              "FREE"
+            ]
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/NotificationChoices"
+          }
+        }
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "xp": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "me": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "xp": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "xpToNextRank": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "StudentLeaderboardResponse": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "DAY",
+              "WEEK",
+              "MONTH",
+              "ALL"
+            ]
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            }
+          },
+          "me": {
+            "$ref": "#/components/schemas/Me"
+          }
+        }
+      },
+      "DailyQuizCard": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "sessionUuid": {
+            "type": "string"
+          }
+        }
+      },
+      "Goal": {
+        "type": "object",
+        "properties": {
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "LastActivity": {
+        "type": "object",
+        "properties": {
+          "sessionUuid": {
+            "type": "string"
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": [
+              "TRAINING",
+              "DAILY",
+              "WEEKLY",
+              "LESSON",
+              "DIAGNOSTIC"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
+          },
+          "scorePercentage": {
+            "type": "number"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NextLessonResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalLessons": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estimatedReadMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProgrammeSummary": {
+        "type": "object",
+        "properties": {
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "doneItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "remainingMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Streak": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activeDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      },
+      "StudentHomeResponse": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "xp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/Streak"
+          },
+          "dailyQuiz": {
+            "$ref": "#/components/schemas/DailyQuizCard"
+          },
+          "todayLesson": {
+            "$ref": "#/components/schemas/NextLessonResponse"
+          },
+          "weeklyQuiz": {
+            "$ref": "#/components/schemas/WeeklyQuizCard"
+          },
+          "lastActivity": {
+            "$ref": "#/components/schemas/LastActivity"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "officialScoreDue": {
+            "type": "boolean"
+          },
+          "diagnosticStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
+          },
+          "programme": {
+            "$ref": "#/components/schemas/ProgrammeSummary"
+          }
+        }
+      },
+      "WeeklyQuizCard": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
+          },
+          "sessionUuid": {
+            "type": "string"
+          }
+        }
+      },
+      "Competency": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "TO_WORK",
+              "CONSOLIDATE",
+              "MASTERED"
+            ]
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "answeredQuestions": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SubjectCompetenciesResponse": {
+        "type": "object",
+        "properties": {
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "competencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Competency"
+            }
+          }
+        }
+      },
+      "StudentCategoryResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "completedLessons": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalLessons": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mistakesToReview": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "questionsToReview": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GameStats": {
+        "type": "object",
+        "properties": {
+          "gameUuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SPEED_QUIZ",
+              "CALCULATION"
+            ]
+          },
+          "gamesPlayed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bestScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "accuracyPercentage": {
+            "type": "number"
+          }
+        }
+      },
+      "MiniGameStatsResponse": {
+        "type": "object",
+        "properties": {
+          "gamesPlayed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalDurationSeconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameStats"
+            }
+          }
+        }
+      },
       "PageRoleResponse": {
         "type": "object",
         "properties": {
@@ -5933,9 +8162,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -5945,6 +8171,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -5979,9 +8208,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -5992,11 +8218,186 @@
             "type": "integer",
             "format": "int32"
           },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
           },
           "empty": {
             "type": "boolean"
+          }
+        }
+      },
+      "QuizSessionResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": [
+              "TRAINING",
+              "DAILY",
+              "WEEKLY",
+              "LESSON",
+              "DIAGNOSTIC"
+            ]
+          },
+          "categoryUuid": {
+            "type": "string"
+          },
+          "dailyQuizUuid": {
+            "type": "string"
+          },
+          "weeklyQuizUuid": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalQuestions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correctAnswers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scorePercentage": {
+            "type": "number"
+          },
+          "xpEarned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "QuizReviewResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": [
+              "TRAINING",
+              "DAILY",
+              "WEEKLY",
+              "LESSON",
+              "DIAGNOSTIC"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          }
+        }
+      },
+      "CategoryResult": {
+        "type": "object",
+        "properties": {
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "totalQuestions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "correctAnswers": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "QuizResultResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": [
+              "TRAINING",
+              "DAILY",
+              "WEEKLY",
+              "LESSON",
+              "DIAGNOSTIC"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "GRADING",
+              "GRADED"
+            ]
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalQuestions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correctAnswers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scorePercentage": {
+            "type": "number"
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "xpEarned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "participants": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reviewAvailableAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryResult"
+            }
           }
         }
       },
@@ -6025,9 +8426,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6037,6 +8435,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6071,9 +8472,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6083,6 +8481,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6165,9 +8566,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6177,6 +8575,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6211,9 +8612,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6223,6 +8621,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6257,9 +8658,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6269,6 +8667,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6323,6 +8724,34 @@
           }
         }
       },
+      "MiniGameResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SPEED_QUIZ",
+              "CALCULATION"
+            ]
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "speedQuiz": {
+            "$ref": "#/components/schemas/SpeedQuiz"
+          },
+          "calculation": {
+            "$ref": "#/components/schemas/Calculation"
+          }
+        }
+      },
       "PageLessonResponse": {
         "type": "object",
         "properties": {
@@ -6348,9 +8777,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6360,6 +8786,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6394,9 +8823,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6406,6 +8832,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6491,9 +8920,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6503,6 +8929,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6537,9 +8966,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6549,6 +8975,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6583,9 +9012,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6595,6 +9021,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6629,9 +9058,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6641,6 +9067,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6675,9 +9104,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6687,6 +9113,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6721,9 +9150,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6733,6 +9159,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6767,9 +9196,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
           "first": {
             "type": "boolean"
           },
@@ -6779,6 +9205,9 @@
           "numberOfElements": {
             "type": "integer",
             "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
           },
           "pageable": {
             "$ref": "#/components/schemas/PageableObject"
@@ -6884,6 +9313,164 @@
           }
         }
       },
+      "Score": {
+        "type": "object",
+        "properties": {
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StudentProgressResponse": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/GoalResponse"
+          },
+          "officialScores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Score"
+            }
+          },
+          "mastery": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mastery"
+            }
+          },
+          "weakestCompetencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mastery"
+            }
+          },
+          "recentQuizzes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LastActivity"
+            }
+          }
+        }
+      },
+      "PageRow": {
+        "type": "object",
+        "properties": {
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Row": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INACTIVE",
+              "BEHIND",
+              "ON_TRACK",
+              "NO_GOAL"
+            ]
+          },
+          "examDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "programmeDaysDone": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "officialScore": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StudentFollowUpResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "students": {
+            "$ref": "#/components/schemas/PageRow"
+          }
+        }
+      },
       "TenantStaffDetailsResponse": {
         "type": "object",
         "properties": {
@@ -6925,6 +9512,150 @@
             "format": "date-time"
           }
         }
+      },
+      "PageReportedQuestionResponse": {
+        "type": "object",
+        "properties": {
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportedQuestionResponse"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "WRONG_ANSWER",
+              "UNCLEAR",
+              "UNREADABLE",
+              "UNFAIR_GRADE",
+              "OTHER"
+            ]
+          },
+          "comment": {
+            "type": "string"
+          },
+          "reportedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportedQuestionResponse": {
+        "type": "object",
+        "properties": {
+          "questionUuid": {
+            "type": "string"
+          },
+          "questionText": {
+            "type": "string"
+          },
+          "categoryUuid": {
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "reportCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mainReason": {
+            "type": "string",
+            "enum": [
+              "WRONG_ANSWER",
+              "UNCLEAR",
+              "UNREADABLE",
+              "UNFAIR_GRADE",
+              "OTHER"
+            ]
+          },
+          "lastReportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "studentsAnswered": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "studentsCorrect": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Report"
+            }
+          }
+        }
+      },
+      "DeleteAccountRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "RemoveDeviceRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "token"
+        ]
       }
     },
     "securitySchemes": {

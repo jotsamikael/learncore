@@ -10,4 +10,5 @@ export interface StudentLessonDetailResponse {
   status?: 'COMPLETED' | 'AVAILABLE' | 'LOCKED';
   title?: string;
   uuid?: string;
+  xpEarned?: number;
 }

@@ -10,7 +10,7 @@ import { RequestBuilder } from '../../request-builder';
 import { PageQuizSessionResponse } from '../../models/page-quiz-session-response';
 
 export interface GetSessions$Params {
-  sessionType?: 'TRAINING' | 'DAILY' | 'WEEKLY';
+  sessionType?: 'TRAINING' | 'DAILY' | 'WEEKLY' | 'LESSON' | 'DIAGNOSTIC';
   completed?: boolean;
   page?: number;
   size?: number;
