@@ -1,12 +1,14 @@
 package com.dodibo.learncore.elearningcore.category;
 
 import com.dodibo.learncore.common.tenant.TenantStaffResolver;
+import com.dodibo.learncore.elearningcore.category.dto.CategoryCount;
 import com.dodibo.learncore.elearningcore.category.dto.CategoryResponse;
 import com.dodibo.learncore.elearningcore.category.dto.CreateCategoryRequest;
 import com.dodibo.learncore.elearningcore.category.dto.FindCategoriesQuery;
 import com.dodibo.learncore.elearningcore.category.dto.UpdateCategoryRequest;
 import com.dodibo.learncore.elearningcore.language.Language;
 import com.dodibo.learncore.elearningcore.language.LanguageRepository;
+import com.dodibo.learncore.elearningcore.lesson.LessonRepository;
 import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.exception.ResourceAlreadyExistsException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
@@ -23,7 +25,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +35,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final LanguageRepository languageRepository;
+    private final LessonRepository lessonRepository;
     private final CategoryMapper categoryMapper;
     private final TenantStaffResolver tenantStaffResolver;
     private final FileUploadService fileUploadService;
@@ -45,6 +50,9 @@ public class CategoryServiceImpl implements CategoryService {
         }
         Category parent = resolveParent(createCategoryRequest.parentUuid(), tenant.getId(), null);
         Language language = resolveLanguage(createCategoryRequest.languageUuid(), tenant.getId());
+        if (Boolean.TRUE.equals(createCategoryRequest.competency())) {
+            requireSubject(parent);
+        }
         String imageUrl = uploadImageIfPresent(image);
         Category category = categoryMapper.toEntity(
                 createCategoryRequest, tenant, parent, language, imageUrl);
@@ -56,8 +64,9 @@ public class CategoryServiceImpl implements CategoryService {
     public Page<CategoryResponse> getCategories(FindCategoriesQuery query) {
         Tenant tenant = tenantStaffResolver.requireCallerTenant();
         Specification<Category> spec = CategorySpecification.fromQuery(query, tenant.getId());
+        Map<Long, Long> questionCounts = questionCounts(tenant.getId());
         return categoryRepository.findAll(spec, query.toPageable())
-                .map(this::toResponseWithChildren);
+                .map(category -> toResponseWithChildren(category, new HashSet<>(), questionCounts));
     }
 
     @Override
@@ -77,6 +86,10 @@ public class CategoryServiceImpl implements CategoryService {
         Category parent = resolveParent(request.parentUuid(), tenant.getId(), uuid);
         Language language = resolveLanguage(request.languageUuid(), tenant.getId());
         categoryMapper.applyUpdate(category, request, parent, language);
+        if (category.isCompetency()) {
+            requireSubject(parent);
+            requireNoContentOfASubject(category);
+        }
         if (image != null && !image.isEmpty()) {
             category.setImageUrl(fileUploadService.uploadImage(image, FilePurpose.CATEGORY_IMAGE).url());
         }
@@ -87,15 +100,21 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public void deleteCategory(String uuid) {
         Category category = requireCategory(uuid);
+        if (categoryRepository.existsByParent_IdAndCompetencyTrueAndIsDeletedFalse(category.getId())) {
+            throw new OperationNotPermittedException("Delete or move the competencies of this category first");
+        }
+        if (category.isCompetency() && questionCounts(category.getTenant().getId()).containsKey(category.getId())) {
+            throw new OperationNotPermittedException("Move the questions of this competency first");
+        }
         category.setDeleted(true);
         categoryRepository.save(category);
     }
 
     private CategoryResponse toResponseWithChildren(Category category) {
-        return toResponseWithChildren(category, new HashSet<>());
+        return toResponseWithChildren(category, new HashSet<>(), questionCounts(category.getTenant().getId()));
     }
 
-    private CategoryResponse toResponseWithChildren(Category category, Set<Long> visited) {
+    private CategoryResponse toResponseWithChildren(Category category, Set<Long> visited, Map<Long, Long> questionCounts) {
         if (category == null) {
             return null;
         }
@@ -105,9 +124,31 @@ public class CategoryServiceImpl implements CategoryService {
         List<CategoryResponse> children = categoryRepository
                 .findByTenantIdAndParent_IdAndIsDeletedFalseOrderByNameAsc(category.getTenant().getId(), category.getId())
                 .stream()
-                .map(child -> toResponseWithChildren(child, visited))
+                .map(child -> toResponseWithChildren(child, visited, questionCounts))
                 .toList();
-        return categoryMapper.toResponse(category, children);
+        return categoryMapper.toResponse(
+                category, children, questionCounts.getOrDefault(category.getId(), 0L));
+    }
+
+    private Map<Long, Long> questionCounts(Long tenantId) {
+        return categoryRepository.countQuestions(tenantId).stream()
+                .collect(Collectors.toMap(CategoryCount::categoryId, CategoryCount::count));
+    }
+
+    private static void requireSubject(Category parent) {
+        if (parent == null) {
+            throw new OperationNotPermittedException("Choose the parent category: a competency belongs to a subject");
+        }
+    }
+
+    /** Students would no longer find these lessons and sub-categories, which hang on a subject. */
+    private void requireNoContentOfASubject(Category category) {
+        if (categoryRepository.existsByParent_IdAndIsDeletedFalse(category.getId())) {
+            throw new OperationNotPermittedException("A category with sub-categories cannot be a competency");
+        }
+        if (lessonRepository.countByCategory_IdAndIsDeletedFalse(category.getId()) > 0) {
+            throw new OperationNotPermittedException("A category with lessons cannot be a competency");
+        }
     }
 
     private String uploadImageIfPresent(MultipartFile image) {
@@ -130,8 +171,12 @@ public class CategoryServiceImpl implements CategoryService {
         if (currentUuid != null && parentUuid.equals(currentUuid)) {
             throw new OperationNotPermittedException("Category cannot be its own parent");
         }
-        return categoryRepository.findByUuidAndTenantIdAndIsDeletedFalse(parentUuid, tenantId)
+        Category parent = categoryRepository.findByUuidAndTenantIdAndIsDeletedFalse(parentUuid, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Parent category not found: " + parentUuid));
+        if (parent.isCompetency()) {
+            throw new OperationNotPermittedException("A competency cannot have sub-categories");
+        }
+        return parent;
     }
 
     private Language resolveLanguage(String languageUuid, Long tenantId) {

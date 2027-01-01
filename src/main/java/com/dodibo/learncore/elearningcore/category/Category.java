@@ -35,6 +35,10 @@ public class Category extends BaseEntity {
     @JoinColumn(name = "parent_id")
     private Category parent;
 
+    /** A skill inside its parent, the subject: "Pourcentages" in "Calcul". Results count for the subject too. */
+    @Column(nullable = false)
+    private boolean competency;
+
     @ManyToOne(fetch = FetchType.LAZY) //Many categories can be linked to a category
     @JoinColumn(name = "language_id")
     private Language language;

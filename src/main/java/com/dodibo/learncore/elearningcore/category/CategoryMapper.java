@@ -13,10 +13,10 @@ import java.util.List;
 public class CategoryMapper {
 
     public CategoryResponse toResponse(Category category) {
-        return toResponse(category, List.of());
+        return toResponse(category, List.of(), 0);
     }
 
-    public CategoryResponse toResponse(Category category, List<CategoryResponse> categoryResponses) {
+    public CategoryResponse toResponse(Category category, List<CategoryResponse> categoryResponses, long questionCount) {
         if (category == null) {
             return null;
         }
@@ -31,7 +31,9 @@ public class CategoryMapper {
                 parent != null ? parent.getUuid() : null,
                 parent != null ? parent.getName() : null,
                 language != null ? language.getUuid() : null,
-                language != null ? language.getCode() : null
+                language != null ? language.getCode() : null,
+                category.isCompetency(),
+                questionCount
                 //categoryResponses == null ? List.of() : categoryResponses
         );
     }
@@ -48,6 +50,7 @@ public class CategoryMapper {
                 .imageUrl(imageUrl)
                 .parent(parent)
                 .language(language)
+                .competency(Boolean.TRUE.equals(request.competency()))
                 .build();
     }
 
@@ -57,5 +60,8 @@ public class CategoryMapper {
         category.setDescription(request.description());
         category.setParent(parent);
         category.setLanguage(language);
+        if (request.competency() != null) {
+            category.setCompetency(request.competency());
+        }
     }
 }

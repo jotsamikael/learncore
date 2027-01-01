@@ -27,10 +27,13 @@ public class UpdateCategoryForm {
 
     private String languageUuid;
 
+    @Schema(description = "A competency of its parent subject; unchanged when missing")
+    private Boolean competency;
+
     @Schema(type = "string", format = "binary", description = "Category image file")
     private MultipartFile image;
 
     public UpdateCategoryRequest toRequest() {
-        return new UpdateCategoryRequest(name, slug, description, parentUuid, languageUuid);
+        return new UpdateCategoryRequest(name, slug, description, parentUuid, languageUuid, competency);
     }
 }

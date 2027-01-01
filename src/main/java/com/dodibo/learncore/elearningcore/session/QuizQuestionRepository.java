@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -35,6 +36,13 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
               EXISTS (
                       SELECT 1 FROM UserQuestionStatistics s
                       WHERE s.question = q AND s.user.id = :userId AND s.attempts > 0 AND s.sm2Repetitions = 0)
+            """;
+
+    /** The day of the next review, planned by UserQuestionStatistics.recordAnswer, has come. */
+    String IS_DUE = """
+              EXISTS (
+                      SELECT 1 FROM UserQuestionStatistics s
+                      WHERE s.question = q AND s.user.id = :userId AND s.nextReviewAt < :tomorrow)
             """;
 
     /** @param examsFrom first week_start whose questions must stay secret */
@@ -100,4 +108,13 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
             @Param("tenantId") Long tenantId,
             @Param("userId") Long userId,
             @Param("examsFrom") LocalDate examsFrom);
+
+    /** The questions to review today in each category. */
+    @Query("SELECT new com.dodibo.learncore.elearningcore.category.dto.CategoryCount(q.category.id, COUNT(q)) "
+            + "FROM Question q " + TRAINING_QUESTIONS + " AND " + IS_DUE + " GROUP BY q.category.id")
+    List<CategoryCount> countDueByCategory(
+            @Param("tenantId") Long tenantId,
+            @Param("userId") Long userId,
+            @Param("examsFrom") LocalDate examsFrom,
+            @Param("tomorrow") LocalDateTime tomorrow);
 }

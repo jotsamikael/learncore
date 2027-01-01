@@ -38,6 +38,7 @@ public class StudentCategoryServiceImpl implements StudentCategoryService {
     /**
      * The categories a student can open: those without sub-categories, where the lessons are, and any other
      * one that has lessons of its own. The levels above ("Tage Mage", then its sections) only group them.
+     * Competencies are not listed: they are inside their subject.
      */
     @Override
     public List<StudentCategoryResponse> getCategories() {
@@ -48,30 +49,36 @@ public class StudentCategoryServiceImpl implements StudentCategoryService {
                 .findByTenantIdAndIsDeletedFalse(student.getTenantId()).stream()
                 .collect(Collectors.toMap(Category::getId, Function.identity()));
         Set<Long> parentIds = categories.values().stream()
-                .filter(category -> category.getParent() != null)
+                .filter(category -> category.getParent() != null && !category.isCompetency())
                 .map(category -> category.getParent().getId())
                 .collect(Collectors.toSet());
         Map<Long, CategoryLessonCount> lessons = lessonRepository
                 .countByCategory(student.getTenantId(), student.getId()).stream()
                 .collect(Collectors.toMap(CategoryLessonCount::categoryId, Function.identity()));
-        Map<Long, Long> mistakes = countMistakes(student, categories);
+        LocalDate today = LocalDate.now(clock);
+        LocalDate examsFrom = WeeklyQuiz.oldestSecretWeekStart(today);
+        Map<Long, Long> mistakes = withSubCategories(categories, quizQuestionRepository
+                .countMistakesByCategory(student.getTenantId(), student.getId(), examsFrom));
+        Map<Long, Long> toReview = withSubCategories(categories, quizQuestionRepository.countDueByCategory(
+                student.getTenantId(), student.getId(), examsFrom, today.plusDays(1).atStartOfDay()));
 
         return categories.values().stream()
+                .filter(category -> !category.isCompetency())
                 .filter(category -> !parentIds.contains(category.getId()) || lessons.containsKey(category.getId()))
                 .map(category -> toResponse(category, categories,
                         lessons.getOrDefault(category.getId(), new CategoryLessonCount(category.getId(), 0, 0)),
-                        mistakes.getOrDefault(category.getId(), 0L)))
+                        mistakes.getOrDefault(category.getId(), 0L),
+                        toReview.getOrDefault(category.getId(), 0L)))
                 .sorted(Comparator.comparing(StudentCategoryResponse::sectionName,
                                 Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
                         .thenComparing(StudentCategoryResponse::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 
-    /** Each category also counts the mistakes of its sub-categories, because training on it includes them. */
-    private Map<Long, Long> countMistakes(Student student, Map<Long, Category> categories) {
+    /** Each category also counts the questions of its sub-categories, because training on it includes them. */
+    private static Map<Long, Long> withSubCategories(Map<Long, Category> categories, List<CategoryCount> counts) {
         Map<Long, Long> totals = new HashMap<>();
-        for (CategoryCount own : quizQuestionRepository.countMistakesByCategory(
-                student.getTenantId(), student.getId(), WeeklyQuiz.oldestSecretWeekStart(LocalDate.now(clock)))) {
+        for (CategoryCount own : counts) {
             Set<Long> visited = new HashSet<>(); // stops if two categories were ever each other's parent
             Category category = categories.get(own.categoryId());
             while (category != null && visited.add(category.getId())) {
@@ -83,11 +90,12 @@ public class StudentCategoryServiceImpl implements StudentCategoryService {
     }
 
     private static StudentCategoryResponse toResponse(
-            Category category, Map<Long, Category> categories, CategoryLessonCount lessons, long mistakes) {
+            Category category, Map<Long, Category> categories, CategoryLessonCount lessons,
+            long mistakes, long toReview) {
         Category section = parentOf(category, categories);
         return new StudentCategoryResponse(category.getUuid(), category.getName().strip(), category.getSlug(),
                 category.getImageUrl(), section == null ? null : section.getName().strip(),
-                lessons.completed(), lessons.total(), mistakes);
+                lessons.completed(), lessons.total(), mistakes, toReview);
     }
 
     /** Null at the top level, or when the parent was deleted. */

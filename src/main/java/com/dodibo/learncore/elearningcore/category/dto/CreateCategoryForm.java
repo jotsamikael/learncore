@@ -27,10 +27,13 @@ public class CreateCategoryForm {
 
     private String languageUuid;
 
+    @Schema(description = "A competency of its parent subject; false by default")
+    private Boolean competency;
+
     @Schema(type = "string", format = "binary", description = "Category image file")
     private MultipartFile image;
 
     public CreateCategoryRequest toRequest() {
-        return new CreateCategoryRequest(name, slug, description, parentUuid, languageUuid);
+        return new CreateCategoryRequest(name, slug, description, parentUuid, languageUuid, competency);
     }
 }

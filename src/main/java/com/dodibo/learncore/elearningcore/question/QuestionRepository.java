@@ -16,6 +16,8 @@ public interface QuestionRepository extends JpaRepository<Question, Long>, JpaSp
 
     Optional<Question> findByUuidAndTenantIdAndIsDeletedFalse(String uuid, Long tenantId);
 
+    List<Question> findByTenantIdAndUuidInAndIsDeletedFalse(Long tenantId, Collection<String> uuids);
+
     /** The written config comes too: otherwise each question would cost one more query. */
     @EntityGraph(attributePaths = {"category", "writtenAnswerConfig"})
     List<Question> findWithCategoryByIdIn(Collection<Long> ids);

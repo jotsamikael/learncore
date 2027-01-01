@@ -1,15 +1,16 @@
 package com.dodibo.learncore.elearningcore.question;
 
-import org.springdoc.core.annotations.ParameterObject;
 import com.dodibo.learncore.elearningcore.question.dto.CreateQuestionForm;
 import com.dodibo.learncore.elearningcore.question.dto.FindQuestionQuery;
 import com.dodibo.learncore.elearningcore.question.dto.GetQuestionResponse;
+import com.dodibo.learncore.elearningcore.question.dto.MoveQuestionsRequest;
 import com.dodibo.learncore.elearningcore.question.dto.UpdateQuestionForm;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -70,6 +71,14 @@ public class QuestionController {
             @Valid @ModelAttribute UpdateQuestionForm form,
             @RequestParam(value = "image", required = false) MultipartFile image) {
         return ResponseEntity.ok(questionService.updateQuestion(uuid, questionFormMapper.toUpdateDto(form), image));
+    }
+
+    @PatchMapping(value = "category", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("@authz.can('" + TENANT_QUESTION_UPDATE + "')")
+    public ResponseEntity<Void> moveQuestions(@RequestBody @Valid MoveQuestionsRequest request) {
+        questionService.moveQuestions(request);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("{uuid}")

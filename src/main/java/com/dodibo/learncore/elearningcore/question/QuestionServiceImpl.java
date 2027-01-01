@@ -6,6 +6,7 @@ import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.question.dto.CreateQuestionDto;
 import com.dodibo.learncore.elearningcore.question.dto.FindQuestionQuery;
 import com.dodibo.learncore.elearningcore.question.dto.GetQuestionResponse;
+import com.dodibo.learncore.elearningcore.question.dto.MoveQuestionsRequest;
 import com.dodibo.learncore.elearningcore.question.dto.UpdateQuestionDto;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.fileUpload.FilePurpose;
@@ -17,6 +18,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 @Service
 @RequiredArgsConstructor
@@ -70,6 +75,22 @@ public class QuestionServiceImpl implements QuestionService {
         }
         Question saved = questionRepository.save(question);
         return questionMapper.toResponse(requireQuestionWithWrittenConfig(saved.getUuid(), tenant.getId()));
+    }
+
+    @Override
+    @Transactional
+    public void moveQuestions(MoveQuestionsRequest request) {
+        Tenant tenant = tenantStaffResolver.requireCallerTenant();
+        Category category = requireCategory(request.categoryUuid(), tenant.getId());
+        List<Question> questions = questionRepository
+                .findByTenantIdAndUuidInAndIsDeletedFalse(tenant.getId(), request.questionUuids());
+        if (questions.size() != request.questionUuids().size()) {
+            Set<String> missing = new TreeSet<>(request.questionUuids());
+            questions.forEach(question -> missing.remove(question.getUuid()));
+            throw new ResourceNotFoundException("Questions not found: " + String.join(", ", missing));
+        }
+        questions.forEach(question -> question.setCategory(category));
+        questionRepository.saveAll(questions);
     }
 
     @Override

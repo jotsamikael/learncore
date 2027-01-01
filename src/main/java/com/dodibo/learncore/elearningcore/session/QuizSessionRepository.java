@@ -1,6 +1,7 @@
 package com.dodibo.learncore.elearningcore.session;
 
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse;
+import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.lesson.dto.CategoryActivity;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -55,12 +56,13 @@ public interface QuizSessionRepository extends JpaRepository<QuizSession, Long>,
             """)
     List<LocalDate> findActiveDates(@Param("userId") Long userId);
 
+    /** Training on a competency counts for its subject, where the lessons are. */
     @Query("""
-            SELECT new com.dodibo.learncore.elearningcore.lesson.dto.CategoryActivity(s.category.id, MAX(s.completedAt))
-            FROM QuizSession s
-            WHERE s.user.id = :userId AND s.isDeleted = false
-              AND s.completedAt IS NOT NULL AND s.category IS NOT NULL
-            GROUP BY s.category.id
+            SELECT new com.dodibo.learncore.elearningcore.lesson.dto.CategoryActivity(c.id, MAX(s.completedAt))
+            FROM QuizSession s JOIN s.category own
+            """ + CategoryRepository.JOIN_SUBJECT + """
+            WHERE s.user.id = :userId AND s.isDeleted = false AND s.completedAt IS NOT NULL
+            GROUP BY c.id
             """)
     List<CategoryActivity> findLastActivityByCategory(@Param("userId") Long userId);
 

@@ -34,5 +34,10 @@ public record StudentProfileResponse(
      * @param answeredQuestions different questions answered
      */
     public record Mastery(String categoryUuid, String categoryName, BigDecimal percentage, long answeredQuestions) {
+
+        public static Mastery of(CategoryMastery category) {
+            return new Mastery(category.categoryUuid(), category.categoryName().strip(), category.percentage(),
+                    category.answered());
+        }
     }
 }

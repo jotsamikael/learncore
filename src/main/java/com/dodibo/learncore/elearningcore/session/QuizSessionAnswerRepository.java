@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.session;
 
+import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -57,10 +58,12 @@ public interface QuizSessionAnswerRepository extends JpaRepository<QuizSessionAn
             """)
     List<QuizSessionAnswer> findAllForReview(@Param("sessionId") Long sessionId);
 
+    /** One row per subject: the answers of its competencies are added to it. */
     @Query("""
             SELECT new com.dodibo.learncore.elearningcore.session.dto.QuizResultResponse$CategoryResult(
                 c.uuid, c.name, COUNT(a), SUM(CASE WHEN a.correct = true THEN 1L ELSE 0L END))
-            FROM QuizSessionAnswer a JOIN a.question q JOIN q.category c
+            FROM QuizSessionAnswer a JOIN a.question q JOIN q.category own
+            """ + CategoryRepository.JOIN_SUBJECT + """
             WHERE a.quizSession.id = :sessionId
             GROUP BY c.id, c.uuid, c.name
             ORDER BY c.name

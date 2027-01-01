@@ -18,6 +18,9 @@ public record CreateCategoryRequest(
 
         String parentUuid,
 
-        String languageUuid
+        String languageUuid,
+
+        /* false by default */
+        Boolean competency
 ) {
 }

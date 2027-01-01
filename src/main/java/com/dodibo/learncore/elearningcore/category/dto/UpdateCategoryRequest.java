@@ -8,6 +8,8 @@ public record UpdateCategoryRequest(
         @NotNull @NotBlank String slug,
         @NotNull @NotBlank String description,
         String parentUuid,
-        String languageUuid
+        String languageUuid,
+        /* unchanged when missing */
+        Boolean competency
 ) {
 }

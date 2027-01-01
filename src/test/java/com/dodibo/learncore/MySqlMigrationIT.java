@@ -42,6 +42,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
+import com.dodibo.learncore.elearningcore.competency.StudentCompetencyService;
 import com.dodibo.learncore.elearningcore.question_report.QuestionReportService;
 import com.dodibo.learncore.elearningcore.question_report.dto.CloseReportsRequest;
 import com.dodibo.learncore.elearningcore.question_report.dto.FindReportsQuery;
@@ -197,6 +198,7 @@ class MySqlMigrationIT {
     @Autowired StudentProfileService studentProfileService;
     @Autowired BookmarkService bookmarkService;
     @Autowired QuestionReportService questionReportService;
+    @Autowired StudentCompetencyService studentCompetencyService;
     @Autowired UserService userService;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MiniGameRepository miniGameRepository;
@@ -209,7 +211,7 @@ class MySqlMigrationIT {
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("15");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -347,7 +349,26 @@ class MySqlMigrationIT {
         assertThat(home.lastActivity().sessionUuid()).isEqualTo(sessionUuid);
 
         assertThat(studentCategoryService.getCategories()).containsExactly(new StudentCategoryResponse(
-                category.getUuid(), category.getName(), category.getSlug(), null, null, 0, 0, 0));
+                category.getUuid(), category.getName(), category.getSlug(), null, null, 0, 0, 0, 0));
+
+        // Once the question is in a competency, its results still count for the subject
+        Category competency = categoryRepository.save(Category.builder().tenant(category.getTenant()).name("Skill")
+                .slug("skill").parent(category).competency(true).build());
+        Question moved = questionRepository.findAll().stream()
+                .filter(q -> q.getCategory().getId().equals(category.getId())).findFirst().orElseThrow();
+        moved.setCategory(competency);
+        questionRepository.save(moved);
+        assertThat(quizResultService.getResult(sessionUuid).byCategory())
+                .extracting(QuizResultResponse.CategoryResult::categoryUuid).containsExactly(category.getUuid());
+        assertThat(studentProfileService.getProfile().mastery()).extracting("categoryUuid")
+                .containsExactly(category.getUuid());
+        assertThat(studentCompetencyService.getCompetencies()).singleElement().satisfies(subject -> {
+            assertThat(subject.categoryUuid()).isEqualTo(category.getUuid());
+            assertThat(subject.competencies()).extracting("uuid", "answeredQuestions")
+                    .containsExactly(tuple(competency.getUuid(), 1L));
+        });
+        assertThat(studentCategoryService.getCategories()).hasSize(1);
+        assertThat(studentHomeService.getHome().lastActivity().sessionUuid()).isEqualTo(sessionUuid);
 
         // Training goes through the drawing query, whose SQL differs between H2 and MySQL
         SecurityContextHolder.getContext().setAuthentication(

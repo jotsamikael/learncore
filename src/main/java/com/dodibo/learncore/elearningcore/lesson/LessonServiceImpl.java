@@ -8,6 +8,7 @@ import com.dodibo.learncore.elearningcore.lesson.dto.CreateLessonRequest;
 import com.dodibo.learncore.elearningcore.lesson.dto.FindLessonQuery;
 import com.dodibo.learncore.elearningcore.lesson.dto.LessonResponse;
 import com.dodibo.learncore.elearningcore.lesson.dto.UpdateLessonRequest;
+import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.tenant.Tenant;
 import lombok.RequiredArgsConstructor;
@@ -125,7 +126,11 @@ public class LessonServiceImpl implements LessonService {
     }
 
     private Category requireCategory(String categoryUuid, Long tenantId) {
-        return categoryRepository.findByUuidAndTenantIdAndIsDeletedFalse(categoryUuid, tenantId)
+        Category category = categoryRepository.findByUuidAndTenantIdAndIsDeletedFalse(categoryUuid, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + categoryUuid));
+        if (category.isCompetency()) {
+            throw new OperationNotPermittedException("Lessons belong to a subject, not to a competency");
+        }
+        return category;
     }
 }

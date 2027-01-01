@@ -2,7 +2,7 @@
 
 Mockups: https://claude.ai/artifact/681HtsbneMe66rpw2F7SFh (green = exists, purple = changes, orange = new).
 
-**Built so far: group 1.** The other groups are a proposal. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
+**Built so far: groups 1 and 2.** The other groups are a proposal. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
 Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 ## 1. Features, in build order
@@ -45,7 +45,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 | `GET /student/home` | `goal`, `officialScoreDue` (3), `diagnosticStatus` (4), `programme` (5) | 3, 4, 5 |
 | `POST /quiz-sessions` | `DIAGNOSTIC` type (4), `REVIEW` mode and `programmeItemUuid` (5) | 4, 5 |
 
-**Why group 2 touches so many:** `GET /student/categories` only lists categories without sub-categories. If you add "Pourcentages" under "Calcul" today, "Calcul" is replaced by its competencies in the app (unless it has its own lessons), and the profile and results split the same way. The `competency` flag prevents this. Do not create these sub-categories before group 2 is built.
+**Why group 2 touches so many:** `GET /student/categories` only lists categories without sub-categories. If you add "Pourcentages" under "Calcul" today, "Calcul" is replaced by its competencies in the app (unless it has its own lessons), and the profile and results split the same way. The `competency` flag prevents this. **Built:** create them with `competency` set to true.
 
 ## 4. Requests and responses
 
@@ -84,9 +84,18 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 - `percentage`: same rule as the profile, the questions whose last answer was right.
 - `status`: `UNKNOWN` under 5 answered questions, `TO_WORK` under 50 %, `CONSOLIDATE` under 80 %, then `MASTERED`.
+- Subjects by name; in each one, the weakest competency first and the `UNKNOWN` ones last. Competencies without any question are left out.
+- Permission: `tenant.session.read`, which students already have.
 - To train on one: `POST /quiz-sessions` with `TRAINING` and its `uuid` as `categoryUuid`. This already works.
 
-**`PATCH /questions/category`** `{ "questionUuids": ["qu-1", "qu-2"], "categoryUuid": "ca-11" }`: 100 questions at most, all or none.
+**`PATCH /questions/category`** `{ "questionUuids": ["qu-1", "qu-2"], "categoryUuid": "ca-11" }`: 100 questions at most, all or none. `204` without a body. Permission: `tenant.question.update`.
+
+**`POST` and `PATCH /categories`**: `competency` is a form field. Missing means false when creating, and unchanged when editing.
+
+- A competency needs a parent, which cannot be a competency. It cannot have sub-categories or lessons.
+- A subject with competencies, or a competency with questions, cannot be deleted. Move the questions first.
+- `questionCount` only counts the category's own questions, not those of its sub-categories.
+- New filter: `GET /categories?parentUuid=` lists the sub-categories of a subject.
 
 **`GET` and `PUT /student/goal`**
 
@@ -149,7 +158,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 | Table | Change | Group |
 |---|---|---|
 | `question_reports` | new: student, question, reason, comment, status, dates | 1 |
-| `category` | `competency` added | 2 |
+| `category` | `competency` added (`V16`) | 2 |
 | `student_goals` | new: student (unique), exam date, target, daily minutes, previous score | 3 |
 | `official_scores` | new: student and exam date (unique together), score | 3 |
 | `quiz_session` | `DIAGNOSTIC` added to `session_type` | 4 |

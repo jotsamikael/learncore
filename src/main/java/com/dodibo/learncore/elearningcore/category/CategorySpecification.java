@@ -12,7 +12,8 @@ public final class CategorySpecification {
         return Specification.where(belongsToTenant(tenantId))
                 .and(notDeleted())
                 .and(hasName(query.getName()))
-                .and(hasDescription(query.getDescription()));
+                .and(hasDescription(query.getDescription()))
+                .and(hasParentUuid(query.getParentUuid()));
     }
 
     private static Specification<Category> belongsToTenant(Long tenantId) {
@@ -27,6 +28,12 @@ public final class CategorySpecification {
         return (root, cq, cb) -> name == null || name.isBlank()
                 ? cb.conjunction()
                 : cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%");
+    }
+
+    private static Specification<Category> hasParentUuid(String parentUuid) {
+        return (root, cq, cb) -> parentUuid == null || parentUuid.isBlank()
+                ? cb.conjunction()
+                : cb.equal(root.get("parent").get("uuid"), parentUuid);
     }
 
     private static Specification<Category> hasDescription(String description) {

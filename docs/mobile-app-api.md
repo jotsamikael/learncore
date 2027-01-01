@@ -140,6 +140,7 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 
 - `rank` and `participants`: `DAILY` and `WEEKLY` only, otherwise `null`. Equal scores share the same rank. They change while other students submit.
 - `reviewAvailableAt`: `WEEKLY` only. Before this moment, hide the "Mes réponses" button or show the date.
+- `byCategory`: one row per subject. The questions of its competencies count for it.
 - While `GRADING`: scores and rank are `null`, `xpEarned` is 0, `byCategory` is empty.
 
 `GET .../review`
@@ -184,12 +185,13 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 
 ```json
 [{ "uuid": "ca-1", "name": "Calcul", "slug": "calcul", "imageUrl": null, "sectionName": "Résolution de problèmes",
-   "completedLessons": 2, "totalLessons": 8, "mistakesToReview": 4 }]
+   "completedLessons": 2, "totalLessons": 8, "mistakesToReview": 4, "questionsToReview": 6 }]
 ```
 
-- The subjects a student can open: the categories without sub-categories, and any other one that has its own lessons. Upper levels such as "Tage Mage" only group them: use `sectionName` (the parent, or `null`). Sorted by section, then by name.
+- The subjects a student can open: the categories without sub-categories, and any other one that has its own lessons. Competencies are not listed and do not count as sub-categories here. Upper levels such as "Tage Mage" only group them: use `sectionName` (the parent, or `null`). Sorted by section, then by name.
 - `uuid` works for `GET /lesson-path?categoryUuid=` and for a `TRAINING` session.
 - `mistakesToReview`: how many questions the `MISTAKES` mode can draw. At 0, disable the button: starting would return `404`. A mistake disappears once the student answers it correctly.
+- `questionsToReview`: questions already answered, right or wrong, whose review day has come. The training mode that draws them comes with group 5 of `guided-programme-api.md`.
 - `imageUrl` can be `null`: show a default picture.
 
 **`GET /weekly-quizzes/current`**
@@ -221,6 +223,7 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 
 - `percentage`: among the questions the student has answered in the subject, those whose last answer was right. Correcting a mistake raises it.
 - `mastery`: only subjects with at least one answer, best first. Empty for a new student.
+- `mastery`: one row per subject. The questions of its competencies count for it.
 - `bestCategory`: the best subject with at least 5 answered questions, otherwise `null`.
 - `sessionsToday`: quizzes finished today, of any type. `studySeconds`: time spent on quizzes and mini-games since the beginning. Reading lessons is not timed.
 - `streakDays`: same rule as `streak.days` in `GET /student/home`.

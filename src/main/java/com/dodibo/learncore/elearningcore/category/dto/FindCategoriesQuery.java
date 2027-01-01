@@ -10,5 +10,6 @@ public class FindCategoriesQuery extends PaginationQuery {
 
     private String name;
     private String description;
+    private String parentUuid;
 
 }
