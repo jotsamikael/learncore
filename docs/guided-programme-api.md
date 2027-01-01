@@ -2,7 +2,7 @@
 
 Mockups: https://claude.ai/artifact/681HtsbneMe66rpw2F7SFh (green = exists, purple = changes, orange = new).
 
-**Built so far: groups 1 to 5.** The other groups are a proposal. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
+**The backend of all 6 groups is built.** In the back office, only group 1 has its page. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
 Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 ## 1. Features, in build order
@@ -14,7 +14,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 | 3 | Goal and official score (**built**) | Exam date, target, daily time; the real score afterwards | 3 | 1 |
 | 4 | Starting test (**built**) | Finds the weak subjects on day one | 0 | 3 |
 | 5 | Programme of the day (**built**) | Tells each student what to do today | 1 | 2 |
-| 6 | Student follow-up | Shows staff who has stopped or is falling behind | 2 | 0 |
+| 6 | Student follow-up (**built**) | Shows staff who has stopped or is falling behind | 2 | 0 |
 
 `GET /student/home`, `POST /quiz-sessions` and the quiz result change in several groups, so the last column adds up to more than 8.
 
@@ -158,12 +158,30 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 ```json
 { "summary": { "INACTIVE": 4, "BEHIND": 6, "ON_TRACK": 17, "NO_GOAL": 3 },
   "students": { "content": [{ "uuid": "us-1", "username": "Jeanne", "email": "jeanne@exemple.fr", "status": "INACTIVE",
-                              "daysLeft": 12, "lastActivityAt": "2026-12-25T18:00:00", "programmeDaysDone": 0, "officialScore": null }] } }
+                              "examDate": "2027-01-12", "daysLeft": 12, "lastActivityAt": "2026-12-25T18:00:00", "programmeDaysDone": 0, "officialScore": null }] } }
 ```
 
 - `INACTIVE`: no activity for 3 days. `NO_GOAL`: active, but no goal. `BEHIND`: programme finished on fewer than 3 of the last 7 days. Otherwise `ON_TRACK`. The first rule that fits wins.
+- Activity: the last quiz submitted or lesson completed, by calendar day. Registration counts too, so a new student has 3 days before being `INACTIVE`. Mini-games do not count.
+- `BEHIND` needs 7 days since the student's first programme. The last 7 days include today, and a day only counts when every step was done.
+- Order: `INACTIVE`, `BEHIND`, `ON_TRACK`, `NO_GOAL`, and those not seen for the longest time first. `status` is optional, and `summary` always counts everyone. Blocked accounts and those never activated are left out.
+- After their exam, `daysLeft` stays at 0 and students usually become `INACTIVE`: `examDate` tells them apart.
+- `officialScore`: the score of the latest exam, or `null`.
+- Permission for both endpoints: `tenant.student-progress.read`, given to `TENANT_ADMIN`.
 
 **`GET /admin/students/{uuid}/progress`**: goal, official scores, mastery per subject, the 5 weakest competencies and the last 10 quizzes.
+
+```json
+{ "uuid": "us-1", "username": "Jeanne", "email": "jeanne@exemple.fr",
+  "goal": { "examDate": "2027-01-12", "targetScore": 380, "dailyMinutes": 30, "previousScore": 290 },
+  "officialScores": [{ "examDate": "2026-10-10", "score": 290 }],
+  "mastery": [{ "categoryUuid": "ca-1", "categoryName": "Calcul", "percentage": 72.00, "answeredQuestions": 50 }],
+  "weakestCompetencies": [{ "categoryUuid": "ca-21", "categoryName": "Parité et divisibilité", "percentage": 28.00, "answeredQuestions": 18 }],
+  "recentQuizzes": [{ "sessionUuid": "qs-9", "sessionType": "TRAINING", "label": "Logique", "questionCount": 15,
+                      "status": "GRADED", "scorePercentage": 80, "completedAt": "2026-12-25T18:00:00" }] }
+```
+
+- `goal` is `null` before the student saves one. A competency needs 5 answers to be listed. `404` for a student of another academy.
 
 ## 5. Database
 
@@ -176,7 +194,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 | `quiz_session` | `DIAGNOSTIC` added to `session_type` | 4 |
 | `daily_programmes`, `daily_programme_items` | new: student and date (unique together), then the steps | 5 |
 
-New permissions: `tenant.question-report.create` (students), `tenant.question-report.read` and `tenant.question-report.update` (staff) exist; `tenant.student-progress.read` comes with group 6. Account deletion must also erase the new student tables.
+New permissions: `tenant.question-report.create` (students), `tenant.question-report.read` and `tenant.question-report.update` (staff) exist; so does `tenant.student-progress.read` (`TENANT_ADMIN`). Account deletion must also erase the new student tables.
 
 ## 6. Not now
 

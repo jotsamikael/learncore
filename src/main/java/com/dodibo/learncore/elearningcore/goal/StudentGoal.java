@@ -41,8 +41,12 @@ public class StudentGoal {
     @Column(name = "previous_score")
     private Integer previousScore;
 
-    /** 0 on the day of the exam and after it; null without a date. */
     public Long daysLeft(LocalDate today) {
+        return daysLeft(examDate, today);
+    }
+
+    /** 0 on the day of the exam and after it; null without a date. */
+    public static Long daysLeft(LocalDate examDate, LocalDate today) {
         return examDate == null ? null : Math.max(0, ChronoUnit.DAYS.between(today, examDate));
     }
 }

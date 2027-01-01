@@ -43,6 +43,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
 import com.dodibo.learncore.elearningcore.competency.StudentCompetencyService;
+import com.dodibo.learncore.elearningcore.follow_up.StudentFollowUpService;
+import com.dodibo.learncore.elearningcore.follow_up.dto.FindFollowUpQuery;
+import com.dodibo.learncore.elearningcore.follow_up.dto.FollowUpStatus;
 import com.dodibo.learncore.elearningcore.goal.StudentGoalService;
 import com.dodibo.learncore.elearningcore.goal.dto.GoalRequest;
 import com.dodibo.learncore.elearningcore.goal.dto.OfficialScoreRequest;
@@ -205,6 +208,7 @@ class MySqlMigrationIT {
     @Autowired StudentCompetencyService studentCompetencyService;
     @Autowired StudentGoalService studentGoalService;
     @Autowired DailyProgrammeService dailyProgrammeService;
+    @Autowired StudentFollowUpService studentFollowUpService;
     @Autowired UserService userService;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MiniGameRepository miniGameRepository;
@@ -217,7 +221,7 @@ class MySqlMigrationIT {
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("19");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("20");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -644,6 +648,24 @@ class MySqlMigrationIT {
         assertThat(uuids).hasSize(1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM daily_programmes WHERE student_id = ?",
                 Long.class, student.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void followUpQueriesRunOnMySql() throws Exception {
+        Category category = newCategory();
+        newMcq(category);
+        Student student = newStudent(category.getTenant());
+        lessonRepository.save(lesson(category, 1));
+        as(student, () -> dailyProgrammeService.getToday());
+        Staff staff = userRepository.save(Staff.builder().tenant(category.getTenant()).firstname("A").lastname("B")
+                .email(UUID.randomUUID() + "@test.local").password("x").roles(List.of()).build());
+
+        var followUp = as(staff, () -> studentFollowUpService.getFollowUp(new FindFollowUpQuery()));
+        assertThat(followUp.students().getContent()).singleElement().satisfies(row -> {
+            assertThat(row.status()).isEqualTo(FollowUpStatus.NO_GOAL);
+            assertThat(row.programmeDaysDone()).isZero();
+        });
+        assertThat(as(staff, () -> studentFollowUpService.getProgress(student.getUuid())).recentQuizzes()).isEmpty();
     }
 
     @Test

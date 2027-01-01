@@ -61,4 +61,8 @@ public class DailyProgrammeItem {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "quiz_session_id")
     private QuizSession quizSession;
+
+    /** REVIEW only: nothing was left to review, although the student did not start this step. */
+    @Column(name = "reviewed_elsewhere", nullable = false)
+    private boolean reviewedElsewhere;
 }

@@ -43,6 +43,7 @@ public final class PermissionCodes {
     //student permissions
     public static final String TENANT_STUDENT_READ = "tenant.student.read";
     public static final String TENANT_STUDENT_UPDATE= "tenant.student.update";
+    public static final String TENANT_STUDENT_PROGRESS_READ = "tenant.student-progress.read";
 
     //language perimissions
     public static final String TENANT_LANGUAGE_READ = "tenant.language.read";
@@ -131,6 +132,7 @@ public final class PermissionCodes {
             ADMIN_ROLE_DELETE,
             TENANT_STUDENT_READ,
             TENANT_STUDENT_UPDATE,
+            TENANT_STUDENT_PROGRESS_READ,
             TENANT_LANGUAGE_READ,
             TENANT_LANGUAGE_CREATE,
             TENANT_LANGUAGE_UPDATE,
@@ -197,6 +199,7 @@ public final class PermissionCodes {
             ADMIN_ROLE_DELETE,
             TENANT_STUDENT_READ,
             TENANT_STUDENT_UPDATE,
+            TENANT_STUDENT_PROGRESS_READ,
             TENANT_LANGUAGE_READ,
             TENANT_LANGUAGE_CREATE,
             TENANT_LANGUAGE_UPDATE,

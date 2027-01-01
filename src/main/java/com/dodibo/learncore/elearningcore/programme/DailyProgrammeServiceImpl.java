@@ -6,6 +6,7 @@ import com.dodibo.learncore.elearningcore.goal.StudentGoalRepository;
 import com.dodibo.learncore.elearningcore.lesson.UserLessonProgressRepository;
 import com.dodibo.learncore.elearningcore.programme.dto.DailyProgrammeResponse;
 import com.dodibo.learncore.elearningcore.programme.dto.ProgrammeSummary;
+import com.dodibo.learncore.elearningcore.programme.enums.ProgrammeItemType;
 import com.dodibo.learncore.elearningcore.session.QuizQuestionPicker;
 import com.dodibo.learncore.elearningcore.session.QuizSession;
 import com.dodibo.learncore.elearningcore.session.QuizSessionRepository;
@@ -76,6 +77,9 @@ public class DailyProgrammeServiceImpl implements DailyProgrammeService {
         List<DailyProgrammeResponse.Item> steps = new ArrayList<>();
         for (DailyProgrammeItem item : items) {
             boolean done = isDone(item, student);
+            if (done && item.getType() == ProgrammeItemType.REVIEW && item.getQuizSession() == null) {
+                item.setReviewedElsewhere(true); // for the staff's follow-up, which looks at past days
+            }
             if (done || canStillBeDone(item, today)) {
                 steps.add(toResponse(item, done));
             }
@@ -112,7 +116,8 @@ public class DailyProgrammeServiceImpl implements DailyProgrammeService {
     private boolean isDone(DailyProgrammeItem item, Student student) {
         return switch (item.getType()) {
             // The student may also have reviewed everything in a training of their own
-            case REVIEW -> isSubmitted(item.getQuizSession()) || item.getQuizSession() == null
+            case REVIEW -> isSubmitted(item.getQuizSession()) || item.isReviewedElsewhere()
+                    || item.getQuizSession() == null
                     && quizQuestionPicker.countTrainingQuestions(student, null, TrainingMode.REVIEW) == 0;
             case COMPETENCY -> isSubmitted(item.getQuizSession());
             case LESSON -> userLessonProgressRepository
