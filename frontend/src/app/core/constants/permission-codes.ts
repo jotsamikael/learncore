@@ -35,6 +35,18 @@ export const PermissionCodes = {
   TENANT_LESSON_CREATE: 'tenant.lesson.create',
   TENANT_LESSON_UPDATE: 'tenant.lesson.update',
   TENANT_LESSON_DELETE: 'tenant.lesson.delete',
+  TENANT_DAILY_QUIZ_READ: 'tenant.daily-quiz.read',
+  TENANT_DAILY_QUIZ_CREATE: 'tenant.daily-quiz.create',
+  TENANT_DAILY_QUIZ_UPDATE: 'tenant.daily-quiz.update',
+  TENANT_DAILY_QUIZ_DELETE: 'tenant.daily-quiz.delete',
+  TENANT_WEEKLY_QUIZ_READ: 'tenant.weekly-quiz.read',
+  TENANT_WEEKLY_QUIZ_CREATE: 'tenant.weekly-quiz.create',
+  TENANT_WEEKLY_QUIZ_UPDATE: 'tenant.weekly-quiz.update',
+  TENANT_WEEKLY_QUIZ_DELETE: 'tenant.weekly-quiz.delete',
+  TENANT_MINI_GAME_READ: 'tenant.mini-game.read',
+  TENANT_MINI_GAME_CREATE: 'tenant.mini-game.create',
+  TENANT_MINI_GAME_UPDATE: 'tenant.mini-game.update',
+  TENANT_MINI_GAME_DELETE: 'tenant.mini-game.delete',
 } as const;
 
 export type PermissionCode = typeof PermissionCodes[keyof typeof PermissionCodes];

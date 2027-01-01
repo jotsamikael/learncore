@@ -168,10 +168,51 @@
           <li [ngbNavItem]="2">
             <a ngbNavLink>Security</a>
             <ng-template ngbNavContent>
-              <div class="pt-3 text-muted">
-                <p class="mb-2">Password and security settings will appear here.</p>
-                <p class="small mb-0">Use the account change-password flow to update your credentials.</p>
-              </div>
+              <form class="profile-form pt-3" [formGroup]="passwordForm" (ngSubmit)="submitPassword()">
+                @if (passwordError) {
+                  <div class="alert alert-danger py-2 small">{{ passwordError }}</div>
+                }
+                <div class="mb-3">
+                  <label class="form-label" for="currentPassword">Current password</label>
+                  <input
+                    id="currentPassword"
+                    type="password"
+                    class="form-control profile-input"
+                    autocomplete="current-password"
+                    formControlName="currentPassword"
+                    [class.is-invalid]="passwordSubmitted && passwordForm.controls.currentPassword.invalid"
+                  />
+                  <div class="invalid-feedback">Enter your current password.</div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="newPassword">New password</label>
+                  <input
+                    id="newPassword"
+                    type="password"
+                    class="form-control profile-input"
+                    autocomplete="new-password"
+                    formControlName="newPassword"
+                    [class.is-invalid]="passwordSubmitted && passwordForm.controls.newPassword.invalid"
+                  />
+                  <div class="invalid-feedback">Use at least 8 characters.</div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="confirmation">Confirm the new password</label>
+                  <input
+                    id="confirmation"
+                    type="password"
+                    class="form-control profile-input"
+                    autocomplete="new-password"
+                    formControlName="confirmation"
+                    [class.is-invalid]="passwordSubmitted && passwordsDiffer"
+                  />
+                  <div class="invalid-feedback">The two passwords are different.</div>
+                </div>
+                <p class="text-muted small">You will be signed out on every device and will sign in again.</p>
+                <button type="submit" class="btn btn-primary profile-submit px-4" [disabled]="passwordSaving">
+                  {{ passwordSaving ? 'Saving…' : 'Change password' }}
+                </button>
+              </form>
             </ng-template>
           </li>
         </ul>

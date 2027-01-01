@@ -45,6 +45,16 @@ const routes: Routes = [
   {
     path: "superadminlogin",
     component: SuperadminloginComponent
+  },
+  {
+    path: "forgot-password",
+    loadComponent: () => import('./reset-password/reset-password.component').then(m => m.ResetPasswordComponent),
+    data: { step: 'request' }
+  },
+  {
+    path: "reset-password",
+    loadComponent: () => import('./reset-password/reset-password.component').then(m => m.ResetPasswordComponent),
+    data: { step: 'reset' }
   }
 
 ];

@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { PermissionCodes } from '../../core/constants/permission-codes';
 import { PermissionGuard } from '../../core/guards/permission.guard';
 import { DashboardComponent } from './dashboard/dashboard.component';
-import { FeaturePlaceholderComponent } from './feature-placeholder/feature-placeholder.component';
 import { TenantsComponent } from './tenants/tenants.component';
 import { PlatformStaffComponent } from './platform-staff/platform-staff.component';
 import { TenantStaffComponent } from './tenant-staff/tenant-staff.component';
@@ -15,6 +14,9 @@ import { QuestionReportComponent } from './question-report/question-report.compo
 import { CategoryComponent } from './category/category.component';
 import { LanguagesComponent } from './language/language.component';
 import { LessonComponent } from './lesson/lesson.component';
+import { MiniGamesComponent } from './mini-games/mini-games.component';
+import { QuizzesComponent } from './quizzes/quizzes.component';
+import { TenantSettingsComponent } from './tenant-settings/tenant-settings.component';
 const routes: Routes = [
   {
     path: '',
@@ -79,6 +81,35 @@ const routes: Routes = [
         },
       },
       {
+        path: 'daily-quizzes',
+        component: QuizzesComponent,
+        data: {
+          title: 'Daily quizzes',
+          kind: 'daily',
+          permissions: [PermissionCodes.TENANT_DAILY_QUIZ_READ],
+          scope: 'tenant',
+        },
+      },
+      {
+        path: 'weekly-exams',
+        component: QuizzesComponent,
+        data: {
+          title: 'Weekly exams',
+          kind: 'weekly',
+          permissions: [PermissionCodes.TENANT_WEEKLY_QUIZ_READ],
+          scope: 'tenant',
+        },
+      },
+      {
+        path: 'mini-games',
+        component: MiniGamesComponent,
+        data: {
+          title: 'Mini-games',
+          permissions: [PermissionCodes.TENANT_MINI_GAME_READ],
+          scope: 'tenant',
+        },
+      },
+      {
         path: 'question-report',
         component: QuestionReportComponent,
         data: {
@@ -127,7 +158,7 @@ const routes: Routes = [
       },
       {
         path: 'settings',
-        component: FeaturePlaceholderComponent,
+        component: TenantSettingsComponent,
         data: {
           title: 'Tenant Settings',
           permissions: [PermissionCodes.ADMIN_TENANT_READ],

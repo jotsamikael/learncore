@@ -1,0 +1,191 @@
+<app-breadcrumbs title="Mini-games" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+      <h5 class="card-title mb-1">Mini-games</h5>
+      <p class="text-muted small mb-0">The games students see in the app, in this order.</p>
+    </div>
+    @if (canCreate) {
+      <button type="button" class="btn btn-primary" (click)="openForm(gameForm, null)">Create mini-game</button>
+    }
+  </div>
+  <div class="card-body">
+    @if (loadError) {
+      <div class="alert alert-danger py-2">{{ loadError }}</div>
+    }
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Order</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Settings</th>
+            <th>Duration</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (game of games; track game.uuid) {
+            <tr>
+              <td>{{ game.displayOrder }}</td>
+              <td class="fw-medium text-break">{{ game.name }}</td>
+              <td>{{ game.type === 'SPEED_QUIZ' ? 'Speed quiz' : 'Calculation' }}</td>
+              <td>{{ describe(game) }}</td>
+              <td>{{ game.durationSeconds }} s</td>
+              <td class="text-end text-nowrap">
+                @if (canUpdate) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-ghost-secondary"
+                    title="Edit"
+                    aria-label="Edit"
+                    (click)="openForm(gameForm, game)"
+                  >
+                    <i class="ri-pencil-line"></i>
+                  </button>
+                }
+                @if (canDelete) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-ghost-danger"
+                    title="Delete"
+                    aria-label="Delete"
+                    (click)="deleteGame(game)"
+                  >
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">
+                {{ loading ? 'Loading…' : 'No mini-game yet.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<ng-template #gameForm let-modal>
+  <form [formGroup]="form" (ngSubmit)="submitForm(modal)">
+    <div class="modal-header">
+      <h5 class="modal-title">{{ editing ? 'Edit mini-game' : 'Create mini-game' }}</h5>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="modal.dismiss()"
+        [disabled]="saving"
+      ></button>
+    </div>
+    <div class="modal-body">
+      @if (formError) {
+        <div class="alert alert-danger py-2 small">{{ formError }}</div>
+      }
+
+      <div class="mb-3">
+        <label class="form-label" for="gameName">Name</label>
+        <input
+          id="gameName"
+          type="text"
+          class="form-control"
+          maxlength="100"
+          formControlName="name"
+          [class.is-invalid]="submitted && form.controls.name.invalid"
+        />
+        <div class="invalid-feedback">Enter a name.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="gameType">Type</label>
+        <select id="gameType" class="form-select" formControlName="type" (change)="onTypeChange()">
+          <option value="SPEED_QUIZ">Speed quiz: questions from the bank</option>
+          <option value="CALCULATION">Calculation: mental arithmetic</option>
+        </select>
+        @if (editing) {
+          <div class="form-text">The type cannot change after the game is created.</div>
+        }
+      </div>
+
+      @if (isCalculation) {
+        <div class="mb-3">
+          <div class="form-label">Operations</div>
+          @for (operation of operations; track operation.value) {
+            <div class="form-check form-check-inline">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                [id]="operation.value"
+                [checked]="form.controls.operations.value.includes(operation.value)"
+                (change)="toggleOperation(operation.value)"
+              />
+              <label class="form-check-label" [for]="operation.value">{{ operation.label }}</label>
+            </div>
+          }
+          @if (submitted && !form.controls.operations.value.length) {
+            <div class="invalid-feedback d-block">Choose at least one operation.</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="maxNumber">Largest number in a calculation</label>
+          <input
+            id="maxNumber"
+            type="number"
+            class="form-control"
+            formControlName="maxNumber"
+            [class.is-invalid]="submitted && form.controls.maxNumber.invalid"
+          />
+          <div class="invalid-feedback">Enter a whole number from 2 to 10,000.</div>
+        </div>
+      } @else {
+        <div class="mb-3">
+          <label class="form-label" for="gameCategory">Category</label>
+          <select id="gameCategory" class="form-select" formControlName="categoryUuid">
+            <option value="">All categories</option>
+            @for (category of categoryChoices; track category.uuid) {
+              <option [value]="category.uuid">{{ category.name }}</option>
+            }
+          </select>
+          <div class="form-text">Its sub-categories are included.</div>
+        </div>
+      }
+
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="form-label" for="duration">Duration (seconds)</label>
+          <input
+            id="duration"
+            type="number"
+            class="form-control"
+            formControlName="durationSeconds"
+            [class.is-invalid]="submitted && form.controls.durationSeconds.invalid"
+          />
+          <div class="invalid-feedback">Enter a whole number from 10 to 3,600.</div>
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="displayOrder">Display order</label>
+          <input
+            id="displayOrder"
+            type="number"
+            class="form-control"
+            formControlName="displayOrder"
+            [placeholder]="editing ? 'Unchanged' : 'Last'"
+            [class.is-invalid]="submitted && form.controls.displayOrder.invalid"
+          />
+          <div class="invalid-feedback">Enter a whole number from 0 to 1,000.</div>
+          <div class="form-text">The smallest comes first.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()" [disabled]="saving">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving">{{ saving ? 'Saving…' : 'Save' }}</button>
+    </div>
+  </form>
+</ng-template>

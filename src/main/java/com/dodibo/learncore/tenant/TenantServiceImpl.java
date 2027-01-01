@@ -150,6 +150,7 @@ public class TenantServiceImpl implements TenantService {
         tenant.setEmail(trimToNull(request.getEmail()));
         tenant.setPhone(trimToNull(request.getPhone()));
         tenant.setCountry(trimToNull(request.getCountry()));
+        tenant.setDescription(trimToNull(request.getDescription()));
     }
 
     private String trimToNull(String value) {

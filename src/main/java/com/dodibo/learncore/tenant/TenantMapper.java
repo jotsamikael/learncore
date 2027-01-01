@@ -18,6 +18,7 @@ public class TenantMapper {
                 .lastModifiedDate(tenant.getLastModifiedDate())
                 .phone(tenant.getPhone())
                 .country(tenant.getCountry())
+                .description(tenant.getDescription())
                 .active(tenant.isActive())
                 .build();
     }

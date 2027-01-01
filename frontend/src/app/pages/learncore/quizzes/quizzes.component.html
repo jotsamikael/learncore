@@ -1,0 +1,178 @@
+<app-breadcrumbs [title]="labels.title" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<div class="row g-3">
+  <div class="col-xl-5">
+    <div class="card">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h5 class="card-title mb-1">{{ labels.title }}</h5>
+          <p class="text-muted small mb-0">{{ labels.description }}</p>
+        </div>
+        @if (canCreate) {
+          <button type="button" class="btn btn-primary" (click)="openForm(quizForm, null)">
+            Create {{ labels.name }}
+          </button>
+        }
+      </div>
+
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+          <div>
+            <label class="form-label small mb-1" for="dateFilter">{{ labels.dateLabel }}</label>
+            <input
+              id="dateFilter"
+              type="date"
+              class="form-control"
+              [ngModel]="dateFilter"
+              (ngModelChange)="onDateFilter($event)"
+            />
+          </div>
+          <button type="button" class="btn btn-light border" (click)="loadQuizzes()" [disabled]="loading">
+            Refresh
+          </button>
+        </div>
+
+        @if (loadError) {
+          <div class="alert alert-danger py-2">{{ loadError }}</div>
+        }
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>{{ labels.dateLabel }}</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (quiz of quizzes; track quiz.uuid) {
+                <tr [class.table-active]="selected?.uuid === quiz.uuid">
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-link p-0 text-start fw-medium"
+                      (click)="selected = quiz"
+                    >
+                      {{ formatPeriod(quiz) }}
+                    </button>
+                  </td>
+                  <td>
+                    @switch (status(quiz)) {
+                      @case ('current') {
+                        <span class="badge bg-success-subtle text-success">{{ labels.current }}</span>
+                      }
+                      @case ('upcoming') {
+                        <span class="badge bg-info-subtle text-info">Upcoming</span>
+                      }
+                      @default {
+                        <span class="badge bg-light text-muted">Past</span>
+                      }
+                    }
+                  </td>
+                  <td class="text-end text-nowrap">
+                    @if (canUpdate) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-ghost-secondary"
+                        title="Change the date"
+                        aria-label="Change the date"
+                        (click)="openForm(quizForm, quiz)"
+                      >
+                        <i class="ri-pencil-line"></i>
+                      </button>
+                    }
+                    @if (canDelete) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-ghost-danger"
+                        title="Delete"
+                        aria-label="Delete"
+                        (click)="deleteQuiz(quiz)"
+                      >
+                        <i class="ri-delete-bin-line"></i>
+                      </button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-4">
+                    {{ loading ? 'Loading…' : 'Nothing planned' + (dateFilter ? ' on this date.' : ' yet.') }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <mat-paginator
+          [length]="total"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[10, 25, 50]"
+          (page)="onPage($event)"
+        ></mat-paginator>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-7">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">
+          {{ selected ? 'Questions of ' + formatPeriod(selected) : 'Questions' }}
+        </h5>
+      </div>
+      <div class="card-body">
+        @if (selected) {
+          <app-quiz-questions-panel [kind]="kind" [quiz]="selected" [canUpdate]="canUpdate" />
+        } @else {
+          <p class="text-muted text-center py-4 mb-0">
+            Select a {{ labels.name }} in the list to manage its questions.
+          </p>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #quizForm let-modal>
+  <form (ngSubmit)="submitForm(modal)">
+    <div class="modal-header">
+      <h5 class="modal-title">{{ editing ? 'Change the date' : 'Create ' + labels.name }}</h5>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="modal.dismiss()"
+        [disabled]="saving"
+      ></button>
+    </div>
+    <div class="modal-body">
+      @if (formError) {
+        <div class="alert alert-danger py-2 small">{{ formError }}</div>
+      }
+      <label class="form-label" for="quizDate">{{ labels.dateLabel }}</label>
+      <input
+        id="quizDate"
+        type="date"
+        class="form-control"
+        [formControl]="dateControl"
+        [class.is-invalid]="dateControl.touched && dateControl.invalid"
+      />
+      @if (dateControl.touched && dateControl.invalid) {
+        <div class="invalid-feedback">Choose a date.</div>
+      }
+      <div class="form-text">{{ labels.dateHint }}</div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-light" (click)="modal.dismiss()" [disabled]="saving">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving">
+        {{ saving ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</ng-template>

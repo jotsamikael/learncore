@@ -1,0 +1,179 @@
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <p class="text-muted small mb-0">
+    {{ questions.length }} question{{ questions.length === 1 ? '' : 's' }}. They can no longer change once a
+    student has started.
+  </p>
+  @if (canAdd) {
+    <button
+      type="button"
+      class="btn btn-sm btn-primary"
+      (click)="openBank(bankModal)"
+      [disabled]="loading || changing || !!loadError"
+    >
+      Add questions
+    </button>
+  }
+</div>
+
+@if (loadError) {
+  <div class="alert alert-danger py-2">{{ loadError }}</div>
+}
+
+@if (questions.length) {
+  <ul class="list-group">
+    @for (question of questions; track question.id) {
+      <li class="list-group-item d-flex align-items-center gap-3">
+        <input
+          #position
+          type="number"
+          class="form-control form-control-sm"
+          style="width: 4.5rem"
+          min="1"
+          [max]="questions.length"
+          [value]="question.displayOrder ?? ''"
+          (change)="moveQuestion(question, position)"
+          [disabled]="!canUpdate || changing"
+          aria-label="Position"
+        />
+        <span class="flex-grow-1 text-break">{{ htmlToText(question.questionText) }}</span>
+        @if (canUpdate) {
+          <button
+            type="button"
+            class="btn btn-sm btn-ghost-danger"
+            title="Remove from this quiz"
+            aria-label="Remove from this quiz"
+            (click)="removeQuestion(question)"
+            [disabled]="changing"
+          >
+            <i class="ri-close-line"></i>
+          </button>
+        }
+      </li>
+    }
+  </ul>
+} @else if (loading) {
+  <p class="text-muted text-center py-4 mb-0">Loading…</p>
+} @else if (!loadError) {
+  <p class="text-muted text-center py-4 mb-0">
+    No question yet: students cannot start it until you add some.
+  </p>
+}
+
+<ng-template #bankModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Add questions</h5>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="modal.dismiss()"
+      [disabled]="adding"
+    ></button>
+  </div>
+  <div class="modal-body learncore-modal-scroll">
+    @if (addErrors.length) {
+      <div class="alert alert-danger py-2 small">
+        These questions were not added:
+        <ul class="mb-0">
+          @for (error of addErrors; track $index) {
+            <li>{{ error }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <form class="row g-2 mb-3" (ngSubmit)="searchBank()">
+      <div class="col-md-5">
+        <input
+          type="search"
+          class="form-control"
+          name="questionText"
+          placeholder="Search in the question"
+          aria-label="Search in the question"
+          [(ngModel)]="search.questionText"
+        />
+      </div>
+      <div class="col-md-3">
+        <select
+          class="form-select"
+          name="categoryUuid"
+          aria-label="Category"
+          [(ngModel)]="search.categoryUuid"
+          (ngModelChange)="searchBank()"
+        >
+          <option [ngValue]="undefined">All categories</option>
+          @for (category of categories; track category.uuid) {
+            <option [ngValue]="category.uuid">{{ category.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select
+          class="form-select"
+          name="questionType"
+          aria-label="Type"
+          [(ngModel)]="search.questionType"
+          (ngModelChange)="searchBank()"
+        >
+          <option [ngValue]="undefined">All types</option>
+          @for (type of questionTypes; track type.value) {
+            <option [ngValue]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-light border w-100">Search</button>
+      </div>
+    </form>
+
+    @if (bankError) {
+      <div class="alert alert-danger py-2">{{ bankError }}</div>
+    }
+
+    <div class="list-group">
+      @for (question of bank; track question.uuid) {
+        <label class="list-group-item d-flex gap-2">
+          <input
+            type="checkbox"
+            class="form-check-input flex-shrink-0"
+            [checked]="picked.has(question.uuid!)"
+            [disabled]="adding || !!blockedReason(question)"
+            (change)="togglePicked(question)"
+          />
+          <span class="flex-grow-1 text-break">
+            {{ htmlToText(question.questionText) }}
+            <small class="d-block text-muted">
+              {{ typeLabel(question.questionType) }} · {{ question.categoryName || 'No category' }}
+              @if (blockedReason(question); as reason) {
+                · <span class="text-warning">{{ reason }}</span>
+              }
+            </small>
+          </span>
+        </label>
+      } @empty {
+        <p class="text-muted text-center py-4 mb-0">{{ bankLoading ? 'Loading…' : 'No question found.' }}</p>
+      }
+    </div>
+
+    <mat-paginator
+      [length]="bankTotal"
+      [pageIndex]="bankPage"
+      [pageSize]="bankPageSize"
+      [hidePageSize]="true"
+      (page)="onBankPage($event)"
+    ></mat-paginator>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" (click)="modal.dismiss()" [disabled]="adding">
+      {{ addErrors.length ? 'Close' : 'Cancel' }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="addPicked(modal)"
+      [disabled]="adding || !picked.size"
+    >
+      {{ adding ? 'Adding…' : 'Add ' + (picked.size || '') + ' question' + (picked.size === 1 ? '' : 's') }}
+    </button>
+  </div>
+</ng-template>

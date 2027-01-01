@@ -57,6 +57,18 @@ export class TenantsApiService {
     );
   }
 
+  /** The tenant of the signed-in administrator. */
+  getOwnTenant(): Observable<TenantResponse> {
+    return this.http.get<TenantResponse>(`${this.apiConfig.rootUrl}/admin/tenant`);
+  }
+
+  updateOwnTenant(body: UpdateTenantRequest, logo?: File | null): Observable<TenantResponse> {
+    return this.http.patch<TenantResponse>(
+      `${this.apiConfig.rootUrl}/admin/tenant`,
+      this.toUpdateTenantFormData(body, logo)
+    );
+  }
+
   private toUpdateTenantFormData(body: UpdateTenantRequest, logo?: File | null): FormData {
     const formData = new FormData();
     formData.append('name', body.name);

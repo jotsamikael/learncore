@@ -65,7 +65,7 @@ export class ImportQuestionComponent implements OnInit, OnDestroy {
     { columns: 'option_1 … option_6', usedBy: 'MCQ, TRUE_OR_FALSE', description: 'MCQ needs at least two; add option_7 and more if needed. Leave empty for TRUE_OR_FALSE to get True / False (Vrai / Faux for French categories). An optional option_1_image_url column adds an image to an option.' },
     { columns: 'correct_options', usedBy: 'MCQ, TRUE_OR_FALSE', description: 'Number of the correct option. Separate several with |, e.g. 1|3.' },
     { columns: 'reference_answer', usedBy: 'STRUCTURAL, ESSAY', description: 'The ideal answer.' },
-    { columns: 'grading_strategy', usedBy: 'STRUCTURAL, ESSAY', description: 'STRUCTURAL: EXACT_MATCH, KEYWORD_MATCH or SEMANTIC_SIMILARITY. ESSAY: RUBRIC or AI.' },
+    { columns: 'grading_strategy', usedBy: 'STRUCTURAL, ESSAY', description: 'STRUCTURAL: EXACT_MATCH, KEYWORD_MATCH, RUBRIC or SEMANTIC_SIMILARITY. ESSAY: RUBRIC or AI.' },
     { columns: 'maximum_score', usedBy: 'STRUCTURAL, ESSAY', description: 'Points for a perfect answer. Criterion scores must add up to it.' },
     { columns: 'similarity_threshold', usedBy: 'SEMANTIC_SIMILARITY', description: 'Above 0, up to 1 (0.7 = 70% similar).' },
     { columns: 'answer_format, tolerance', usedBy: 'EXACT_MATCH', description: 'TEXT or NUMBER. Tolerance is the largest accepted difference, for NUMBER only.' },

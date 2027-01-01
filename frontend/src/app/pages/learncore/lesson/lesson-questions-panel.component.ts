@@ -545,7 +545,7 @@ export class LessonQuestionsPanelComponent implements OnChanges {
   }
 
   isChoiceType(type?: string | null): boolean {
-    return type === 'MCQ' || type === 'TRUE_FALSE';
+    return type === 'MCQ' || type === 'TRUE_OR_FALSE';
   }
 
   private validateQuestionForm(): boolean {
@@ -625,7 +625,7 @@ export class LessonQuestionsPanelComponent implements OnChanges {
   private syncChoiceOptions(form: FormGroup): void {
     const type = form.get('questionType')?.value;
     this.clearOptions(form);
-    if (type === 'TRUE_FALSE') {
+    if (type === 'TRUE_OR_FALSE') {
       this.options.push(
         this.formService.createQuestionOptionForm('True', true)
       );

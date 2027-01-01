@@ -1,8 +1,10 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
 import { Subject, finalize, takeUntil } from 'rxjs';
 import { SharedModule } from '../../../shared/shared.module';
+import { LearncoreApiService } from '../../../core/services/learncore-api.service';
 import { ProfileApiService } from '../../../core/services/profile-api.service';
 import { SessionService } from '../../../core/services/session.service';
 import { getApiErrorMessage } from '../../../core/utils/api-error.utils';
@@ -36,12 +38,26 @@ export class ProfileComponent implements OnInit, OnDestroy {
   readonly usernameMax = 50;
   activeTab = 1;
 
+  readonly passwordForm = new FormGroup({
+    currentPassword: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    newPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(8)],
+    }),
+    confirmation: new FormControl('', { nonNullable: true }),
+  });
+  passwordSubmitted = false;
+  passwordSaving = false;
+  passwordError = '';
+
   private readonly destroy$ = new Subject<void>();
   private objectUrl: string | null = null;
 
   constructor(
     private readonly profileApi: ProfileApiService,
-    private readonly session: SessionService
+    private readonly session: SessionService,
+    private readonly api: LearncoreApiService,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
@@ -178,6 +194,35 @@ export class ProfileComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.saveError = getApiErrorMessage(err, 'Failed to update profile.');
+        },
+      });
+  }
+
+  get passwordsDiffer(): boolean {
+    const { newPassword, confirmation } = this.passwordForm.getRawValue();
+    return newPassword !== confirmation;
+  }
+
+  submitPassword(): void {
+    this.passwordSubmitted = true;
+    this.passwordError = '';
+    if (this.passwordForm.invalid || this.passwordsDiffer) {
+      return;
+    }
+    const { currentPassword, newPassword } = this.passwordForm.getRawValue();
+    this.passwordSaving = true;
+    this.api
+      .changePassword({ currentPassword, newPassword })
+      .pipe(finalize(() => (this.passwordSaving = false)))
+      .subscribe({
+        next: () => {
+          // The API has ended every session, this one included
+          const loginPage = this.session.isPlatformUser() ? '/auth/superadminlogin' : '/auth/login';
+          this.session.clearSession();
+          this.router.navigate([loginPage]);
+        },
+        error: (err) => {
+          this.passwordError = getApiErrorMessage(err, 'Failed to change the password.');
         },
       });
   }

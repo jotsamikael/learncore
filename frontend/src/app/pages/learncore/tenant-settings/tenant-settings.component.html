@@ -1,0 +1,117 @@
+<app-breadcrumbs title="Tenant settings" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+@if (loadError) {
+  <div class="alert alert-danger">{{ loadError }}</div>
+}
+@if (loading) {
+  <p class="text-muted text-center py-5">Loading…</p>
+}
+
+@if (tenant) {
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card-header">
+      <h5 class="card-title mb-1">{{ tenant.name }}</h5>
+      <p class="text-muted small mb-0">
+        Identifier: <code>{{ tenant.slug }}</code>
+      </p>
+    </div>
+    <div class="card-body">
+      @if (saveError) {
+        <div class="alert alert-danger py-2">{{ saveError }}</div>
+      }
+      @if (saveSuccess) {
+        <div class="alert alert-success py-2">Settings saved.</div>
+      }
+
+      <div class="d-flex align-items-center gap-3 mb-4">
+        @if (logoPreview || tenant.logoUrl; as logo) {
+          <img [src]="logo" alt="Logo" class="rounded border" width="80" height="80" style="object-fit: contain" />
+        } @else {
+          <div class="rounded border bg-light text-muted d-grid" style="width: 80px; height: 80px; place-items: center">
+            No logo
+          </div>
+        }
+        @if (canUpdate) {
+          <div>
+            <input
+              #logoInput
+              type="file"
+              class="d-none"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onLogoSelected(logoInput)"
+            />
+            <button type="button" class="btn btn-sm btn-light border" (click)="logoInput.click()">Change logo</button>
+            <div class="form-text">
+              {{ logoFile ? 'Save to apply the new logo.' : 'JPEG, PNG or WebP, 5 MB at most.' }}
+            </div>
+            @if (logoError) {
+              <div class="text-danger small">{{ logoError }}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="tenantName">Name</label>
+          <input
+            id="tenantName"
+            type="text"
+            class="form-control"
+            maxlength="150"
+            formControlName="name"
+            [class.is-invalid]="submitted && form.controls.name.invalid"
+          />
+          <div class="invalid-feedback">Enter a name.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="examFocus">Exam focus</label>
+          <input id="examFocus" type="text" class="form-control" maxlength="50" formControlName="examFocus" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="tenantEmail">Contact email</label>
+          <input
+            id="tenantEmail"
+            type="email"
+            class="form-control"
+            maxlength="150"
+            formControlName="email"
+            [class.is-invalid]="submitted && form.controls.email.invalid"
+          />
+          <div class="invalid-feedback">Enter a valid email address.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="tenantPhone">Phone</label>
+          <input id="tenantPhone" type="tel" class="form-control" maxlength="30" formControlName="phone" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="tenantCountry">Country</label>
+          <select id="tenantCountry" class="form-select" formControlName="country">
+            <option value="">Not set</option>
+            @for (country of countryChoices; track country) {
+              <option [value]="country">{{ country }}</option>
+            }
+          </select>
+          @if (submitted && form.controls.country.invalid) {
+            <div class="invalid-feedback d-block">This country name is too long to be saved.</div>
+          }
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="tenantDescription">Description</label>
+          <textarea
+            id="tenantDescription"
+            class="form-control"
+            rows="4"
+            maxlength="500"
+            formControlName="description"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+    @if (canUpdate) {
+      <div class="card-footer text-end">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">{{ saving ? 'Saving…' : 'Save' }}</button>
+      </div>
+    }
+  </form>
+}

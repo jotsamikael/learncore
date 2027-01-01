@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment';
 import { IS_RETRY_AFTER_REFRESH } from './http-context.tokens';
 import { isPublicAuthUrl } from './public-auth-urls';
 import { SessionService } from '../services/session.service';
+import { getApiErrorBody } from '../utils/api-error.utils';
 import { TokenRefreshService } from '../services/token-refresh.service';
 
 @Injectable()
@@ -34,7 +35,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(authRequest).pipe(
       catchError(error => {
-        if (error.status !== 401 || this.shouldSkipRefresh(request.url)) {
+        if (error.status !== 401 || this.shouldSkipRefresh(request.url) || this.isWrongPassword(request.url, error)) {
           return throwError(() => error);
         }
 
@@ -76,6 +77,11 @@ export class AuthInterceptor implements HttpInterceptor {
       return environment.defaultauth === 'learncore';
     }
     return !isPublicAuthUrl(url);
+  }
+
+  /** Changing the password with a wrong current one also answers 401, but the session is still valid. */
+  private isWrongPassword(url: string, error: unknown): boolean {
+    return url.endsWith('/auth/change-password') && getApiErrorBody(error)?.businessErrorCode != null;
   }
 
   private shouldSkipRefresh(url: string): boolean {
