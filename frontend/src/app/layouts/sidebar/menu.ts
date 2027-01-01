@@ -106,6 +106,14 @@ export const MENU: MenuItem[] = [
     permissions: ['tenant.student.read'],
     scope: 'tenant',
   },
+  {
+    id: 206,
+    label: 'Student follow-up',
+    icon: 'ri-user-heart-line',
+    link: '/learncore/student-follow-up',
+    permissions: [PermissionCodes.TENANT_STUDENT_PROGRESS_READ],
+    scope: 'tenant',
+  },
   { id: 30, label: 'Administration', isTitle: true, scope: 'tenant' },
  
   {

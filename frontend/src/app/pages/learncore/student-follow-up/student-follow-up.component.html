@@ -1,0 +1,201 @@
+<app-breadcrumbs title="Student follow-up" [breadcrumbItems]="breadCrumbItems"></app-breadcrumbs>
+
+<div class="row">
+  @for (item of totals; track item.status) {
+    <div class="col-6 col-xl-3 mb-4">
+      <button
+        type="button"
+        class="total card mb-0 w-100 h-100 text-start"
+        [class.active]="status === item.status"
+        [attr.aria-pressed]="status === item.status"
+        (click)="filter(item.status)"
+      >
+        <span class="card-body">
+          <span class="d-block fs-3 fw-semibold text-{{ item.color }}">{{ summary[item.status] ?? '—' }}</span>
+          <span class="text-muted">{{ item.label }}</span>
+        </span>
+      </button>
+    </div>
+  }
+</div>
+
+<div class="row">
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-1">{{ totalOf(status ?? undefined)?.label ?? 'All students' }}</h5>
+        <p class="text-muted small mb-0">
+          Who needs a message from you today. Inactive students come first. Select a total above to filter the list.
+        </p>
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-end gap-2 mb-3">
+          @if (status) {
+            <button type="button" class="btn btn-light border" (click)="filter(null)">Show everyone</button>
+          }
+          <button type="button" class="btn btn-light border" (click)="loadStudents()" [disabled]="loading">
+            Refresh
+          </button>
+        </div>
+
+        @if (loadError) {
+          <div class="alert alert-danger py-2">{{ loadError }}</div>
+        }
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Exam in</th>
+                <th>Last activity</th>
+                <th>Programme, 7 days</th>
+                <th>Official score</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows; track row.uuid) {
+                <tr [class.table-active]="selected === row">
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-link p-0 text-start fw-medium text-break"
+                      (click)="select(row); showPanel(panel)"
+                    >
+                      {{ row.username }}
+                    </button>
+                  </td>
+                  <td>
+                    @if (totalOf(row.status); as item) {
+                      <span class="badge bg-{{ item.color }}-subtle text-{{ item.color }}">{{ item.badge }}</span>
+                    }
+                  </td>
+                  <td class="text-nowrap" [title]="row.examDate ? (row.examDate | date: 'd MMM y') : ''">
+                    {{ examLabel(row) }}
+                  </td>
+                  <td class="text-nowrap" [title]="row.lastActivityAt ? (row.lastActivityAt | date: 'd MMM y, HH:mm') : ''">
+                    {{ activityLabel(row) }}
+                  </td>
+                  <td>{{ row.programmeDaysDone ?? 0 }} of 7</td>
+                  <td>{{ row.officialScore ?? '—' }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-4">
+                    {{ loading ? 'Loading…' : loadError ? '—' : status ? 'No student in this status.' : 'No student yet.' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <mat-paginator
+          [length]="total"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[25, 50, 100]"
+          (page)="onPage($event)"
+        ></mat-paginator>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4 panel" #panel>
+    <div class="card">
+      @if (selected; as row) {
+        <div class="card-header">
+          <h5 class="card-title mb-1 text-break">{{ row.username }}</h5>
+          <p class="text-muted small mb-0 text-break">{{ row.email }}</p>
+        </div>
+        <div class="card-body">
+          <a class="btn btn-primary w-100 mb-3" [href]="mailTo(row.email)">Write an email</a>
+
+          @if (progressError) {
+            <div class="alert alert-danger py-2">{{ progressError }}</div>
+          }
+          @if (progressLoading) {
+            <p class="text-muted">Loading…</p>
+          }
+          @if (progress; as p) {
+            <h6>Goal</h6>
+            @if (p.goal; as goal) {
+              <dl class="facts">
+                <dt>Exam</dt>
+                <dd>{{ goal.examDate ? (goal.examDate | date: 'd MMM y') : 'No date' }}</dd>
+                <dt>Target</dt>
+                <dd>{{ goal.targetScore ?? '—' }}</dd>
+                <dt>Previous score</dt>
+                <dd>{{ goal.previousScore ?? '—' }}</dd>
+                <dt>Time per day</dt>
+                <dd>{{ goal.dailyMinutes }} min</dd>
+              </dl>
+            } @else {
+              <p class="text-muted">No goal set yet.</p>
+            }
+
+            @if (p.officialScores?.length) {
+              <h6>Official scores</h6>
+              <dl class="facts">
+                @for (score of p.officialScores; track score.examDate) {
+                  <dt>{{ score.examDate | date: 'd MMM y' }}</dt>
+                  <dd>{{ score.score }}</dd>
+                }
+              </dl>
+            }
+
+            <h6>Mastery by subject</h6>
+            <ng-container
+              *ngTemplateOutlet="bars; context: { $implicit: p.mastery, empty: 'No question answered yet.' }"
+            ></ng-container>
+
+            <h6>Weakest competencies</h6>
+            <ng-container
+              *ngTemplateOutlet="bars; context: { $implicit: p.weakestCompetencies, empty: 'Not enough answers yet: 5 in a competency are needed.' }"
+            ></ng-container>
+
+            <h6>Last quizzes</h6>
+            <ul class="list-group list-group-flush">
+              @for (quiz of p.recentQuizzes; track quiz.sessionUuid) {
+                <li class="list-group-item px-0 d-flex justify-content-between gap-2">
+                  <span class="text-break">
+                    {{ quizLabels[quiz.sessionType!] }}{{ quiz.label ? ': ' + quiz.label : '' }}
+                    <span class="d-block text-muted small">{{ quiz.completedAt | date: 'd MMM y, HH:mm' }}</span>
+                  </span>
+                  <span class="text-nowrap">
+                    {{ quiz.status === 'GRADED' ? (quiz.scorePercentage | number: '1.0-0') + ' %' : 'Being graded' }}
+                  </span>
+                </li>
+              } @empty {
+                <li class="list-group-item px-0 text-muted">No quiz submitted yet.</li>
+              }
+            </ul>
+          }
+        </div>
+      } @else {
+        <div class="card-body">
+          <p class="text-muted text-center py-4 mb-0">Select a student in the list to see their progress.</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<ng-template #bars let-items let-empty="empty">
+  @for (item of items; track item.categoryUuid) {
+    <div class="mb-3">
+      <div class="d-flex justify-content-between gap-2">
+        <span class="text-break">{{ item.categoryName }}</span>
+        <span class="text-nowrap" [title]="item.answeredQuestions + ' questions answered'">
+          {{ item.percentage | number: '1.0-0' }} %
+        </span>
+      </div>
+      <div class="progress progress-sm" aria-hidden="true">
+        <div class="progress-bar" [style.width.%]="item.percentage"></div>
+      </div>
+    </div>
+  } @empty {
+    <p class="text-muted">{{ empty }}</p>
+  }
+</ng-template>

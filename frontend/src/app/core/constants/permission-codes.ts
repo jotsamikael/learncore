@@ -19,6 +19,7 @@ export const PermissionCodes = {
   ADMIN_ROLE_DELETE: 'admin.role.delete',
   TENANT_STUDENT_READ: 'tenant.student.read',
   TENANT_STUDENT_UPDATE: 'tenant.student.update',
+  TENANT_STUDENT_PROGRESS_READ: 'tenant.student-progress.read',
   TENANT_LANGUAGE_READ: 'tenant.language.read',
   TENANT_LANGUAGE_CREATE: 'tenant.language.create',
   TENANT_LANGUAGE_UPDATE: 'tenant.language.update',

@@ -1,0 +1,33 @@
+.total {
+  color: inherit;
+
+  &.active {
+    border-color: var(--vz-primary);
+    box-shadow: 0 0 0 1px var(--vz-primary);
+  }
+}
+
+h6:not(:first-of-type) {
+  margin-top: 1.5rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+
+  dt {
+    font-weight: 400;
+    color: var(--vz-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+// Below the fixed top bar after scrolling to it
+.panel {
+  scroll-margin-top: 90px;
+}

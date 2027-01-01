@@ -2,7 +2,7 @@
 
 Mockups: https://claude.ai/artifact/681HtsbneMe66rpw2F7SFh (green = exists, purple = changes, orange = new).
 
-**The backend of all 6 groups is built.** In the back office, only group 1 has its page. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
+**The backend of all 6 groups is built.** So are its back office pages (groups 1, 2 and 6). The student screens are left to the mobile app. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
 Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 ## 1. Features, in build order

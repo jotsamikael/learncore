@@ -7,6 +7,7 @@ import { TenantsComponent } from './tenants/tenants.component';
 import { PlatformStaffComponent } from './platform-staff/platform-staff.component';
 import { TenantStaffComponent } from './tenant-staff/tenant-staff.component';
 import { StudentsComponent } from './students/students.component';
+import { StudentFollowUpComponent } from './student-follow-up/student-follow-up.component';
 import { ProfileComponent } from './profile/profile.component';
 import { QuestionComponent } from './question/question.component';
 import { ImportQuestionComponent } from './import-question/import-question.component';
@@ -134,6 +135,15 @@ const routes: Routes = [
         data: {
           title: 'Students',
           permissions: [PermissionCodes.TENANT_STUDENT_READ],
+          scope: 'tenant',
+        },
+      },
+      {
+        path: 'student-follow-up',
+        component: StudentFollowUpComponent,
+        data: {
+          title: 'Student follow-up',
+          permissions: [PermissionCodes.TENANT_STUDENT_PROGRESS_READ],
           scope: 'tenant',
         },
       },
