@@ -1,6 +1,7 @@
 package com.dodibo.learncore.elearningcore.home.dto;
 
 import com.dodibo.learncore.elearningcore.lesson.dto.NextLessonResponse;
+import com.dodibo.learncore.elearningcore.programme.dto.ProgrammeSummary;
 import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
 import com.dodibo.learncore.elearningcore.session.enums.SessionType;
 import com.dodibo.learncore.elearningcore.weekly_quiz.dto.ExamStatus;
@@ -30,7 +31,8 @@ public record StudentHomeResponse(
         LastActivity lastActivity,
         Goal goal,
         boolean officialScoreDue,
-        ExamStatus diagnosticStatus
+        ExamStatus diagnosticStatus,
+        ProgrammeSummary programme
 ) {
     /**
      * @param days        active days in a row, up to today, or up to yesterday if today has no activity yet

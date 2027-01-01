@@ -2,7 +2,7 @@
 
 Mockups: https://claude.ai/artifact/681HtsbneMe66rpw2F7SFh (green = exists, purple = changes, orange = new).
 
-**Built so far: groups 1 to 4.** The other groups are a proposal. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
+**Built so far: groups 1 to 5.** The other groups are a proposal. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
 Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 ## 1. Features, in build order
@@ -13,7 +13,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 | 2 | Competencies (**built**) | Subjects split into competencies; each student's level in each one | 2 | 6 |
 | 3 | Goal and official score (**built**) | Exam date, target, daily time; the real score afterwards | 3 | 1 |
 | 4 | Starting test (**built**) | Finds the weak subjects on day one | 0 | 3 |
-| 5 | Programme of the day | Tells each student what to do today | 1 | 2 |
+| 5 | Programme of the day (**built**) | Tells each student what to do today | 1 | 2 |
 | 6 | Student follow-up | Shows staff who has stopped or is falling behind | 2 | 0 |
 
 `GET /student/home`, `POST /quiz-sessions` and the quiz result change in several groups, so the last column adds up to more than 8.
@@ -114,20 +114,25 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 **`GET /student/programme/today`**
 
 ```json
-{ "date": "2026-12-31", "daysLeft": 38, "targetScore": 400, "remainingMinutes": 26,
+{ "date": "2026-12-31", "daysLeft": 38, "targetScore": 400, "remainingMinutes": 32,
   "items": [{ "uuid": "pi-1", "type": "REVIEW", "title": null, "questionCount": 5, "minutes": 7, "reason": "DUE", "targetUuid": null, "done": true },
-            { "uuid": "pi-2", "type": "COMPETENCY", "title": "Parité et divisibilité", "questionCount": 10, "minutes": 12, "reason": "WEAKEST", "targetUuid": "ca-21", "done": false },
+            { "uuid": "pi-2", "type": "COMPETENCY", "title": "Parité et divisibilité", "questionCount": 10, "minutes": 13, "reason": "WEAKEST", "targetUuid": "ca-21", "done": false },
             { "uuid": "pi-3", "type": "LESSON", "title": "Variations en pourcentage", "questionCount": null, "minutes": 6, "reason": null, "targetUuid": "ls-1", "done": false },
-            { "uuid": "pi-4", "type": "DAILY_QUIZ", "title": null, "questionCount": 10, "minutes": 8, "reason": null, "targetUuid": null, "done": false }] }
+            { "uuid": "pi-4", "type": "DAILY_QUIZ", "title": null, "questionCount": 10, "minutes": 13, "reason": null, "targetUuid": null, "done": false }] }
 ```
 
-- Created at the first call of the day, then it no longer changes. Without a goal: 30 minutes.
+- Created at the first call of the day, here or in `GET /student/home`. Without a goal: 30 minutes.
+- Until a step is started, a new daily time or the end of the starting test creates it again, with new `uuid`s. After that it no longer changes. `items` can be empty.
+- Minutes: 80 seconds per question, the pace of the real exam. A step may go over the daily time by 5 minutes at most, except the first one.
+- Permission: `tenant.session.read`, like Accueil.
 - Rules, in this order, until the student's daily time is used:
   1. `REVIEW`: up to 10 questions whose `next_review_at` has passed.
-  2. `COMPETENCY`: 10 questions on the lowest percentage. A new student gets the weakest subject of the starting test.
+  2. `COMPETENCY`: 5 to 10 questions on the lowest percentage. A competency needs 5 answers to be chosen. Until a subject has one like that, the subject itself is compared, so a new student gets the weakest subject of the starting test. Without any answer, this step is left out.
   3. `LESSON`: the next available lesson, as on Accueil.
   4. `DAILY_QUIZ`: the daily test, if there is one.
 - Steps 1 and 2 start with `POST /quiz-sessions` `{ "sessionType": "TRAINING", "programmeItemUuid": "pi-2" }` and are done when it is submitted. The lesson and the daily test tick themselves.
+- Starting a step again returns the same session. `404` for a step of another day, or when nothing is left to review. `REVIEW` is also done when the student has reviewed everything in another training.
+- A step whose lesson, daily test or competency is deleted leaves the programme, unless it is done.
 
 **`POST /quiz-sessions`** `{ "sessionType": "DIAGNOSTIC" }`
 
@@ -142,7 +147,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 ```json
 { "goal": { "examDate": "2027-03-20", "daysLeft": 38 }, "diagnosticStatus": "GRADED", "officialScoreDue": false,
-  "programme": { "totalItems": 4, "doneItems": 1, "remainingMinutes": 26 } }
+  "programme": { "totalItems": 4, "doneItems": 1, "remainingMinutes": 32 } }
 ```
 
 - `goal: null`: open "Mon objectif". `officialScoreDue`: true from the day after the exam, until a score is given. `diagnosticStatus`: `NOT_STARTED`, `IN_PROGRESS` or `GRADED`; `null` when no question is available. Any score saved since the exam date counts, in case the student took it on another day.

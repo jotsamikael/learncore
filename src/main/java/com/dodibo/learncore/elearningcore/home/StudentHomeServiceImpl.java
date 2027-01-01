@@ -12,6 +12,7 @@ import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse.Goal;
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse.LastActivity;
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse.WeeklyQuizCard;
 import com.dodibo.learncore.elearningcore.lesson.NextLessonFinder;
+import com.dodibo.learncore.elearningcore.programme.DailyProgrammeService;
 import com.dodibo.learncore.elearningcore.session.QuizQuestionRepository;
 import com.dodibo.learncore.elearningcore.session.QuizSession;
 import com.dodibo.learncore.elearningcore.session.QuizSessionRepository;
@@ -26,16 +27,15 @@ import com.dodibo.learncore.student.StudentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class StudentHomeServiceImpl implements StudentHomeService {
 
     private static final DailyQuizCard NO_DAILY_QUIZ = new DailyQuizCard(false, 0, false, null);
@@ -48,12 +48,15 @@ public class StudentHomeServiceImpl implements StudentHomeService {
     private final QuizQuestionRepository quizQuestionRepository;
     private final StreakCalculator streakCalculator;
     private final NextLessonFinder nextLessonFinder;
+    private final DailyProgrammeService dailyProgrammeService;
     private final StudentGoalRepository studentGoalRepository;
     private final OfficialScoreRepository officialScoreRepository;
     private final TenantMemberResolver tenantMemberResolver;
     private final Clock clock;
 
     @Override
+    // Not read-only: the first call of the day creates the programme. READ_COMMITTED: see DailyProgrammeService
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public StudentHomeResponse getHome() {
         Student student = studentRepository.findById(tenantMemberResolver.requireCurrentUser().getId())
                 .orElseThrow(() -> new OperationNotPermittedException("Only students have a home screen"));
@@ -73,9 +76,10 @@ public class StudentHomeServiceImpl implements StudentHomeService {
                 nextLessonFinder.find(student).orElse(null),
                 weeklyQuiz(student),
                 lastActivity,
-                goal.map(saved -> new Goal(examDate, daysLeft(examDate, today))).orElse(null),
+                goal.map(saved -> new Goal(examDate, saved.daysLeft(today))).orElse(null),
                 officialScoreDue(student, examDate, today),
-                diagnosticStatus(student, today));
+                diagnosticStatus(student, today),
+                dailyProgrammeService.summarizeToday(student));
     }
 
     private ExamStatus diagnosticStatus(Student student, LocalDate today) {
@@ -88,10 +92,6 @@ public class StudentHomeServiceImpl implements StudentHomeService {
         long questions = quizQuestionRepository.countDiagnosticQuestions(
                 student.getTenantId(), WeeklyQuiz.oldestSecretWeekStart(today));
         return questions == 0 ? null : ExamStatus.NOT_STARTED;
-    }
-
-    private static Long daysLeft(LocalDate examDate, LocalDate today) {
-        return examDate == null ? null : Math.max(0, ChronoUnit.DAYS.between(today, examDate));
     }
 
     /** Any score saved since the exam counts, because the student may have taken it on another date. */

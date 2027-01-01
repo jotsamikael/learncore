@@ -8,6 +8,8 @@ import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizRepository;
 import com.dodibo.learncore.elearningcore.lesson.Lesson;
 import com.dodibo.learncore.elearningcore.lesson.LessonPathService;
 import com.dodibo.learncore.elearningcore.lesson.LessonRepository;
+import com.dodibo.learncore.elearningcore.programme.DailyProgrammeItem;
+import com.dodibo.learncore.elearningcore.programme.DailyProgrammeItemRepository;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
@@ -49,6 +51,7 @@ public class QuizSessionServiceImpl implements QuizSessionService {
     private final QuizQuestionRepository quizQuestionRepository;
     private final QuizQuestionPicker quizQuestionPicker;
     private final QuizQuestionLoader quizQuestionLoader;
+    private final DailyProgrammeItemRepository dailyProgrammeItemRepository;
     private final CategoryRepository categoryRepository;
     private final DailyQuizRepository dailyQuizRepository;
     private final WeeklyQuizRepository weeklyQuizRepository;
@@ -133,6 +136,9 @@ public class QuizSessionServiceImpl implements QuizSessionService {
     }
 
     private StartedQuizResponse startTraining(Student student, StartQuizSessionRequest request) {
+        if (StringUtils.hasText(request.programmeItemUuid())) {
+            return startProgrammeItem(student, request.programmeItemUuid());
+        }
         Category category = null;
         if (StringUtils.hasText(request.categoryUuid())) {
             category = categoryRepository
@@ -141,6 +147,26 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         }
         return create(newSession(student, SessionType.TRAINING).category(category).build(),
                 quizQuestionPicker.drawTrainingQuestions(student, category, request));
+    }
+
+    private StartedQuizResponse startProgrammeItem(Student student, String itemUuid) {
+        DailyProgrammeItem item = dailyProgrammeItemRepository
+                .findByUuidAndProgramme_Student_IdAndProgramme_Date(itemUuid, student.getId(), LocalDate.now(clock))
+                .orElseThrow(() -> new ResourceNotFoundException("Not in today's programme: " + itemUuid));
+        if (item.getQuizSession() != null) {
+            return reopen(item.getQuizSession());
+        }
+        List<Long> questionIds = switch (item.getType()) {
+            case REVIEW -> quizQuestionPicker.drawQuestionsToReview(student, item.getQuestionCount());
+            case COMPETENCY ->
+                    quizQuestionPicker.drawRandomQuestions(student, item.getCategory(), item.getQuestionCount());
+            case LESSON, DAILY_QUIZ -> throw new OperationNotPermittedException(
+                    "Only the REVIEW and COMPETENCY steps start this way");
+        };
+        QuizSession session = newSession(student, SessionType.TRAINING).category(item.getCategory()).build();
+        StartedQuizResponse response = create(session, questionIds);
+        item.setQuizSession(session);
+        return response;
     }
 
     private StartedQuizResponse startDiagnostic(Student student) {

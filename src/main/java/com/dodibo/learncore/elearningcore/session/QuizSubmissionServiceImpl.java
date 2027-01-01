@@ -5,6 +5,7 @@ import com.dodibo.learncore.elearningcore.ai.QuestionStatisticsService;
 import com.dodibo.learncore.elearningcore.grading.GivenAnswer;
 import com.dodibo.learncore.elearningcore.grading.Grade;
 import com.dodibo.learncore.elearningcore.grading.QuestionGrader;
+import com.dodibo.learncore.elearningcore.programme.DailyProgrammeService;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOptionRepository;
 import com.dodibo.learncore.elearningcore.session.dto.SubmitQuizRequest;
@@ -41,6 +42,7 @@ public class QuizSubmissionServiceImpl implements QuizSubmissionService {
     private final QuestionGrader questionGrader;
     private final QuestionStatisticsService questionStatisticsService;
     private final QuizSessionFinisher quizSessionFinisher;
+    private final DailyProgrammeService dailyProgrammeService;
     private final ApplicationEventPublisher eventPublisher;
     private final QuizSessionMapper quizSessionMapper;
     private final TenantMemberResolver tenantMemberResolver;
@@ -68,6 +70,9 @@ public class QuizSubmissionServiceImpl implements QuizSubmissionService {
         questionStatisticsService.recordAnswers(student, answers);
         quizSessionFinisher.finishIfCorrected(session, student, answers);
         queueForGrading(answers, now);
+        if (session.getSessionType() == SessionType.DIAGNOSTIC) {
+            dailyProgrammeService.renewIfNotStarted(student); // the weakest subject is now known
+        }
         return quizSessionMapper.toSubmittedResponse(session);
     }
 

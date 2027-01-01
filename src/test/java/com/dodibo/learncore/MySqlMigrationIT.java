@@ -46,6 +46,7 @@ import com.dodibo.learncore.elearningcore.competency.StudentCompetencyService;
 import com.dodibo.learncore.elearningcore.goal.StudentGoalService;
 import com.dodibo.learncore.elearningcore.goal.dto.GoalRequest;
 import com.dodibo.learncore.elearningcore.goal.dto.OfficialScoreRequest;
+import com.dodibo.learncore.elearningcore.programme.DailyProgrammeService;
 import com.dodibo.learncore.elearningcore.question_report.QuestionReportService;
 import com.dodibo.learncore.elearningcore.question_report.dto.CloseReportsRequest;
 import com.dodibo.learncore.elearningcore.question_report.dto.FindReportsQuery;
@@ -203,6 +204,7 @@ class MySqlMigrationIT {
     @Autowired QuestionReportService questionReportService;
     @Autowired StudentCompetencyService studentCompetencyService;
     @Autowired StudentGoalService studentGoalService;
+    @Autowired DailyProgrammeService dailyProgrammeService;
     @Autowired UserService userService;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MiniGameRepository miniGameRepository;
@@ -215,7 +217,7 @@ class MySqlMigrationIT {
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("18");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("19");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -301,7 +303,7 @@ class MySqlMigrationIT {
             SecurityContextHolder.getContext().setAuthentication(
                     new UsernamePasswordAuthenticationToken(student, null, List.of()));
             return quizSessionService.startSession(
-                    new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null)).uuid();
+                    new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null, null)).uuid();
         };
         String sessionUuid;
         try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
@@ -380,7 +382,7 @@ class MySqlMigrationIT {
         try {
             for (TrainingMode mode : TrainingMode.values()) {
                 StartQuizSessionRequest request = new StartQuizSessionRequest(
-                        SessionType.TRAINING, null, category.getUuid(), mode, DifficultyLevel.EASY, 5);
+                        SessionType.TRAINING, null, category.getUuid(), mode, DifficultyLevel.EASY, 5, null);
                 if (mode == TrainingMode.RANDOM) {
                     assertThat(quizSessionService.startSession(request).questions()).hasSize(1);
                 } else {
@@ -466,7 +468,7 @@ class MySqlMigrationIT {
         for (Student student : List.of(leaving, staying)) {
             as(student, () -> bookmarkService.createBookmark(new CreateBookmarkRequest(question.getUuid())));
             String session = as(student, () -> quizSessionService.startSession(
-                    new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null)).uuid());
+                    new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null, null)).uuid());
             as(student, () -> quizSubmissionService.submit(session, new SubmitQuizRequest(null, 5, null, List.of(
                     new SubmitQuizRequest.Answer(question.getUuid(), Set.of(right.getUuid()), null, 5)))));
         }
@@ -534,7 +536,7 @@ class MySqlMigrationIT {
             answers.add(new SubmitQuizRequest.Answer(essay.getUuid(), null, "essay", 5));
         }
         String session = as(student, () -> quizSessionService.startSession(
-                new StartQuizSessionRequest(SessionType.WEEKLY, null, null, null, null, null)).uuid());
+                new StartQuizSessionRequest(SessionType.WEEKLY, null, null, null, null, null, null)).uuid());
         assertThat(as(student, () -> quizSubmissionService.submit(session,
                 new SubmitQuizRequest(null, 5, null, answers))).status()).isEqualTo(SessionStatus.GRADING);
         SecurityContextHolder.clearContext();
@@ -598,7 +600,7 @@ class MySqlMigrationIT {
         Student student = newStudent(category.getTenant());
         Staff staff = userRepository.saveAndFlush(staff(category.getTenant(), UUID.randomUUID() + "@test.local"));
         String question = as(student, () -> quizSessionService.startSession(
-                new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null))).questions().get(0).uuid();
+                new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null, null))).questions().get(0).uuid();
         Callable<Boolean> report = () -> as(student, () -> {
             questionReportService.report(new ReportQuestionRequest(question, ReportReason.WRONG_ANSWER, "é"));
             return true;
@@ -621,13 +623,37 @@ class MySqlMigrationIT {
     }
 
     @Test
+    void simultaneousFirstCallsCreateOneProgramme() throws Exception {
+        Category category = newCategory();
+        Question question = newMcq(category);
+        DailyQuiz quiz = dailyQuizRepository.save(
+                DailyQuiz.builder().tenant(category.getTenant()).quizDate(LocalDate.now()).build());
+        dailyQuizQuestionRepository.save(
+                DailyQuizQuestion.builder().dailyQuiz(quiz).question(question).displayOrder(1).build());
+        Student student = newStudent(category.getTenant());
+        Callable<String> open = () -> as(student, () -> {
+            studentHomeService.getHome();
+            return dailyProgrammeService.getToday().items().getFirst().uuid();
+        });
+        Set<String> uuids = new HashSet<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<String> result : pool.invokeAll(Collections.nCopies(6, open))) {
+                uuids.add(result.get());
+            }
+        }
+        assertThat(uuids).hasSize(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM daily_programmes WHERE student_id = ?",
+                Long.class, student.getId())).isEqualTo(1);
+    }
+
+    @Test
     void simultaneousStartsGiveOneStartingTest() throws Exception {
         Category category = newCategory();
         newMcq(category);
         Student student = newStudent(category.getTenant());
         assertThat(as(student, () -> studentHomeService.getHome().diagnosticStatus())).isEqualTo(ExamStatus.NOT_STARTED);
         Callable<String> start = () -> as(student, () -> quizSessionService.startSession(
-                new StartQuizSessionRequest(SessionType.DIAGNOSTIC, null, null, null, null, null)).uuid());
+                new StartQuizSessionRequest(SessionType.DIAGNOSTIC, null, null, null, null, null, null)).uuid());
         Set<String> uuids = new HashSet<>();
         try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
             for (Future<String> result : pool.invokeAll(Collections.nCopies(6, start))) {
@@ -790,7 +816,7 @@ class MySqlMigrationIT {
 
     private int startDaily() {
         return quizSessionService.startSession(
-                new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null)).questions().size();
+                new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null, null)).questions().size();
     }
 
     private Object assign(DailyQuiz quiz, String questionUuid) {

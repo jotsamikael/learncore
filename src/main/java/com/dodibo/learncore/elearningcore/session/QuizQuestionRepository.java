@@ -60,7 +60,7 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
               AND (:onlyBookmarks = false OR EXISTS (
                       SELECT 1 FROM Bookmark b WHERE b.question = q AND b.user.id = :userId))
               AND (:onlyMistakes = false OR
-            """ + IS_A_MISTAKE + ")")
+            """ + IS_A_MISTAKE + ") AND (:onlyDue = false OR " + IS_DUE + ")")
     List<Long> findTrainingQuestionIds(
             @Param("tenantId") Long tenantId,
             @Param("userId") Long userId,
@@ -69,7 +69,9 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
             @Param("difficulty") DifficultyLevel difficulty,
             @Param("examsFrom") LocalDate examsFrom,
             @Param("onlyMistakes") boolean onlyMistakes,
-            @Param("onlyBookmarks") boolean onlyBookmarks);
+            @Param("onlyBookmarks") boolean onlyBookmarks,
+            @Param("onlyDue") boolean onlyDue,
+            @Param("tomorrow") LocalDateTime tomorrow);
 
     /** Every question the starting test can ask, subject by subject. */
     @Query("SELECT new com.dodibo.learncore.elearningcore.session.QuizQuestionRepository$SubjectQuestion(c.id, q.id) "

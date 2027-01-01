@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 /** What one student prepares for. Everything but the daily time can be unknown. */
 @Entity
@@ -39,4 +40,9 @@ public class StudentGoal {
     /** The score of an exam taken before using the app. */
     @Column(name = "previous_score")
     private Integer previousScore;
+
+    /** 0 on the day of the exam and after it; null without a date. */
+    public Long daysLeft(LocalDate today) {
+        return examDate == null ? null : Math.max(0, ChronoUnit.DAYS.between(today, examDate));
+    }
 }

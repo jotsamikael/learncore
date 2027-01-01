@@ -44,6 +44,16 @@ public class QuizQuestionPicker {
         return draw(student, category, null, TrainingMode.RANDOM, wanted);
     }
 
+    /** Same questions as a training session in REVIEW mode. */
+    public List<Long> drawQuestionsToReview(Student student, int wanted) {
+        return draw(student, null, null, TrainingMode.REVIEW, wanted);
+    }
+
+    /** How many questions a training session in this mode can choose from. */
+    public int countTrainingQuestions(Student student, Category category, TrainingMode mode) {
+        return findTrainingQuestions(student, category, null, mode).size();
+    }
+
     /**
      * 4 questions of each subject, one subject after the other. With more than 15 subjects, each one gets
      * fewer, so that the test stays short enough to be finished.
@@ -65,19 +75,26 @@ public class QuizQuestionPicker {
 
     private List<Long> draw(
             Student student, Category category, DifficultyLevel difficulty, TrainingMode mode, int wanted) {
-        List<Long> candidates = new ArrayList<>(quizQuestionRepository.findTrainingQuestionIds(
+        // Shuffled here rather than with ORDER BY RAND(), which only exists in MySQL and sorts full rows
+        List<Long> candidates = new ArrayList<>(findTrainingQuestions(student, category, difficulty, mode));
+        Collections.shuffle(candidates);
+        return candidates.subList(0, Math.min(wanted, candidates.size()));
+    }
+
+    private List<Long> findTrainingQuestions(
+            Student student, Category category, DifficultyLevel difficulty, TrainingMode mode) {
+        LocalDate today = LocalDate.now(clock);
+        return quizQuestionRepository.findTrainingQuestionIds(
                 student.getTenantId(),
                 student.getId(),
                 category == null,
                 category == null ? List.of() : withSubCategories(category, student.getTenantId()),
                 difficulty,
-                WeeklyQuiz.oldestSecretWeekStart(LocalDate.now(clock)),
+                WeeklyQuiz.oldestSecretWeekStart(today),
                 mode == TrainingMode.MISTAKES,
-                mode == TrainingMode.BOOKMARKS));
-
-        // Shuffled here rather than with ORDER BY RAND(), which only exists in MySQL and sorts full rows
-        Collections.shuffle(candidates);
-        return candidates.subList(0, Math.min(wanted, candidates.size()));
+                mode == TrainingMode.BOOKMARKS,
+                mode == TrainingMode.REVIEW,
+                today.plusDays(1).atStartOfDay());
     }
 
     private List<Long> withSubCategories(Category category, Long tenantId) {

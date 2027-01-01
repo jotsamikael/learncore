@@ -3,6 +3,7 @@ package com.dodibo.learncore.elearningcore.goal;
 import com.dodibo.learncore.elearningcore.goal.dto.GoalRequest;
 import com.dodibo.learncore.elearningcore.goal.dto.GoalResponse;
 import com.dodibo.learncore.elearningcore.goal.dto.OfficialScoreRequest;
+import com.dodibo.learncore.elearningcore.programme.DailyProgrammeService;
 import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.exception.ResourceNotFoundException;
 import com.dodibo.learncore.security.SecurityUtils;
@@ -26,6 +27,7 @@ public class StudentGoalServiceImpl implements StudentGoalService {
     private final StudentGoalRepository studentGoalRepository;
     private final OfficialScoreRepository officialScoreRepository;
     private final StudentRepository studentRepository;
+    private final DailyProgrammeService dailyProgrammeService;
     private final Clock clock;
 
     @Override
@@ -49,6 +51,9 @@ public class StudentGoalServiceImpl implements StudentGoalService {
         if (request.examDate() != null && request.examDate().isBefore(LocalDate.now(clock))
                 && !request.examDate().equals(goal.getExamDate())) {
             throw new OperationNotPermittedException("examDate cannot be in the past");
+        }
+        if (goal.getDailyMinutes() != request.dailyMinutes()) {
+            dailyProgrammeService.renewIfNotStarted(student);
         }
         goal.setExamDate(request.examDate());
         goal.setTargetScore(request.targetScore());

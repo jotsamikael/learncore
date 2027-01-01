@@ -18,6 +18,9 @@ public class StudentDataEraser {
      * A new table with a user_id or student_id must be added here. MySqlMigrationIT fails until it is.
      */
     public static final List<String> DELETES = List.of(
+            "DELETE FROM daily_programme_items WHERE programme_id IN "
+                    + "(SELECT p.id FROM daily_programmes p WHERE p.student_id = :id)",
+            "DELETE FROM daily_programmes WHERE student_id = :id",
             "DELETE FROM quiz_session_answer_options WHERE answer_id IN (SELECT a.id FROM quiz_session_answers a "
                     + "JOIN quiz_session s ON s.id = a.quiz_session_id WHERE s.user_id = :id)",
             "DELETE FROM quiz_session_answers WHERE quiz_session_id IN "

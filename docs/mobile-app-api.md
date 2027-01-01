@@ -79,7 +79,8 @@ The server recalculates every score, even when the phone already showed it. XP a
   "difficulty": null, "questionCount": 15 }
 ```
 
-- Training only, all optional: `categoryUuid` (sub-categories included), `mode` (`RANDOM`, `MISTAKES` or `BOOKMARKS`), `difficulty`, `questionCount` (1 to 50, 15 by default).
+- Training only, all optional: `categoryUuid` (sub-categories included), `mode` (`RANDOM`, `MISTAKES`, `BOOKMARKS` or `REVIEW`), `difficulty`, `questionCount` (1 to 50, 15 by default).
+- `REVIEW` draws the questions whose review day has come. `programmeItemUuid` starts a step of the programme of the day, which then decides of everything else: see `guided-programme-api.md`.
 - `LESSON` takes a `lessonUuid`.
 - `DIAGNOSTIC` (the starting test) needs nothing else: 4 questions per subject, once per student. A second call returns the same session.
 - `DAILY` and `WEEKLY` need nothing else: the server finds the current quiz. A second call returns the same session.
@@ -176,7 +177,8 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
   "weeklyQuiz": { "available": true, "closesAt": "2026-12-28T00:00:00", "status": "NOT_STARTED", "sessionUuid": null },
   "lastActivity": { "sessionUuid": "qs-9", "sessionType": "TRAINING", "label": "Logique", "questionCount": 15,
                     "status": "GRADED", "scorePercentage": 80, "completedAt": "2026-12-22T10:36:20" },
-  "goal": { "examDate": "2027-03-20", "daysLeft": 88 }, "officialScoreDue": false, "diagnosticStatus": "NOT_STARTED" }
+  "goal": { "examDate": "2027-03-20", "daysLeft": 88 }, "officialScoreDue": false, "diagnosticStatus": "NOT_STARTED",
+  "programme": { "totalItems": 4, "doneItems": 1, "remainingMinutes": 32 } }
 ```
 
 - `streak`: a day counts when the student finishes a quiz with at least one answer, or completes a lesson. A day without activity yet does not break the streak until midnight. `activeDates` covers the current week, from Monday.
@@ -185,6 +187,7 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 - `lastActivity`: the last submitted quiz, or `null`. `label` is `null` when the quiz covers several subjects: use `sessionType` instead.
 - `goal`: `null` until the student saves one: open "Mon objectif". `officialScoreDue`: `true` from the day after the exam until they give a score: open the popup. Both calls are described in `guided-programme-api.md`.
 - `diagnosticStatus`: the starting test, `NOT_STARTED`, `IN_PROGRESS` or `GRADED`. `null` when no question is available: do not offer it.
+- `programme`: the programme of the day. `totalItems` is 0 when there is nothing to do.
 
 **`GET /student/categories`**
 
@@ -196,7 +199,7 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 - The subjects a student can open: the categories without sub-categories, and any other one that has its own lessons. Competencies are not listed and do not count as sub-categories here. Upper levels such as "Tage Mage" only group them: use `sectionName` (the parent, or `null`). Sorted by section, then by name.
 - `uuid` works for `GET /lesson-path?categoryUuid=` and for a `TRAINING` session.
 - `mistakesToReview`: how many questions the `MISTAKES` mode can draw. At 0, disable the button: starting would return `404`. A mistake disappears once the student answers it correctly.
-- `questionsToReview`: questions already answered, right or wrong, whose review day has come. The training mode that draws them comes with group 5 of `guided-programme-api.md`.
+- `questionsToReview`: questions already answered, right or wrong, whose review day has come. The `REVIEW` mode draws them. At 0, disable the button.
 - `imageUrl` can be `null`: show a default picture.
 
 **`GET /weekly-quizzes/current`**
