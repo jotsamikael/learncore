@@ -62,6 +62,11 @@ public final class PermissionCodes {
     public static final String TENANT_QUESTION_UPDATE = "tenant.question.update";
     public static final String TENANT_QUESTION_DELETE = "tenant.question.delete";
 
+    //question report permissions
+    public static final String TENANT_QUESTION_REPORT_CREATE = "tenant.question-report.create";
+    public static final String TENANT_QUESTION_REPORT_READ = "tenant.question-report.read";
+    public static final String TENANT_QUESTION_REPORT_UPDATE = "tenant.question-report.update";
+
     //lesson permissions
     public static final String TENANT_LESSON_READ = "tenant.lesson.read";
     public static final String TENANT_LESSON_CREATE = "tenant.lesson.create";
@@ -138,6 +143,9 @@ public final class PermissionCodes {
             TENANT_QUESTION_CREATE,
             TENANT_QUESTION_UPDATE,
             TENANT_QUESTION_DELETE,
+            TENANT_QUESTION_REPORT_CREATE,
+            TENANT_QUESTION_REPORT_READ,
+            TENANT_QUESTION_REPORT_UPDATE,
             TENANT_LESSON_READ,
             TENANT_LESSON_CREATE,
             TENANT_LESSON_UPDATE,
@@ -201,6 +209,9 @@ public final class PermissionCodes {
             TENANT_QUESTION_CREATE,
             TENANT_QUESTION_UPDATE,
             TENANT_QUESTION_DELETE,
+            TENANT_QUESTION_REPORT_CREATE,
+            TENANT_QUESTION_REPORT_READ,
+            TENANT_QUESTION_REPORT_UPDATE,
             TENANT_LESSON_READ,
             TENANT_LESSON_CREATE,
             TENANT_LESSON_UPDATE,

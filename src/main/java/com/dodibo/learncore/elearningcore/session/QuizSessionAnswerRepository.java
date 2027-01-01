@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,6 +16,19 @@ public interface QuizSessionAnswerRepository extends JpaRepository<QuizSessionAn
 
     @Query("SELECT a.question.id FROM QuizSessionAnswer a WHERE a.quizSession.id = :sessionId ORDER BY a.position")
     List<Long> findQuestionIds(@Param("sessionId") Long sessionId);
+
+    /**
+     * Whether a quiz has shown this question to the student and may show its answer.
+     *
+     * @param oldestSecret see WeeklyQuiz.oldestSecretWeekStart
+     */
+    @Query("""
+            SELECT COUNT(a) > 0 FROM QuizSessionAnswer a JOIN a.quizSession s LEFT JOIN s.weeklyQuiz w
+            WHERE s.user.id = :userId AND a.question.id = :questionId
+              AND (w.id IS NULL OR w.weekStart < :oldestSecret)
+            """)
+    boolean wasShownWithAnswer(@Param("userId") Long userId, @Param("questionId") Long questionId,
+                               @Param("oldestSecret") LocalDate oldestSecret);
 
     /** Loads everything the correction needs in one query. */
     @Query("""

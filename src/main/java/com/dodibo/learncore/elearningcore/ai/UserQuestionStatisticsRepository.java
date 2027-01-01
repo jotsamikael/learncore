@@ -16,6 +16,22 @@ public interface UserQuestionStatisticsRepository extends JpaRepository<UserQues
 
     List<UserQuestionStatistics> findByUser_IdAndQuestion_IdIn(Long userId, Collection<Long> questionIds);
 
+    /**
+     * @param answered students who answered the question at least once
+     * @param correct  those whose last answer was right
+     */
+    record QuestionSuccess(Long questionId, long answered, long correct) {
+    }
+
+    @Query("""
+            SELECT new com.dodibo.learncore.elearningcore.ai.UserQuestionStatisticsRepository$QuestionSuccess(
+                s.question.id, COUNT(s), SUM(CASE WHEN s.sm2Repetitions > 0 THEN 1L ELSE 0L END))
+            FROM UserQuestionStatistics s
+            WHERE s.question.id IN :questionIds AND s.attempts > 0
+            GROUP BY s.question.id
+            """)
+    List<QuestionSuccess> countSuccesses(@Param("questionIds") Collection<Long> questionIds);
+
     /** sm2Repetitions is 0 when the last answer was wrong: see UserQuestionStatistics.recordAnswer. */
     @Query("""
             SELECT new com.dodibo.learncore.elearningcore.profile.dto.CategoryMastery(

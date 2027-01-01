@@ -27,6 +27,7 @@ public class StudentDataEraser {
             "DELETE FROM mini_game_results WHERE student_id = :id",
             "DELETE FROM student_devices WHERE student_id = :id",
             "DELETE FROM sent_notifications WHERE student_id = :id",
+            "DELETE FROM question_reports WHERE student_id = :id",
             "DELETE FROM bookmark WHERE user_id = :id",
             "DELETE FROM leaderboard_entry WHERE user_id = :id",
             "DELETE FROM user_lesson_progress WHERE user_id = :id",

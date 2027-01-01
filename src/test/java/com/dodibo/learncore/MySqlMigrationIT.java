@@ -42,6 +42,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
+import com.dodibo.learncore.elearningcore.question_report.QuestionReportService;
+import com.dodibo.learncore.elearningcore.question_report.dto.CloseReportsRequest;
+import com.dodibo.learncore.elearningcore.question_report.dto.FindReportsQuery;
+import com.dodibo.learncore.elearningcore.question_report.dto.ReportQuestionRequest;
+import com.dodibo.learncore.elearningcore.question_report.enums.ReportReason;
+import com.dodibo.learncore.elearningcore.question_report.enums.ReportStatus;
 import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
 import com.dodibo.learncore.elearningcore.question.enums.QuestionType;
 import com.dodibo.learncore.elearningcore.question_option.QuestionOption;
@@ -190,6 +196,7 @@ class MySqlMigrationIT {
     @Autowired StudentLeaderboardService studentLeaderboardService;
     @Autowired StudentProfileService studentProfileService;
     @Autowired BookmarkService bookmarkService;
+    @Autowired QuestionReportService questionReportService;
     @Autowired UserService userService;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MiniGameRepository miniGameRepository;
@@ -202,7 +209,7 @@ class MySqlMigrationIT {
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("14");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("15");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -557,6 +564,35 @@ class MySqlMigrationIT {
         SecurityContextHolder.clearContext();
         assertThat(page.getContent()).extracting("uuid", "categoryUuid")
                 .containsExactly(tuple(uuids.iterator().next(), category.getUuid()));
+    }
+
+    @Test
+    void simultaneousReportsOfAQuestionCountOnce() throws Exception {
+        Category category = newCategory();
+        newDailyQuiz(category);
+        Student student = newStudent(category.getTenant());
+        Staff staff = userRepository.saveAndFlush(staff(category.getTenant(), UUID.randomUUID() + "@test.local"));
+        String question = as(student, () -> quizSessionService.startSession(
+                new StartQuizSessionRequest(SessionType.DAILY, null, null, null, null, null))).questions().get(0).uuid();
+        Callable<Boolean> report = () -> as(student, () -> {
+            questionReportService.report(new ReportQuestionRequest(question, ReportReason.WRONG_ANSWER, "é"));
+            return true;
+        });
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<Boolean> result : pool.invokeAll(Collections.nCopies(6, report))) {
+                assertThat(result.get()).isTrue();
+            }
+        }
+
+        var page = as(staff, () -> questionReportService.getReportedQuestions(new FindReportsQuery()));
+        assertThat(page.getContent()).extracting("questionUuid", "reportCount", "mainReason")
+                .containsExactly(tuple(question, 1L, ReportReason.WRONG_ANSWER));
+        page = as(staff, () -> {
+            questionReportService.closeReports(question, new CloseReportsRequest(ReportStatus.RESOLVED));
+            return questionReportService.getReportedQuestions(new FindReportsQuery());
+        });
+        SecurityContextHolder.clearContext();
+        assertThat(page.getContent()).isEmpty();
     }
 
     @Test

@@ -38,6 +38,7 @@ Do not simply add those permissions. The admin responses contain the answers (`Q
 | Profil | `GET /student/profile` | exists |
 | Enregistrées | `GET /bookmarks` | exists |
 | Bookmark button | `POST /bookmarks`, `DELETE /bookmarks/{uuid}` | exists |
+| Popup : signaler un problème | `POST /question-reports` | exists |
 | Réglages | `GET /student/profile` | exists |
 | Modifier mon profil, photo popup | `GET /users/me`, `PATCH /users/me` (form-data: `username`, `firstname`, `lastname`, `avatar`) | exists |
 | Mot de passe | `POST /auth/change-password` (body: `currentPassword`, `newPassword`), then sign in again | exists |
@@ -275,6 +276,12 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 - `DELETE /bookmarks/{uuid}`: `204`. A second time gives `404`: treat it as removed.
 - "M'entraîner sur ces questions": `POST /quiz-sessions` with `TRAINING` and the `BOOKMARKS` mode. It only draws MCQ and true/false questions, never those of the current exam, so it can return `404` although the list is not empty.
 
+**`POST /question-reports`** `{ "questionUuid": "qu-1", "reason": "WRONG_ANSWER", "comment": "..." }`: the flag button on an explanation or a corrected answer.
+
+- `201` without a body. Sending it again replaces the student's report, so a retry is safe.
+- `reason`: `WRONG_ANSWER`, `UNCLEAR`, `UNREADABLE`, `UNFAIR_GRADE` or `OTHER`. Show `UNFAIR_GRADE` for written answers only: `400` otherwise. `comment` is optional, 500 characters at most.
+- `404`: the question is in none of the student's quizzes, or belongs to a weekly exam that cannot be reviewed yet.
+
 **`GET /student/leaderboard?period=WEEK`** (`DAY`, `WEEK` by default, `MONTH`, `ALL`)
 
 ```json
@@ -377,6 +384,7 @@ Not used by the mobile app. `TENANT_ADMIN` and `COURSE_EDITOR` have the four `te
 | `students` | notification choices added (V12): daily test, exam opening, results | Réglages |
 | `student_devices` | added (V13): student, Firebase token (unique), platform | sending notifications |
 | `sent_notifications` | added (V13): student, type, target (unique together), date | never notifying twice |
+| `question_reports` | added (V15): student, question, reason, comment, status, dates | reported questions |
 | `question` | `explanation` from `VARCHAR(512)` to `TEXT` | step-by-step corrections |
 
 `user_question_stats` is updated by each submission: "Mes erreurs" and the mastery bars depend on it.
