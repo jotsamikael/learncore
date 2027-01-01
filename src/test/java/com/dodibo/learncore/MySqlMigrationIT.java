@@ -43,6 +43,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import com.dodibo.learncore.elearningcore.question.QuestionRepository;
 import com.dodibo.learncore.elearningcore.competency.StudentCompetencyService;
+import com.dodibo.learncore.elearningcore.goal.StudentGoalService;
+import com.dodibo.learncore.elearningcore.goal.dto.GoalRequest;
+import com.dodibo.learncore.elearningcore.goal.dto.OfficialScoreRequest;
 import com.dodibo.learncore.elearningcore.question_report.QuestionReportService;
 import com.dodibo.learncore.elearningcore.question_report.dto.CloseReportsRequest;
 import com.dodibo.learncore.elearningcore.question_report.dto.FindReportsQuery;
@@ -199,6 +202,7 @@ class MySqlMigrationIT {
     @Autowired BookmarkService bookmarkService;
     @Autowired QuestionReportService questionReportService;
     @Autowired StudentCompetencyService studentCompetencyService;
+    @Autowired StudentGoalService studentGoalService;
     @Autowired UserService userService;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MiniGameRepository miniGameRepository;
@@ -211,7 +215,7 @@ class MySqlMigrationIT {
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("17");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -614,6 +618,27 @@ class MySqlMigrationIT {
         });
         SecurityContextHolder.clearContext();
         assertThat(page.getContent()).isEmpty();
+    }
+
+    @Test
+    void simultaneousGoalsAndScoresAreSavedOnce() throws Exception {
+        Student student = newStudent(newCategory().getTenant());
+        LocalDate today = LocalDate.now();
+        Callable<Boolean> save = () -> as(student, () -> {
+            studentGoalService.saveGoal(new GoalRequest(today, 400, 45, null));
+            studentGoalService.saveOfficialScore(new OfficialScoreRequest(today, 412));
+            return true;
+        });
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<Boolean> result : pool.invokeAll(Collections.nCopies(6, save))) {
+                assertThat(result.get()).isTrue();
+            }
+        }
+        for (String table : List.of("student_goals", "official_scores")) {
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE student_id = ?",
+                    Long.class, student.getId())).isEqualTo(1);
+        }
+        assertThat(as(student, () -> studentHomeService.getHome().goal().daysLeft())).isZero();
     }
 
     @Test

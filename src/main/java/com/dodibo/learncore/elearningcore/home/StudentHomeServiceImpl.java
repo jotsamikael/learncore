@@ -3,8 +3,12 @@ package com.dodibo.learncore.elearningcore.home;
 import com.dodibo.learncore.common.tenant.TenantMemberResolver;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuiz;
 import com.dodibo.learncore.elearningcore.daily_quiz.DailyQuizRepository;
+import com.dodibo.learncore.elearningcore.goal.OfficialScoreRepository;
+import com.dodibo.learncore.elearningcore.goal.StudentGoal;
+import com.dodibo.learncore.elearningcore.goal.StudentGoalRepository;
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse;
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse.DailyQuizCard;
+import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse.Goal;
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse.LastActivity;
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse.WeeklyQuizCard;
 import com.dodibo.learncore.elearningcore.lesson.NextLessonFinder;
@@ -22,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -40,6 +45,8 @@ public class StudentHomeServiceImpl implements StudentHomeService {
     private final QuizQuestionRepository quizQuestionRepository;
     private final StreakCalculator streakCalculator;
     private final NextLessonFinder nextLessonFinder;
+    private final StudentGoalRepository studentGoalRepository;
+    private final OfficialScoreRepository officialScoreRepository;
     private final TenantMemberResolver tenantMemberResolver;
     private final Clock clock;
 
@@ -48,8 +55,11 @@ public class StudentHomeServiceImpl implements StudentHomeService {
         Student student = studentRepository.findById(tenantMemberResolver.requireCurrentUser().getId())
                 .orElseThrow(() -> new OperationNotPermittedException("Only students have a home screen"));
         LocalDate today = LocalDate.now(clock);
+        Optional<StudentGoal> goal = studentGoalRepository.findByStudent_Id(student.getId());
         LastActivity lastActivity = quizSessionRepository
                 .findLastActivities(student.getId(), Limit.of(1)).stream().findFirst().orElse(null);
+
+        LocalDate examDate = goal.map(StudentGoal::getExamDate).orElse(null);
 
         return new StudentHomeResponse(
                 student.getUsername(),
@@ -59,7 +69,19 @@ public class StudentHomeServiceImpl implements StudentHomeService {
                 dailyQuiz(student, today),
                 nextLessonFinder.find(student).orElse(null),
                 weeklyQuiz(student),
-                lastActivity);
+                lastActivity,
+                goal.map(saved -> new Goal(examDate, daysLeft(examDate, today))).orElse(null),
+                officialScoreDue(student, examDate, today));
+    }
+
+    private static Long daysLeft(LocalDate examDate, LocalDate today) {
+        return examDate == null ? null : Math.max(0, ChronoUnit.DAYS.between(today, examDate));
+    }
+
+    /** Any score saved since the exam counts, because the student may have taken it on another date. */
+    private boolean officialScoreDue(Student student, LocalDate examDate, LocalDate today) {
+        return examDate != null && examDate.isBefore(today) && !officialScoreRepository
+                .existsByStudent_IdAndSavedAtGreaterThanEqual(student.getId(), examDate.atStartOfDay());
     }
 
     private DailyQuizCard dailyQuiz(Student student, LocalDate today) {

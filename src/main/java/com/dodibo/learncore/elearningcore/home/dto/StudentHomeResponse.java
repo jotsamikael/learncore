@@ -15,6 +15,8 @@ import java.util.List;
  *
  * @param todayLesson  null when no lesson is available
  * @param lastActivity null until a first quiz is submitted
+ * @param goal         null until the student saves one
+ * @param officialScoreDue the exam has passed and the student has not given their score yet
  */
 public record StudentHomeResponse(
         String username,
@@ -24,13 +26,22 @@ public record StudentHomeResponse(
         DailyQuizCard dailyQuiz,
         NextLessonResponse todayLesson,
         WeeklyQuizCard weeklyQuiz,
-        LastActivity lastActivity
+        LastActivity lastActivity,
+        Goal goal,
+        boolean officialScoreDue
 ) {
     /**
      * @param days        active days in a row, up to today, or up to yesterday if today has no activity yet
      * @param activeDates active days of the current week, from Monday
      */
     public record Streak(int days, List<LocalDate> activeDates) {
+    }
+
+    /**
+     * @param examDate null when the student does not know it yet
+     * @param daysLeft 0 on the day of the exam and after it; null without a date
+     */
+    public record Goal(LocalDate examDate, Long daysLeft) {
     }
 
     /** @param sessionUuid null until the student starts the quiz */

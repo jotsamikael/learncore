@@ -173,13 +173,15 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
                    "position": 3, "totalLessons": 8, "estimatedReadMinutes": 6 },
   "weeklyQuiz": { "available": true, "closesAt": "2026-12-28T00:00:00", "status": "NOT_STARTED", "sessionUuid": null },
   "lastActivity": { "sessionUuid": "qs-9", "sessionType": "TRAINING", "label": "Logique", "questionCount": 15,
-                    "status": "GRADED", "scorePercentage": 80, "completedAt": "2026-12-22T10:36:20" } }
+                    "status": "GRADED", "scorePercentage": 80, "completedAt": "2026-12-22T10:36:20" },
+  "goal": { "examDate": "2027-03-20", "daysLeft": 88 }, "officialScoreDue": false }
 ```
 
 - `streak`: a day counts when the student finishes a quiz with at least one answer, or completes a lesson. A day without activity yet does not break the streak until midnight. `activeDates` covers the current week, from Monday.
 - `dailyQuiz`, `weeklyQuiz`: `available` is `false` when there is none, or when it has no usable question. `status` is `NOT_STARTED`, `IN_PROGRESS`, `GRADING` or `GRADED`.
 - `todayLesson`: the next available lesson in the last subject the student worked on. If that subject has none left, the one before it, then the subjects never opened. `null` when no lesson is available.
 - `lastActivity`: the last submitted quiz, or `null`. `label` is `null` when the quiz covers several subjects: use `sessionType` instead.
+- `goal`: `null` until the student saves one: open "Mon objectif". `officialScoreDue`: `true` from the day after the exam until they give a score: open the popup. Both calls are described in `guided-programme-api.md`.
 
 **`GET /student/categories`**
 
