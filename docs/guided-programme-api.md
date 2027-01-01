@@ -2,7 +2,7 @@
 
 Mockups: https://claude.ai/artifact/681HtsbneMe66rpw2F7SFh (green = exists, purple = changes, orange = new).
 
-**Built so far: groups 1 to 3.** The other groups are a proposal. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
+**Built so far: groups 1 to 4.** The other groups are a proposal. It adds to `mobile-app-api.md`. All paths start with `/api/v1`.
 Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 ## 1. Features, in build order
@@ -12,7 +12,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 | 1 | Report a question (**built**) | Students report a wrong or unclear question; staff fix it | 3 | 0 |
 | 2 | Competencies (**built**) | Subjects split into competencies; each student's level in each one | 2 | 6 |
 | 3 | Goal and official score (**built**) | Exam date, target, daily time; the real score afterwards | 3 | 1 |
-| 4 | Starting test | Finds the weak subjects on day one | 0 | 3 |
+| 4 | Starting test (**built**) | Finds the weak subjects on day one | 0 | 3 |
 | 5 | Programme of the day | Tells each student what to do today | 1 | 2 |
 | 6 | Student follow-up | Shows staff who has stopped or is falling behind | 2 | 0 |
 
@@ -131,8 +131,11 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
 
 **`POST /quiz-sessions`** `{ "sessionType": "DIAGNOSTIC" }`
 
-- 4 multiple-choice or true/false questions per subject. `correction` is `null`: the answers come after submission, in `GET .../review`.
-- Once per student. Calling it again before the end returns the same session.
+- 4 multiple-choice or true/false questions per subject, one subject after the other. A subject with fewer questions gives what it has. With more than 15 subjects, each one gets fewer: 60 questions at most.
+- Questions of an exam that is not over are left out.
+- `correction` is `null`: the answers come after submission, in `GET .../review`.
+- Once per student. Calling it again always returns the same session, even after the end. `404` when no question is available.
+- XP: 2 per right answer, without a bonus. The answers count in the statistics, so the profile and the competencies start with them.
 - No score out of 600: predicting one needs official scores first.
 
 **`GET /student/home`**, new fields
@@ -142,7 +145,7 @@ Total: **11 new endpoints and 8 to change**, in 6 groups built one at a time.
   "programme": { "totalItems": 4, "doneItems": 1, "remainingMinutes": 26 } }
 ```
 
-- `goal: null`: open "Mon objectif". `officialScoreDue`: true from the day after the exam, until a score is given. Any score saved since the exam date counts, in case the student took it on another day.
+- `goal: null`: open "Mon objectif". `officialScoreDue`: true from the day after the exam, until a score is given. `diagnosticStatus`: `NOT_STARTED`, `IN_PROGRESS` or `GRADED`; `null` when no question is available. Any score saved since the exam date counts, in case the student took it on another day.
 - `daysLeft`: 0 on the day of the exam and after it. `examDate` and `daysLeft` are `null` when the goal has no date.
 
 **`GET /admin/student-follow-up?status=INACTIVE&page=0`**

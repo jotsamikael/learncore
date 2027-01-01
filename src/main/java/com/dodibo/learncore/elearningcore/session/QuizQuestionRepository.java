@@ -1,5 +1,6 @@
 package com.dodibo.learncore.elearningcore.session;
 
+import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.category.dto.CategoryCount;
 import com.dodibo.learncore.elearningcore.question.Question;
 import com.dodibo.learncore.elearningcore.question.enums.DifficultyLevel;
@@ -30,6 +31,13 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
                               WHERE w.question = q AND w.weeklyQuiz.isDeleted = false
                                 AND w.weeklyQuiz.weekStart >= :examsFrom)
             """;
+
+    /** The same questions, with their subject as "c". */
+    String DIAGNOSTIC_QUESTIONS = "FROM Question q JOIN q.category own " + CategoryRepository.JOIN_SUBJECT
+            + TRAINING_QUESTIONS + " AND own.isDeleted = false AND c.isDeleted = false ";
+
+    record SubjectQuestion(Long subjectId, Long questionId) {
+    }
 
     /** The student's last answer to the question was wrong. */
     String IS_A_MISTAKE = """
@@ -62,6 +70,15 @@ public interface QuizQuestionRepository extends org.springframework.data.reposit
             @Param("examsFrom") LocalDate examsFrom,
             @Param("onlyMistakes") boolean onlyMistakes,
             @Param("onlyBookmarks") boolean onlyBookmarks);
+
+    /** Every question the starting test can ask, subject by subject. */
+    @Query("SELECT new com.dodibo.learncore.elearningcore.session.QuizQuestionRepository$SubjectQuestion(c.id, q.id) "
+            + DIAGNOSTIC_QUESTIONS + " ORDER BY c.name, c.id")
+    List<SubjectQuestion> findDiagnosticQuestions(
+            @Param("tenantId") Long tenantId, @Param("examsFrom") LocalDate examsFrom);
+
+    @Query("SELECT COUNT(q) " + DIAGNOSTIC_QUESTIONS)
+    long countDiagnosticQuestions(@Param("tenantId") Long tenantId, @Param("examsFrom") LocalDate examsFrom);
 
     @Query("SELECT d.question.id FROM DailyQuizQuestion d WHERE d.dailyQuiz.id = :quizId ORDER BY d.displayOrder")
     List<Long> findDailyQuestionIds(@Param("quizId") Long quizId);

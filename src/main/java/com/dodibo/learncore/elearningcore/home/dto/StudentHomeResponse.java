@@ -17,6 +17,7 @@ import java.util.List;
  * @param lastActivity null until a first quiz is submitted
  * @param goal         null until the student saves one
  * @param officialScoreDue the exam has passed and the student has not given their score yet
+ * @param diagnosticStatus the starting test; null when no question is available for it
  */
 public record StudentHomeResponse(
         String username,
@@ -28,7 +29,8 @@ public record StudentHomeResponse(
         WeeklyQuizCard weeklyQuiz,
         LastActivity lastActivity,
         Goal goal,
-        boolean officialScoreDue
+        boolean officialScoreDue,
+        ExamStatus diagnosticStatus
 ) {
     /**
      * @param days        active days in a row, up to today, or up to yesterday if today has no activity yet

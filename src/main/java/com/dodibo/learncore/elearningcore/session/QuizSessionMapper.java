@@ -139,7 +139,7 @@ public class QuizSessionMapper {
                 session.getStatus(),
                 session.getStartedAt(),
                 exam ? session.getWeeklyQuiz().getDurationMinutes() * 60 : null,
-                toQuizQuestions(questions, options, bookmarks, !exam)
+                toQuizQuestions(questions, options, bookmarks, session.getSessionType().sendsAnswers())
         );
     }
 

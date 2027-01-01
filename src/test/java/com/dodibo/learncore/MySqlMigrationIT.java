@@ -215,7 +215,7 @@ class MySqlMigrationIT {
     @Test
     void allMigrationsAppliedAndEntitiesValidate() {
         // Reaching this point means Hibernate's ddl-auto=validate accepted the migrated schema.
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("17");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("18");
         assertThat(flyway.info().pending()).isEmpty();
     }
 
@@ -618,6 +618,24 @@ class MySqlMigrationIT {
         });
         SecurityContextHolder.clearContext();
         assertThat(page.getContent()).isEmpty();
+    }
+
+    @Test
+    void simultaneousStartsGiveOneStartingTest() throws Exception {
+        Category category = newCategory();
+        newMcq(category);
+        Student student = newStudent(category.getTenant());
+        assertThat(as(student, () -> studentHomeService.getHome().diagnosticStatus())).isEqualTo(ExamStatus.NOT_STARTED);
+        Callable<String> start = () -> as(student, () -> quizSessionService.startSession(
+                new StartQuizSessionRequest(SessionType.DIAGNOSTIC, null, null, null, null, null)).uuid());
+        Set<String> uuids = new HashSet<>();
+        try (ExecutorService pool = Executors.newFixedThreadPool(6)) {
+            for (Future<String> result : pool.invokeAll(Collections.nCopies(6, start))) {
+                uuids.add(result.get());
+            }
+        }
+        assertThat(uuids).hasSize(1);
+        assertThat(as(student, () -> studentHomeService.getHome().diagnosticStatus())).isEqualTo(ExamStatus.IN_PROGRESS);
     }
 
     @Test

@@ -68,6 +68,7 @@ Total: 14 new endpoints and 2 to change.
 |---|---|---|---|
 | `DAILY`, `TRAINING`, `LESSON` | MCQ, true/false | the phone, instantly | yes |
 | `WEEKLY` | all types | the server only | **never** |
+| `DIAGNOSTIC` | MCQ, true/false | the server only | no, only in the review |
 
 The server recalculates every score, even when the phone already showed it. XP and rankings never rely on a score sent by the phone.
 
@@ -80,6 +81,7 @@ The server recalculates every score, even when the phone already showed it. XP a
 
 - Training only, all optional: `categoryUuid` (sub-categories included), `mode` (`RANDOM`, `MISTAKES` or `BOOKMARKS`), `difficulty`, `questionCount` (1 to 50, 15 by default).
 - `LESSON` takes a `lessonUuid`.
+- `DIAGNOSTIC` (the starting test) needs nothing else: 4 questions per subject, once per student. A second call returns the same session.
 - `DAILY` and `WEEKLY` need nothing else: the server finds the current quiz. A second call returns the same session.
 - Every student gets the same daily or weekly quiz. Once a first student has started it, staff can no longer add, remove or reorder its questions, or change its date (`400`).
 
@@ -94,7 +96,7 @@ The server recalculates every score, even when the phone already showed it. XP a
   }] }
 ```
 
-For `WEEKLY`, `correction` is always `null` and `timeLimitSeconds` is set. The exam is open for 7 days from `week_start`. Training never draws questions from an exam that still accepts answers or a later one.
+For `WEEKLY`, `correction` is always `null` and `timeLimitSeconds` is set. For `DIAGNOSTIC`, `correction` is `null` too, but there is no time limit and the review opens as soon as the test is submitted. The exam is open for 7 days from `week_start`. Training never draws questions from an exam that still accepts answers or a later one.
 
 ### Submit: `POST /quiz-sessions/{uuid}/submission`
 
@@ -174,7 +176,7 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
   "weeklyQuiz": { "available": true, "closesAt": "2026-12-28T00:00:00", "status": "NOT_STARTED", "sessionUuid": null },
   "lastActivity": { "sessionUuid": "qs-9", "sessionType": "TRAINING", "label": "Logique", "questionCount": 15,
                     "status": "GRADED", "scorePercentage": 80, "completedAt": "2026-12-22T10:36:20" },
-  "goal": { "examDate": "2027-03-20", "daysLeft": 88 }, "officialScoreDue": false }
+  "goal": { "examDate": "2027-03-20", "daysLeft": 88 }, "officialScoreDue": false, "diagnosticStatus": "NOT_STARTED" }
 ```
 
 - `streak`: a day counts when the student finishes a quiz with at least one answer, or completes a lesson. A day without activity yet does not break the streak until midnight. `activeDates` covers the current week, from Monday.
@@ -182,6 +184,7 @@ Both return `400` until the quiz is submitted, and `404` for another student's s
 - `todayLesson`: the next available lesson in the last subject the student worked on. If that subject has none left, the one before it, then the subjects never opened. `null` when no lesson is available.
 - `lastActivity`: the last submitted quiz, or `null`. `label` is `null` when the quiz covers several subjects: use `sessionType` instead.
 - `goal`: `null` until the student saves one: open "Mon objectif". `officialScoreDue`: `true` from the day after the exam until they give a score: open the popup. Both calls are described in `guided-programme-api.md`.
+- `diagnosticStatus`: the starting test, `NOT_STARTED`, `IN_PROGRESS` or `GRADED`. `null` when no question is available: do not offer it.
 
 **`GET /student/categories`**
 

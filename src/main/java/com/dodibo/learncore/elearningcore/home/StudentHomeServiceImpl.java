@@ -16,7 +16,10 @@ import com.dodibo.learncore.elearningcore.session.QuizQuestionRepository;
 import com.dodibo.learncore.elearningcore.session.QuizSession;
 import com.dodibo.learncore.elearningcore.session.QuizSessionRepository;
 import com.dodibo.learncore.elearningcore.session.enums.SessionStatus;
+import com.dodibo.learncore.elearningcore.session.enums.SessionType;
 import com.dodibo.learncore.elearningcore.weekly_quiz.CurrentExamService;
+import com.dodibo.learncore.elearningcore.weekly_quiz.WeeklyQuiz;
+import com.dodibo.learncore.elearningcore.weekly_quiz.dto.ExamStatus;
 import com.dodibo.learncore.exception.OperationNotPermittedException;
 import com.dodibo.learncore.student.Student;
 import com.dodibo.learncore.student.StudentRepository;
@@ -71,7 +74,20 @@ public class StudentHomeServiceImpl implements StudentHomeService {
                 weeklyQuiz(student),
                 lastActivity,
                 goal.map(saved -> new Goal(examDate, daysLeft(examDate, today))).orElse(null),
-                officialScoreDue(student, examDate, today));
+                officialScoreDue(student, examDate, today),
+                diagnosticStatus(student, today));
+    }
+
+    private ExamStatus diagnosticStatus(Student student, LocalDate today) {
+        Optional<QuizSession> session = quizSessionRepository
+                .findFirstByUser_IdAndSessionTypeAndIsDeletedFalse(student.getId(), SessionType.DIAGNOSTIC);
+        if (session.isPresent()) {
+            return ExamStatus.valueOf(session.get().getStatus().name());
+        }
+        // Without any question, starting the test would fail, so it is not offered
+        long questions = quizQuestionRepository.countDiagnosticQuestions(
+                student.getTenantId(), WeeklyQuiz.oldestSecretWeekStart(today));
+        return questions == 0 ? null : ExamStatus.NOT_STARTED;
     }
 
     private static Long daysLeft(LocalDate examDate, LocalDate today) {

@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * DAILY and WEEKLY need only the type: the server finds the current quiz.
+ * DAILY, WEEKLY and DIAGNOSTIC need only the type: the server finds or draws the quiz.
  *
  * @param lessonUuid    LESSON only, required there
  * @param categoryUuid  TRAINING only; all categories when missing

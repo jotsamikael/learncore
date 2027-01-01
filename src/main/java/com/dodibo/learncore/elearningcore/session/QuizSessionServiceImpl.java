@@ -72,6 +72,7 @@ public class QuizSessionServiceImpl implements QuizSessionService {
             case WEEKLY -> startWeekly(student);
             case LESSON -> startLesson(student, request.lessonUuid());
             case TRAINING -> startTraining(student, request);
+            case DIAGNOSTIC -> startDiagnostic(student);
         };
     }
 
@@ -140,6 +141,16 @@ public class QuizSessionServiceImpl implements QuizSessionService {
         }
         return create(newSession(student, SessionType.TRAINING).category(category).build(),
                 quizQuestionPicker.drawTrainingQuestions(student, category, request));
+    }
+
+    private StartedQuizResponse startDiagnostic(Student student) {
+        Optional<QuizSession> existing = quizSessionRepository
+                .findFirstByUser_IdAndSessionTypeAndIsDeletedFalse(student.getId(), SessionType.DIAGNOSTIC);
+        if (existing.isPresent()) {
+            return reopen(existing.get());
+        }
+        return create(newSession(student, SessionType.DIAGNOSTIC).build(),
+                quizQuestionPicker.drawDiagnosticQuestions(student));
     }
 
     private QuizSession.QuizSessionBuilder newSession(Student student, SessionType type) {

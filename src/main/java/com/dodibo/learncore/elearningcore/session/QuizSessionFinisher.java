@@ -55,7 +55,7 @@ public class QuizSessionFinisher {
         return switch (type) {
             case DAILY -> XP_DAILY_BONUS;
             case WEEKLY -> XP_WEEKLY_BONUS;
-            case TRAINING, LESSON -> 0;
+            case TRAINING, LESSON, DIAGNOSTIC -> 0;
         };
     }
 

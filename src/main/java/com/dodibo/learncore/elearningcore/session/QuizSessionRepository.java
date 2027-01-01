@@ -3,6 +3,7 @@ package com.dodibo.learncore.elearningcore.session;
 import com.dodibo.learncore.elearningcore.home.dto.StudentHomeResponse;
 import com.dodibo.learncore.elearningcore.category.CategoryRepository;
 import com.dodibo.learncore.elearningcore.lesson.dto.CategoryActivity;
+import com.dodibo.learncore.elearningcore.session.enums.SessionType;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -24,6 +25,9 @@ public interface QuizSessionRepository extends JpaRepository<QuizSession, Long>,
     Optional<QuizSession> findByUser_IdAndDailyQuiz_Id(Long userId, Long dailyQuizId);
 
     Optional<QuizSession> findByUser_IdAndWeeklyQuiz_Id(Long userId, Long weeklyQuizId);
+
+    /** For the types taken once, such as DIAGNOSTIC. */
+    Optional<QuizSession> findFirstByUser_IdAndSessionTypeAndIsDeletedFalse(Long userId, SessionType type);
 
     boolean existsByDailyQuiz_Id(Long dailyQuizId);
 
